@@ -70,7 +70,7 @@ main { max-width: 64rem; margin: 0 auto; padding: 1.5rem; }
 /* ---------- Formularios */
 label { display: block; font-weight: 700; margin: .75rem 0 .25rem; }
 input[type=text], input[type=email], input[type=password], input[type=time],
-input[type=number], select {
+input[type=number], input[type=date], select {
     width: 100%;
     padding: .55rem .7rem;
     font: inherit;
@@ -122,3 +122,12 @@ th { color: var(--gris); font-size: .95rem; }
 .accesos { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; }
 .accesos .tarjeta { margin: 0; }
 .proximamente { color: var(--gris); }
+
+/* ---------- Stock: semáforo de CU-21 y signo de los movimientos */
+.semaforo { display: inline-block; width: .9rem; height: .9rem; border-radius: 50%; vertical-align: middle; }
+.semaforo.normal { background: var(--verde); }
+.semaforo.bajo { background: #e0a100; }
+.semaforo.sin_stock { background: var(--rojo); }
+.entra { color: var(--verde); font-weight: 700; }
+.sale { color: var(--rojo); font-weight: 700; }
+.texto-alerta { color: #9a6b00; font-weight: 700; }

@@ -58,6 +58,11 @@ class Comedor extends Model
         return $this->hasMany(CategoriaGasto::class);
     }
 
+    public function productos(): HasMany
+    {
+        return $this->hasMany(Producto::class);
+    }
+
     public function invitaciones(): HasMany
     {
         return $this->hasMany(Invitacion::class);

@@ -1,7 +1,7 @@
 {{--
-    W-03 Tablero del comedor. En esta entrega muestra los accesos que
-    corresponden a los roles de la persona. El menú del día, el stock bajo,
-    los productos por vencer y los avisos se agregan en las etapas siguientes
+    W-03 Tablero del comedor. Muestra los accesos que corresponden a los
+    roles de la persona. El menú del día, los productos por vencer y los
+    avisos se agregan en las etapas siguientes
     (por eso algunas tarjetas dicen "Próximamente").
 --}}
 @extends('layouts.app')
@@ -23,7 +23,12 @@
             <div class="tarjeta proximamente"><h3>Menú de hoy</h3><p>Próximamente.</p></div>
         @endcan
         @can('ver_stock', $comedor)
-            <div class="tarjeta proximamente"><h3>Stock</h3><p>Próximamente.</p></div>
+            <div class="tarjeta">
+                <h3>Stock</h3>
+                <p>{{ $comedor->productos()->activos()->count() }} productos ·
+                   {{ $comedor->productos()->activos()->stockBajo()->count() }} bajo el mínimo</p>
+                <a class="boton" href="{{ route('comedores.stock.index', $comedor) }}">Ver stock</a>
+            </div>
         @endcan
         @can('gestionar_recetas', $comedor)
             <div class="tarjeta proximamente"><h3>Recetas</h3><p>Próximamente.</p></div>

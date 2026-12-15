@@ -988,6 +988,7 @@ components:
         fecha_vencimiento: { type: [string, 'null'], format: date }
         indicador: { type: string, enum: [normal, bajo, sin_stock] }
         por_vencer: { type: boolean }
+        activo: { type: boolean, description: 'false si se dio de baja (se sigue pudiendo ver con su historial)' }
     PaginaProductos:
       type: object
       properties:
@@ -1026,6 +1027,7 @@ components:
         tipo: { type: string, enum: [inicial, compra, donacion, consumo, ajuste, merma] }
         cantidad: { $ref: '#/components/schemas/Decimal' }
         saldo_resultante: { $ref: '#/components/schemas/Decimal' }
+        fecha_vencimiento: { type: [string, 'null'], format: date, description: 'Vencimiento informado en un ingreso' }
         usuario: { type: string }
         observacion: { type: [string, 'null'] }
         menu: { type: [string, 'null'], description: 'Si fue un consumo: "Arroz con pollo – Almuerzo 16/12"' }

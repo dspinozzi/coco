@@ -43,6 +43,9 @@ estas personas (todas con la contraseña `Coco#2027`):
 | marta@demo.coco, lucia@demo.coco | Cocinero |
 | jorge@demo.coco | Encargado de gastos |
 
+También carga 8 productos con su historial (arroz, fideos bajo el mínimo,
+aceite sin stock, leche y pollo por vencer…), para ver la pantalla de stock.
+
 ### Los mails en la PC de desarrollo
 
 Con `MAIL_MAILER=log` CoCo no manda mails de verdad: los escribe en
@@ -69,6 +72,7 @@ php artisan migrate:fresh --seed
 | `app/Http/Requests/` | Validaciones de cada formulario (web y API). |
 | `app/Http/Resources/` | Forma del JSON de cada respuesta (según `openapi-v1.yaml`). |
 | `app/Servicios/` | Reglas de negocio, compartidas por la web y la API. |
+| `app/Soporte/Cantidad.php` | Cuentas exactas con cantidades de stock (en milésimas, sin float). |
 | `app/Autorizacion/Permiso.php` | Matriz de permisos: qué roles pueden hacer cada acción. |
 | `app/Http/Middleware/ComedorActivo.php` | Exige ser miembro activo del comedor (si no, 404). |
 | `app/Notifications/` | Mails: verificar email, recuperar contraseña, cuenta bloqueada, invitación. |

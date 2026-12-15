@@ -29,6 +29,10 @@
         <nav>
             <a href="{{ route('comedores.tablero', $comedorActual) }}"
                @class(['activo' => request()->routeIs('comedores.tablero')])>Inicio</a>
+            @can('ver_stock', $comedorActual)
+                <a href="{{ route('comedores.stock.index', $comedorActual) }}"
+                   @class(['activo' => request()->routeIs('comedores.stock.*')])>Stock</a>
+            @endcan
             @can('gestionar_colaboradores', $comedorActual)
                 <a href="{{ route('comedores.colaboradores', $comedorActual) }}"
                    @class(['activo' => request()->routeIs('comedores.colaboradores')])>Colaboradores</a>
