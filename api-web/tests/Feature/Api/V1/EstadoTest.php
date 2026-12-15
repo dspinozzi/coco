@@ -34,6 +34,8 @@ class EstadoTest extends TestCase
     /** La ruta protegida rechaza a quien no manda token (401, no autorizado). */
     public function test_la_ruta_protegida_exige_token(): void
     {
-        $this->getJson('/api/v1/usuario-actual')->assertUnauthorized();
+        $this->getJson('/api/v1/yo')
+            ->assertUnauthorized()
+            ->assertJson(['codigo' => 'no_autenticado']);
     }
 }

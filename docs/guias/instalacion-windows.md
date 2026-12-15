@@ -316,7 +316,7 @@ desde la misma PC porque `DB_HOST=127.0.0.1`.
 ### 5.3 Crear las tablas, probar y levantar el servidor
 
 ```powershell
-php artisan migrate      # crea las tablas en MySQL a partir de database/migrations
+php artisan migrate --seed   # crea las tablas (database/migrations) y carga roles y datos de demo
 php artisan test         # corre las pruebas automáticas: tienen que pasar todas
 php artisan serve        # levanta el servidor de desarrollo
 ```
@@ -437,7 +437,7 @@ Para el celular real:
 - [ ] `php -v` muestra 8.3 o superior y `php -m` incluye `pdo_mysql` y `pdo_sqlite`.
 - [ ] `composer -V` responde.
 - [ ] El servicio MySQL está iniciado y existe la base `coco` con el usuario `coco`.
-- [ ] `php artisan migrate` corre sin errores.
+- [ ] `php artisan migrate --seed` corre sin errores.
 - [ ] `php artisan test` pasa todas las pruebas.
 - [ ] <http://localhost:8000/api/v1/estado> devuelve `"base_de_datos": "ok"`.
 - [ ] Android Studio abre el proyecto de `android/` y ▶ muestra "Hello World!" en el emulador.

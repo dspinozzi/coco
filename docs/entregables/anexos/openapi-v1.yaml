@@ -901,7 +901,7 @@ components:
       type: object
       properties:
         token: { type: string, examples: ['12|Qm9sYS1kZS1lamVtcGxv…'] }
-        vence_si_no_se_usa_en_dias: { type: integer, examples: [30] }
+        vence_si_no_se_usa_en_dias: { type: integer, examples: [7] }
         usuario: { $ref: '#/components/schemas/Usuario' }
         comedores: { type: array, items: { $ref: '#/components/schemas/ComedorResumen' } }
     ComedorResumen:

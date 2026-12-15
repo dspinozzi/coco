@@ -1,0 +1,49 @@
+{{--
+    W-03 Tablero del comedor. En esta entrega muestra los accesos que
+    corresponden a los roles de la persona. El menú del día, el stock bajo,
+    los productos por vencer y los avisos se agregan en las etapas siguientes
+    (por eso algunas tarjetas dicen "Próximamente").
+--}}
+@extends('layouts.app')
+
+@section('titulo', $comedor->nombre)
+
+@section('contenido')
+    <h1>{{ $comedor->nombre }}</h1>
+    <p class="ayuda">
+        {{ $comedor->direccion }}, {{ $comedor->localidad }} ·
+        Tus roles:
+        @foreach ($membresiaActual->roles as $rol)
+            <span class="etiqueta">{{ $rol->nombre }}</span>
+        @endforeach
+    </p>
+
+    <div class="accesos">
+        @can('ver_menus', $comedor)
+            <div class="tarjeta proximamente"><h3>Menú de hoy</h3><p>Próximamente.</p></div>
+        @endcan
+        @can('ver_stock', $comedor)
+            <div class="tarjeta proximamente"><h3>Stock</h3><p>Próximamente.</p></div>
+        @endcan
+        @can('gestionar_recetas', $comedor)
+            <div class="tarjeta proximamente"><h3>Recetas</h3><p>Próximamente.</p></div>
+        @endcan
+        @can('gestionar_gastos', $comedor)
+            <div class="tarjeta proximamente"><h3>Gastos</h3><p>Próximamente.</p></div>
+        @endcan
+        @can('gestionar_colaboradores', $comedor)
+            <div class="tarjeta">
+                <h3>Colaboradores</h3>
+                <p>Invitá a tu equipo y elegí qué puede hacer cada persona.</p>
+                <a class="boton" href="{{ route('comedores.colaboradores', $comedor) }}">Ver colaboradores</a>
+            </div>
+        @endcan
+        @can('configurar_comedor', $comedor)
+            <div class="tarjeta">
+                <h3>Configuración</h3>
+                <p>Turnos de comida y avisos automáticos.</p>
+                <a class="boton" href="{{ route('comedores.configuracion', $comedor) }}">Configurar</a>
+            </div>
+        @endcan
+    </div>
+@endsection

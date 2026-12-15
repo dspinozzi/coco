@@ -21,22 +21,64 @@
 |   tabla personal_access_tokens. Se implementa en la Etapa 3.
 */
 
+use App\Http\Controllers\Api\V1\AccesoController;
+use App\Http\Controllers\Api\V1\CatalogoController;
+use App\Http\Controllers\Api\V1\ComedorController;
 use App\Http\Controllers\Api\V1\EstadoController;
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\V1\InvitacionController;
+use App\Http\Controllers\Api\V1\MiembroController;
+use App\Http\Controllers\Api\V1\PerfilController;
+use App\Http\Controllers\Api\V1\TurnoController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function () {
+Route::prefix('v1')->name('api.v1.')->group(function () {
 
-    // GET /api/v1/estado
-    // Ruta pública (sin token) para comprobar que la API responde y que llega a
-    // la base de datos. La usamos en la Etapa 0 para validar la instalación, y
-    // más adelante la app Android la llama para saber si el servidor está vivo.
-    Route::get('/estado', EstadoController::class)->name('api.v1.estado');
+    // ---------------------------------------------------------- Públicas
+    Route::get('/estado', EstadoController::class)->name('estado');
 
-    // GET /api/v1/usuario-actual
-    // Devuelve el usuario dueño del token. Queda como ejemplo de ruta
-    // protegida; el login que entrega tokens se construye en la Etapa 3.
-    Route::get('/usuario-actual', function (Request $request) {
-        return $request->user();
-    })->middleware('auth:sanctum')->name('api.v1.usuario-actual');
+    // "throttle:login" y "throttle:correos" son los límites de intentos de
+    // SEG-03 y SEG-05, definidos en AppServiceProvider.
+    Route::post('/registro', [AccesoController::class, 'registrar'])->middleware('throttle:correos')->name('registro');
+    Route::post('/sesiones', [AccesoController::class, 'iniciarSesion'])->middleware('throttle:login')->name('sesiones.crear');
+    Route::post('/contrasena/olvido', [AccesoController::class, 'olvideContrasena'])->middleware('throttle:correos')->name('contrasena.olvido');
+
+    // ---------------------------------------------------------- Con token
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::delete('/sesiones/actual', [AccesoController::class, 'cerrarSesion'])->name('sesiones.cerrar');
+
+        Route::get('/yo', [PerfilController::class, 'mostrar'])->name('yo');
+        Route::patch('/yo', [PerfilController::class, 'actualizar'])->name('yo.actualizar');
+        Route::put('/yo/contrasena', [PerfilController::class, 'cambiarContrasena'])->name('yo.contrasena');
+
+        Route::get('/catalogos', CatalogoController::class)->name('catalogos');
+
+        Route::get('/comedores', [ComedorController::class, 'index'])->name('comedores.index');
+        Route::post('/comedores', [ComedorController::class, 'store'])->name('comedores.store');
+
+        // Unirse con un código: todavía no es miembro, por eso va fuera del
+        // grupo "comedor". El límite "codigos" frena a quien prueba al azar.
+        Route::middleware('throttle:codigos')->group(function () {
+            Route::get('/invitaciones/{codigo}', [InvitacionController::class, 'mostrar'])->name('invitaciones.mostrar');
+            Route::post('/invitaciones/{codigo}/aceptacion', [InvitacionController::class, 'aceptar'])->name('invitaciones.aceptar');
+        });
+
+        // Todo lo que cuelga de un comedor pasa por el middleware "comedor":
+        // si la persona no es miembro activo, 404 (SEG-06).
+        Route::prefix('/comedores/{comedor}')->middleware('comedor')->name('comedores.')->group(function () {
+            Route::get('/', [ComedorController::class, 'show'])->name('show');
+            Route::patch('/', [ComedorController::class, 'update'])->name('update');
+
+            Route::get('/turnos', [TurnoController::class, 'index'])->name('turnos.index');
+            Route::post('/turnos', [TurnoController::class, 'store'])->name('turnos.store');
+            Route::patch('/turnos/{turno}', [TurnoController::class, 'update'])->name('turnos.update');
+
+            Route::get('/invitaciones', [InvitacionController::class, 'index'])->name('invitaciones.index');
+            Route::post('/invitaciones', [InvitacionController::class, 'store'])->name('invitaciones.store');
+            Route::delete('/invitaciones/{invitacion}', [InvitacionController::class, 'destroy'])->name('invitaciones.destroy');
+
+            Route::get('/miembros', [MiembroController::class, 'index'])->name('miembros.index');
+            Route::put('/miembros/{membresia}', [MiembroController::class, 'update'])->name('miembros.update');
+            Route::delete('/miembros/{membresia}', [MiembroController::class, 'destroy'])->name('miembros.destroy');
+        });
+    });
 });

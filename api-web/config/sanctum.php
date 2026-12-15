@@ -18,12 +18,10 @@ return [
     |
     */
 
-    'stateful' => explode(',', env('SANCTUM_STATEFUL_DOMAINS', sprintf(
-        '%s%s',
-        'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
-        Sanctum::currentApplicationUrlWithPort(),
-        // Sanctum::currentRequestHost(),
-    ))),
+    // CoCo: la API usa SOLO tokens Bearer (SEG-11), nunca la cookie de la
+    // sesión web. Por eso la lista de dominios "stateful" queda vacía: un
+    // pedido a /api con cookie y sin token responde 401.
+    'stateful' => array_filter(explode(',', env('SANCTUM_STATEFUL_DOMAINS', ''))),
 
     /*
     |--------------------------------------------------------------------------

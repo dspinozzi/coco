@@ -1,0 +1,124 @@
+/*
+ * Estilos de la web de CoCo.
+ *
+ * CSS escrito a mano, sin compilar (sin Vite ni npm): así David puede abrir
+ * el archivo, cambiar un color y ver el resultado al recargar la página.
+ * Colores de la identidad visual: azul #2f57a2 y azul oscuro #23325f.
+ * Pensado para personas con poca práctica con computadoras: letra grande,
+ * botones grandes y pocos elementos por pantalla.
+ */
+:root {
+    --azul: #2f57a2;
+    --azul-oscuro: #23325f;
+    --fondo: #f3f5fa;
+    --borde: #d5dbe8;
+    --texto: #1d2333;
+    --gris: #5d6475;
+    --verde: #1f7a4d;
+    --rojo: #b3261e;
+    --radio: .6rem;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: 'Baloo Da 2', system-ui, sans-serif;
+    font-size: 1.1rem;
+    line-height: 1.45;
+}
+a { color: var(--azul); }
+h1, h2, h3 { color: var(--azul-oscuro); line-height: 1.2; }
+h1 { font-size: 1.9rem; margin: 0 0 1rem; }
+h2 { font-size: 1.4rem; margin: 1.5rem 0 .75rem; }
+
+/* ---------- Barra superior */
+.barra {
+    background: var(--azul-oscuro);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: .6rem 1.5rem;
+    flex-wrap: wrap;
+}
+.barra a { color: #fff; text-decoration: none; }
+.barra .marca { font-weight: 700; font-size: 1.5rem; }
+.barra .comedor { opacity: .9; }
+.barra nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+.barra nav a { padding: .2rem .5rem; border-radius: .4rem; }
+.barra nav a.activo, .barra nav a:hover { background: var(--azul); }
+.barra .usuario { margin-left: auto; display: flex; gap: .75rem; align-items: center; }
+
+/* ---------- Contenido */
+main { max-width: 64rem; margin: 0 auto; padding: 1.5rem; }
+.tarjeta {
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+}
+.columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.25rem; }
+.ayuda { color: var(--gris); font-size: .95rem; }
+
+/* ---------- Pantallas de acceso (una tarjeta centrada) */
+.acceso { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; background: var(--azul-oscuro); }
+.acceso .tarjeta { width: 100%; max-width: 28rem; }
+.acceso .logo { text-align: center; font-size: 2.4rem; font-weight: 700; color: var(--azul); margin: 0; }
+
+/* ---------- Formularios */
+label { display: block; font-weight: 700; margin: .75rem 0 .25rem; }
+input[type=text], input[type=email], input[type=password], input[type=time],
+input[type=number], select {
+    width: 100%;
+    padding: .55rem .7rem;
+    font: inherit;
+    border: 1px solid var(--borde);
+    border-radius: .4rem;
+    background: #fff;
+}
+input:focus, select:focus, button:focus { outline: 3px solid #9db6e6; outline-offset: 1px; }
+.casilla { display: flex; gap: .5rem; align-items: center; font-weight: 400; }
+.casilla input { width: 1.2rem; height: 1.2rem; }
+.error-campo { color: var(--rojo); font-size: .95rem; margin-top: .2rem; }
+.fila { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; }
+.fila > * { flex: 1; }
+.fila > .angosto { flex: 0 0 auto; }
+
+/* ---------- Botones */
+.boton, button {
+    display: inline-block;
+    font: inherit;
+    font-weight: 700;
+    padding: .55rem 1.1rem;
+    border-radius: .4rem;
+    border: 0;
+    background: var(--azul);
+    color: #fff;
+    cursor: pointer;
+    text-decoration: none;
+    margin-top: .75rem;
+}
+.boton:hover, button:hover { background: var(--azul-oscuro); }
+.boton.secundario, button.secundario { background: #fff; color: var(--azul); border: 1px solid var(--azul); }
+button.peligro { background: var(--rojo); }
+button.enlace { background: none; color: var(--azul); padding: 0; text-decoration: underline; font-weight: 400; margin: 0; }
+
+/* ---------- Mensajes */
+.aviso { padding: .75rem 1rem; border-radius: .4rem; margin-bottom: 1rem; }
+.aviso.ok { background: #e3f4ea; color: var(--verde); border: 1px solid #b6dfc6; }
+.aviso.error { background: #fbe9e7; color: var(--rojo); border: 1px solid #f3c2bd; }
+
+/* ---------- Tablas y etiquetas */
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .55rem .5rem; border-bottom: 1px solid var(--borde); vertical-align: top; }
+th { color: var(--gris); font-size: .95rem; }
+.etiqueta { display: inline-block; background: #e6ecf8; color: var(--azul-oscuro); border-radius: 1rem; padding: 0 .6rem; font-size: .9rem; margin: 0 .2rem .2rem 0; }
+.codigo { font-family: ui-monospace, monospace; font-size: 1.3rem; letter-spacing: .1rem; font-weight: 700; }
+.lista-comedores { list-style: none; padding: 0; margin: 0; }
+.lista-comedores li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--borde); }
+.lista-comedores li:last-child { border-bottom: 0; }
+.accesos { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; }
+.accesos .tarjeta { margin: 0; }
+.proximamente { color: var(--gris); }
