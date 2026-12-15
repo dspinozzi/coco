@@ -35,4 +35,17 @@ return [
         ],
     ],
 
+    /*
+    | Open Food Facts (interfaz I-2, docs/entregables/07-interfaces.md §2).
+    | Solo lectura y solo desde el servidor. "contacto" va en el User-Agent,
+    | como pide Open Food Facts; se configura en .env (OFF_CONTACTO).
+    */
+    'open_food_facts' => [
+        'url' => env('OFF_URL', 'https://world.openfoodfacts.org'),
+        'contacto' => env('OFF_CONTACTO', 'sin-contacto'),
+        'segundos_de_espera' => 5,
+        'consultas_por_minuto' => 10,
+        'dias_de_cache' => 30,
+    ],
+
 ];

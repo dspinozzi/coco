@@ -24,6 +24,7 @@
 use App\Http\Controllers\Api\V1\AccesoController;
 use App\Http\Controllers\Api\V1\CatalogoController;
 use App\Http\Controllers\Api\V1\ComedorController;
+use App\Http\Controllers\Api\V1\EscaneoController;
 use App\Http\Controllers\Api\V1\EstadoController;
 use App\Http\Controllers\Api\V1\InvitacionController;
 use App\Http\Controllers\Api\V1\MiembroController;
@@ -88,6 +89,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('/productos/{producto}', [ProductoController::class, 'show'])->name('productos.show');
             Route::patch('/productos/{producto}', [ProductoController::class, 'update'])->name('productos.update');
             Route::delete('/productos/{producto}', [ProductoController::class, 'destroy'])->name('productos.destroy');
+            // CU-19: solo números, de 8 a 14 (EAN-8, UPC, EAN-13, ITF-14).
+            Route::get('/escaneos/{codigoBarras}', EscaneoController::class)
+                ->where('codigoBarras', '[0-9]{8,14}')->name('escaneos.show');
             Route::get('/productos/{producto}/movimientos', [MovimientoController::class, 'index'])->name('movimientos.index');
             Route::post('/productos/{producto}/movimientos', [MovimientoController::class, 'store'])->name('movimientos.store');
         });
