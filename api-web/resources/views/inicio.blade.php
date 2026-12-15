@@ -1,7 +1,6 @@
 {{--
-    Página de inicio provisoria de CoCo (Etapa 0).
-    Solo sirve para comprobar que la parte web de Laravel funciona.
-    En la Etapa 3 se reemplaza por el login y el panel de administración.
+    Portada de CoCo para quien no inició sesión (quien ya entró va directo a
+    "Mis comedores", ver routes/web.php). Ofrece ingresar o registrarse.
 
     Usa los colores de la identidad visual de CoCo (#2f57a2 y #23325f) y la
     tipografía Baloo Da 2, cargada desde Google Fonts.
@@ -41,9 +40,13 @@
 <main>
     <h1>CoCo</h1>
     <p>Comedores Comunitarios</p>
-    <p>La aplicación web está funcionando.</p>
-    {{-- Enlace a la ruta de la API que verifica la conexión con MySQL. --}}
-    <p><a href="{{ route('api.v1.estado') }}">Ver el estado de la API</a></p>
+    <p>
+        <a href="{{ route('login') }}" style="font-weight:700">Ingresar</a>
+        &nbsp;·&nbsp;
+        <a href="{{ route('registro') }}">Crear una cuenta</a>
+    </p>
+    {{-- Enlace a la ruta de la API que verifica la conexión con la base. --}}
+    <p style="font-size:.9rem"><a href="{{ route('api.v1.estado') }}">Ver el estado de la API</a></p>
 </main>
 </body>
 </html>

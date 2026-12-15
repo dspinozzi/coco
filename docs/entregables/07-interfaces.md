@@ -80,6 +80,22 @@ Los errores de validación agregan `errores`, con un mensaje por campo:
 Nunca se devuelven trazas, nombres de tablas ni consultas SQL (SEG-17, OWASP
 A10).
 
+Códigos generales, iguales en toda la API (cada módulo agrega los suyos,
+por ejemplo `menu_ya_confirmado`):
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 401 | `no_autenticado` | Falta el token, venció (7 días sin uso) o fue revocado |
+| 401 | `credenciales_incorrectas` | Email o contraseña incorrectos (mismo mensaje en los dos casos) |
+| 403 | `email_sin_verificar`, `cuenta_desactivada` | No puede ingresar todavía |
+| 403 | `sin_permiso` | Es miembro del comedor pero su rol no alcanza |
+| 404 | `no_encontrado` | No existe o es de otro comedor (SEG-06) |
+| 422 | `datos_invalidos` | Validación; trae `errores` por campo |
+| 423 | `cuenta_bloqueada` | 5 intentos fallidos; se mandó el mail de desbloqueo |
+| 429 | `demasiados_intentos` | Superó el límite de pedidos por minuto |
+| 4xx | `pedido_invalido` | Otro pedido mal formado (por ejemplo, método HTTP equivocado) |
+| 500 | `error_interno` | Error inesperado del servidor |
+
 ### 1.4 Endpoints
 
 49 rutas, agrupadas por módulo. **Rol** indica quién puede usarlas (además de

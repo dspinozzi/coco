@@ -250,8 +250,8 @@ CREATE TABLE turnos (
     activo     BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP NULL,
     updated_at TIMESTAMP NULL,
-    CONSTRAINT uq_servicios_nombre UNIQUE (comedor_id, nombre),
-    CONSTRAINT fk_servicios_comedor FOREIGN KEY (comedor_id) REFERENCES comedores (id)
+    CONSTRAINT uq_turnos_nombre UNIQUE (comedor_id, nombre),
+    CONSTRAINT fk_turnos_comedor FOREIGN KEY (comedor_id) REFERENCES comedores (id)
 );
 
 -- Cada uso del formulario "Programar menú" (la "regla").

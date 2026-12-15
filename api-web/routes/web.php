@@ -12,9 +12,69 @@
 | app Android, que usa las rutas de routes/api.php.
 */
 
+use App\Http\Controllers\Web\AccesoController;
+use App\Http\Controllers\Web\ColaboradorController;
+use App\Http\Controllers\Web\ComedorController;
+use App\Http\Controllers\Web\ContrasenaController;
+use App\Http\Controllers\Web\UnirseController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-// Página de inicio provisoria (Etapa 0): solo confirma que la web funciona.
+// Portada: quien ya inició sesión va directo a "Mis comedores".
 Route::get('/', function () {
-    return view('inicio');
+    return Auth::check() ? redirect()->route('comedores.index') : view('inicio');
 })->name('inicio');
+
+// ------------------------------------------------- Acceso (W-01), sin sesión
+// "guest" = solo para quien NO inició sesión; si ya entró, lo manda a sus comedores.
+Route::middleware('guest')->group(function () {
+    Route::get('/ingresar', [AccesoController::class, 'formularioIngreso'])->name('login');
+    Route::post('/ingresar', [AccesoController::class, 'ingresar'])->middleware('throttle:login');
+
+    Route::get('/registro', [AccesoController::class, 'formularioRegistro'])->name('registro');
+    Route::post('/registro', [AccesoController::class, 'registrar'])->middleware('throttle:correos');
+
+    Route::get('/contrasena/olvido', [ContrasenaController::class, 'formularioOlvido'])->name('password.request');
+    Route::post('/contrasena/olvido', [ContrasenaController::class, 'enviarLink'])->middleware('throttle:correos')->name('password.email');
+    Route::get('/contrasena/nueva/{token}', [ContrasenaController::class, 'formularioNueva'])->name('password.reset');
+    Route::post('/contrasena/nueva', [ContrasenaController::class, 'guardarNueva'])->name('password.update');
+});
+
+// Links que llegan por mail: funcionan con o sin sesión. "signed" rechaza
+// el pedido si alguien tocó la URL o si ya venció.
+Route::get('/email/verificar/{id}/{hash}', [AccesoController::class, 'verificarEmail'])
+    ->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+Route::post('/email/reenviar', [AccesoController::class, 'reenviarVerificacion'])
+    ->middleware('throttle:correos')->name('verification.send');
+Route::get('/cuenta/desbloquear/{usuario}', [AccesoController::class, 'desbloquear'])
+    ->middleware('signed')->name('cuenta.desbloquear');
+
+// ------------------------------------------------- Con sesión iniciada
+Route::middleware('auth')->group(function () {
+    Route::post('/salir', [AccesoController::class, 'salir'])->name('logout');
+
+    // W-02 Mis comedores, crear y unirse
+    Route::get('/comedores', [ComedorController::class, 'index'])->name('comedores.index');
+    Route::post('/comedores', [ComedorController::class, 'store'])->name('comedores.store');
+    Route::post('/unirse', [UnirseController::class, 'buscar'])->middleware('throttle:codigos')->name('unirse.buscar');
+    Route::get('/unirse/{codigo}', [UnirseController::class, 'mostrar'])->middleware('throttle:codigos')->name('unirse');
+    Route::post('/unirse/{codigo}', [UnirseController::class, 'aceptar'])->middleware('throttle:codigos')->name('unirse.aceptar');
+
+    // Pantallas de un comedor: el middleware "comedor" exige ser miembro activo (404 si no).
+    Route::prefix('/comedores/{comedor}')->middleware('comedor')->name('comedores.')->group(function () {
+        Route::get('/', [ComedorController::class, 'tablero'])->name('tablero');
+
+        // W-04 Configuración
+        Route::get('/configuracion', [ComedorController::class, 'configuracion'])->name('configuracion');
+        Route::patch('/configuracion', [ComedorController::class, 'update'])->name('update');
+        Route::post('/turnos', [ComedorController::class, 'agregarTurno'])->name('turnos.store');
+        Route::patch('/turnos/{turno}', [ComedorController::class, 'actualizarTurno'])->name('turnos.update');
+
+        // W-05 Colaboradores
+        Route::get('/colaboradores', [ColaboradorController::class, 'index'])->name('colaboradores');
+        Route::post('/invitaciones', [ColaboradorController::class, 'invitar'])->name('invitaciones.store');
+        Route::delete('/invitaciones/{invitacion}', [ColaboradorController::class, 'anular'])->name('invitaciones.destroy');
+        Route::put('/colaboradores/{membresia}', [ColaboradorController::class, 'cambiarRoles'])->name('colaboradores.roles');
+        Route::delete('/colaboradores/{membresia}', [ColaboradorController::class, 'quitar'])->name('colaboradores.quitar');
+    });
+});
