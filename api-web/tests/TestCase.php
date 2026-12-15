@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Http;
  * - Http::fake(): la regla de contraseñas consulta un servicio de internet
  *   (haveibeenpwned) para saber si la contraseña se filtró. En las pruebas
  *   NO se sale a internet: se responde "no apareció en ninguna filtración".
+ *   Lo mismo con Open Food Facts: cada prueba simula su respuesta.
  */
 abstract class TestCase extends BaseTestCase
 {
@@ -33,6 +34,8 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
         Http::fake(['api.pwnedpasswords.com/*' => Http::response('', 200)]);
+        // Ninguna prueba sale a internet sin querer: un pedido no simulado falla.
+        Http::preventStrayRequests();
     }
 
     /** Atajo: crea un comedor con su dueño, como lo haría la aplicación real. */
