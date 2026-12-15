@@ -395,10 +395,9 @@ CREATE TABLE gastos (
     id                 BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     comedor_id         BIGINT UNSIGNED NOT NULL,
     tipo               ENUM('gasto','donacion') NOT NULL,
-    forma              ENUM('dinero','mercaderia') NULL,
     categoria_gasto_id SMALLINT UNSIGNED NULL,
     fecha              DATE NOT NULL,
-    monto              DECIMAL(12,2) NULL,
+    monto              DECIMAL(12,2) NOT NULL COMMENT 'Solo dinero: la mercadería donada va a stock',
     donante            VARCHAR(120) NULL,
     descripcion        VARCHAR(150) NULL,
     foto_comprobante   VARCHAR(255) NULL,
@@ -408,12 +407,11 @@ CREATE TABLE gastos (
     CONSTRAINT fk_gastos_comedor   FOREIGN KEY (comedor_id)         REFERENCES comedores (id),
     CONSTRAINT fk_gastos_categoria FOREIGN KEY (categoria_gasto_id) REFERENCES categorias_gasto (id),
     CONSTRAINT fk_gastos_registrado FOREIGN KEY (registrado_por)    REFERENCES usuarios (id),
-    -- Un gasto lleva categoría y monto > 0, y no lleva forma ni donante.
-    -- Una donación lleva forma; si es en dinero, monto > 0.
+    -- Siempre dinero (monto > 0). Un gasto lleva categoría y no lleva donante.
+    -- La mercadería donada NO va acá: es un ingreso de stock tipo 'donacion'.
     CONSTRAINT ck_gastos_coherencia CHECK (
-        (tipo = 'gasto' AND forma IS NULL AND categoria_gasto_id IS NOT NULL AND monto > 0) OR
-        (tipo = 'donacion' AND forma = 'dinero' AND monto > 0) OR
-        (tipo = 'donacion' AND forma = 'mercaderia' AND (monto IS NULL OR monto >= 0))
+        monto > 0 AND
+        ((tipo = 'gasto' AND categoria_gasto_id IS NOT NULL AND donante IS NULL) OR tipo = 'donacion')
     ),
     INDEX ix_gastos_mes (comedor_id, fecha)
 );

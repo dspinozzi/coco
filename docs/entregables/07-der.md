@@ -29,7 +29,7 @@ salvo donde se indica).
 | 8 | `movimientos_stock.tipo` suma `inicial` | El stock inicial del alta de producto queda como movimiento propio, no como "ajuste" (CU-18, RN-18) |
 | 9 | UQ `recetas (comedor_id, nombre)`, UQ `consumo_detalles (consumo_id, producto_id)`, UQ `comedores (propietario_id, nombre)` | Reglas de CU-01 E2, RN-02 y CU-12 E2 llevadas a la base |
 | 10 | `CHECK (stock_actual >= 0)` en `productos` | El stock nunca queda negativo (RN-18, S-11): defensa en la base además del backend |
-| 11 | `gastos.forma` pasa a NULL; `membresias.baja_at` | `forma` solo tiene sentido en donaciones; `baja_at` para saber cuándo se quitó a alguien y reactivarlo (CU-15 FA2) |
+| 11 | Se quita `gastos.forma` y `monto` pasa a obligatorio; se agrega `membresias.baja_at` | Decisión de David (15/12): la mercadería donada no tiene valor monetario, no computa en gastos y solo se registra en stock (ingreso tipo `donacion`). `gastos` queda solo para dinero. `baja_at` sirve para saber cuándo se quitó a alguien y reactivarlo (CU-15 FA2) |
 | 12 | `preferencias_notificacion.tipo` solo admite tipos automáticos | Lo manual no se puede apagar (RN-10) |
 | 13 | Destinatarios de stock bajo: se suma el Planificador | Lo pide CU-05 (el supuesto S8 de la v1 decía solo ADMIN y STOCK) |
 | 14 | `movimientos_stock.saldo_resultante`, `unidades_medida.entera`, `programaciones.dias_generados`, `postits.archivado_por`, `usuarios.remember_token` | Detalles que pidieron los CU: historial sin recalcular (CU-21), redondeo de RN-04, mensaje de CU-02 paso 7, auditoría de CU-26 FA1 y "recordarme" de la web |
@@ -264,7 +264,6 @@ erDiagram
         bigint id PK
         bigint comedor_id FK
         enum tipo "gasto donacion"
-        enum forma "dinero mercaderia"
         smallint categoria_gasto_id FK
         date fecha
         decimal monto
@@ -588,7 +587,7 @@ cargan seis (RN-17).
 > para más de 10.000 comedores. Si el sistema creciera mucho, se pasa a
 > `BIGINT` con una migración.
 
-**`gastos`** — una fila por gasto o donación. El resumen mensual se calcula
+**`gastos`** — una fila por gasto o donación **en dinero**. El resumen mensual se calcula
 con una consulta y no se guarda.
 
 | Campo | Tipo | Clave | Descripción |
@@ -596,10 +595,9 @@ con una consulta y no se guarda.
 | id | BIGINT UNSIGNED | PK | Identificador |
 | comedor_id | BIGINT UNSIGNED | FK → comedores | Comedor |
 | tipo | ENUM('gasto','donacion') | | Nunca se suman juntos (RN-17) |
-| forma | ENUM('dinero','mercaderia') NULL | | Solo donaciones. NULL en gastos |
 | categoria_gasto_id | SMALLINT UNSIGNED NULL | FK → categorias_gasto | Obligatoria en gastos; opcional en donaciones |
 | fecha | DATE | | Define el mes. No futura |
-| monto | DECIMAL(12,2) NULL | | Pesos. Obligatorio en gastos y donaciones en dinero; en mercadería es el valor estimado y puede faltar |
+| monto | DECIMAL(12,2) | | Pesos, mayor que 0. Las donaciones de mercadería no van en esta tabla: se cargan como ingreso de stock tipo `donacion`, sin valor |
 | donante | VARCHAR(120) NULL | | Solo donaciones |
 | descripcion | VARCHAR(150) NULL | | "Garrafa 10 kg" |
 | foto_comprobante | VARCHAR(255) NULL | | Ruta del archivo en `storage/` (no la imagen en la base) |
@@ -768,8 +766,9 @@ resumen acá para que el documento sea autocontenido:
    orden de producción y su notificación en SAP PP.
 9. **Una unidad por producto**, sin conversiones.
 10. **Gastos separados del stock.** No se obliga a cargar precios en cada
-    ingreso. Una donación de mercadería se carga en stock y, si se quiere su
-    valor, en gastos (S-21).
+    ingreso. La donación de mercadería no tiene valor: se carga solo en
+    stock como ingreso tipo `donacion` y no computa en los gastos (decisión
+    de David, 15/12).
 11. **Notificaciones con destinatarios.** Se escribe una vez y cada persona
     marca su lectura. Los post-its son otra tabla porque viven distinto.
 12. **Bajas lógicas** para todo lo que tiene historial.
@@ -795,10 +794,8 @@ Los supuestos S1 a S13 de la v1 siguen vigentes, salvo S8 (destinatarios de
 stock bajo), que ahora define la matriz de [06-casos-de-uso.md](06-casos-de-uso.md).
 Los supuestos de comportamiento (S-1 a S-22) están en la
 [especificación de CU](06-especificacion-casos-de-uso.md#supuestos); ninguno
-cambia tablas si se responde distinto, salvo:
+de los que siguen abiertos cambia tablas si se responde distinto.
 
-- **S-19** (vencimiento con varios ingresos): si se elige "la del último
-  ingreso" en lugar de "la más próxima", solo cambia la regla del backend.
-- **S-21** (donación de mercadería): si se quiere que la donación cargada en
-  Gastos genere el ingreso de stock automáticamente, hay que agregar
-  `gasto_id` NULL en `movimientos_stock`.
+- **S-19** y **S-21** quedaron confirmados por David el 15/12: se guarda la
+  fecha de vencimiento más próxima, y la mercadería donada va solo a stock,
+  sin valor monetario.

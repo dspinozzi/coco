@@ -7,11 +7,11 @@ Proyecto CoCo – Etapa 1 – 15/12/2026 – Estado: **borrador para revisar con
 Salieron de especificar los casos de uso
 ([06-especificacion-casos-de-uso.md](06-especificacion-casos-de-uso.md)):
 
-- **RF-28 reescrito.** La donación de mercadería se registra en Stock como
-  ingreso de tipo Donación; en Gastos queda solo su valor estimado, opcional y
-  sin vínculo automático (supuesto S-21, a validar). Antes decía que la
-  donación cargada en Gastos "genera" la entrada de stock, lo que contradecía
-  la decisión de no vincular gastos y stock.
+- **RF-28 reescrito** (decisión de David, 15/12). La mercadería donada no
+  tiene valor monetario: se registra solo en Stock como ingreso de tipo
+  Donación y no computa en los gastos. En Gastos solo se cargan donaciones en
+  dinero. Antes decía que la donación cargada en Gastos "genera" la entrada de
+  stock.
 - **RF-34 nuevo.** Perfil propio y preferencias de avisos por persona
   (CU-25). Estaba implícito en RF-15 solo para el aviso de vencimiento.
 - Cada RF ya tiene su caso de uso en la
@@ -85,7 +85,7 @@ Plataforma: **W** = web, **M** = mobile (app Android), **W+M** = ambas.
 | ID | Requerimiento | Tipo | Plataforma | Prioridad | Origen v1 |
 |---|---|---|---|---|---|
 | RF-27 | Los roles Administrador y Gastos podrán cargar gastos: fecha, categoría, monto y detalle. | Gastos | W+M | M | RFW11 |
-| RF-28 | El sistema permitirá registrar donaciones en dinero o en mercadería, separadas de los gastos. La mercadería donada se carga en Stock como ingreso de tipo "donación"; en Gastos se puede registrar, de forma opcional, su valor estimado. | Gastos | W+M | S | Nuevo |
+| RF-28 | El sistema permitirá registrar donaciones en dinero, separadas de los gastos, y donaciones de mercadería como ingreso de stock de tipo "donación", sin valor monetario y sin computar en los gastos. | Gastos | W+M | S | Nuevo |
 | RF-29 | Cada comedor tendrá categorías de gasto cargadas por defecto (Alimentos; Gas y servicios; Limpieza e higiene; Utensilios y equipamiento; Transporte; Otros), que el administrador podrá editar. | Gastos | W | S | Nuevo |
 | RF-30 | El sistema mostrará un resumen mes a mes de gastos por categoría y de donaciones, visible solo para Administrador y Gastos. | Reportes | W | M | RFW11 |
 | RF-31 | El sistema emitirá un reporte de stock con filtros (categoría, stock bajo, por vencer) y permitirá exportarlo, junto con el de gastos, a XLS/CSV. | Reportes | W | S | RFW11 |

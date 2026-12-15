@@ -26,7 +26,7 @@ RF-24;Aviso de menú sin confirmar;Avisos;W+M;S;Nuevo;5;CU-08, CU-04 FA4;;MenuPr
 RF-25;Bandeja de avisos automáticos y manuales;Avisos;W+M;M;RFW10;6;CU-23, CU-24;;Notificacion / notificaciones, notificacion_destinatarios;;;Pendiente
 RF-26;Tablero de post-its;Comunicación;W+M;S;Nuevo;6;CU-26;;Postit / postits;;;Pendiente
 RF-27;Carga de gastos;Gastos;W+M;M;RFW11;6;CU-27;;Gasto / gastos;;;Pendiente
-RF-28;Donaciones en dinero o mercadería (mercadería = ingreso de stock);Gastos;W+M;S;Nuevo;6;CU-27, CU-20;;Gasto, MovimientoStock / gastos, movimientos_stock;;;Pendiente
+RF-28;Donaciones en dinero (Gastos) y en mercadería (solo stock, sin valor);Gastos;W+M;S;Nuevo;6;CU-27, CU-20;;Gasto, MovimientoStock / gastos, movimientos_stock;;;Pendiente
 RF-29;Categorías de gasto editables;Gastos;W;S;Nuevo;6;CU-28;;CategoriaGasto / categorias_gasto;;;Pendiente
 RF-30;Resumen mensual de gastos y donaciones;Reportes;W;M;RFW11;6;CU-29;;Gasto / gastos, categorias_gasto;;;Pendiente
 RF-31;Reporte de stock y exportación XLS/CSV;Reportes;W;S;RFW11;6;CU-30;;Producto, MovimientoStock / productos, movimientos_stock;;;Pendiente

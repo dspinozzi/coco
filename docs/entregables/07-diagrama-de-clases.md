@@ -12,7 +12,7 @@ Capítulo 7 del documento final, junto con el [DER v2.0](07-der.md).
 | `Menus` mezclaba receta y periodicidad | `Receta`, `Programacion` y `MenuProgramado` | Recetas separadas de la programación (decisión de David) |
 | Sin stock histórico | `MovimientoStock`, `Consumo`, `ConsumoDetalle` | Saldo + historial y plan contra real |
 | Reglas de negocio sin dueño | Capa de **servicios** (`ServicioStock`, `ServicioConfirmacion`…) | La lógica del flujo crítico vive en un solo lugar y la usan igual la web y la API |
-| 5 clases | 23 modelos + 7 servicios + 6 enumeraciones | Cubre los 32 CU |
+| 5 clases | 23 modelos + 7 servicios + 5 enumeraciones | Cubre los 32 CU |
 
 ## Cómo se organiza el código (Laravel)
 
@@ -189,7 +189,6 @@ classDiagram
     class Gasto {
         +int id
         +TipoGasto tipo
-        +FormaDonacion forma
         +Date fecha
         +decimal monto
         +string donante
@@ -439,11 +438,6 @@ classDiagram
         <<enumeration>>
         GASTO
         DONACION
-    }
-    class FormaDonacion {
-        <<enumeration>>
-        DINERO
-        MERCADERIA
     }
 ```
 

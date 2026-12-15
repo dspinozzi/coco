@@ -547,10 +547,10 @@ la cocina: compra, donación, ajuste de inventario o merma (vencido o roto).
 producto cambió exactamente en esa cantidad; las alertas de stock quedaron
 evaluadas.
 
-> **Donación de mercadería.** Se registra acá, como ingreso de tipo Donación,
-> producto por producto. Si además se quiere dejar constancia del valor
-> estimado en el resumen de donaciones, se hace en CU-27 (opcional). Los dos
-> registros no se vinculan automáticamente (decisión 10 del DER).
+> **Donación de mercadería.** Se registra solo acá, como ingreso de tipo
+> Donación, producto por producto (el donante va en la observación). No tiene
+> valor monetario y no computa en los gastos ni en las donaciones en dinero
+> (decisión de David, 15/12; S-21).
 
 **RF:** RF-13, RF-28 · **RN:** RN-18, RN-19 · **Tablas:** `movimientos_stock`,
 `productos`
@@ -1180,7 +1180,7 @@ archive o venza.
 
 ### CU-27 Registrar gasto o donación
 
-**Descripción:** carga simple de un gasto o de una donación recibida, pensada
+**Descripción:** carga simple de un gasto o de una donación **en dinero**, pensada
 para gente con poca experiencia con planillas.
 
 - **Actores:** Encargado de gastos, Administrador.
@@ -1200,11 +1200,9 @@ para gente con poca experiencia con planillas.
 
 - **FA1 Donación en dinero.** Pide fecha, monto, donante (opcional) y
   descripción. Se guarda como donación, separada de los gastos.
-- **FA2 Donación en mercadería.** Pide fecha, donante, descripción ("20 kg de
-  harina de la parroquia") y valor estimado (opcional). Al guardar, el sistema
-  recuerda: "Para que la mercadería sume al stock, cargala como ingreso en
-  Stock" y ofrece ir a CU-20. Los dos registros no se vinculan (decisión 10
-  del DER).
+- **FA2 Donación en mercadería.** No se carga acá: el sistema muestra "La
+  mercadería donada se carga en Stock, como ingreso de tipo Donación" y ofrece
+  ir a CU-20. No tiene valor monetario y no computa en el resumen (S-21).
 - **FA3 Corregir o borrar.** Quien lo cargó o el Administrador puede editar o
   borrar un registro del mes en curso. Los de meses anteriores quedan
   cerrados [S-20].
@@ -1400,7 +1398,7 @@ se recomienda confirmarlos antes de la Etapa 5, que es cuando se programan.
 | S-16 | El descuento de stock no sigue un orden por vencimiento (no hay lotes). | Confirmado 15/12 | CU-07 |
 | S-17 | El aviso de menú sin confirmar sale a la mañana siguiente (7:00) y se repite a diario hasta el día 7. | A validar | CU-08 |
 | S-18 | "Deshacer" un borrado masivo está en el mensaje de éxito y, después, en un historial de borrados del comedor durante 7 días. | A validar | CU-02 FA5 |
-| S-19 | Con varios ingresos de un mismo producto, se guarda la fecha de vencimiento **más próxima** (la más conservadora). Era la pregunta abierta de la v0.1. | **A validar (propuesto)** | RN-19 |
+| S-19 | Con varios ingresos de un mismo producto, se guarda la fecha de vencimiento **más próxima** (la más conservadora). Era la pregunta abierta de la v0.1. | Confirmado 15/12 | RN-19 |
 | S-20 | Un gasto se puede corregir o borrar solo dentro del mes en curso. | A validar | CU-27 FA3 |
-| S-21 | La donación de mercadería se registra en Stock como ingreso de tipo Donación; en Gastos solo es opcional y por su valor estimado. RF-28 se reescribió en ese sentido. | **A validar (propuesto)** | CU-20, CU-27 |
+| S-21 | La mercadería donada no tiene valor: se registra solo en Stock como ingreso de tipo Donación y no computa en gastos. Gastos y donaciones de Gastos son solo dinero. | Confirmado 15/12 | CU-20, CU-27 |
 | S-22 | Las invitaciones vencen a los 7 días. | A validar | RN-15 |
