@@ -28,10 +28,13 @@ cp("CP-ACC-05","Recuperar contraseña","CU-11","RF-03, SEG-05",M,3,"Usuario veri
  ("Tocar \"Olvidé mi contraseña\" e ingresar el email","ana.gomez@ejemplo.com","\"Si el email existe, te mandamos un link\" (mismo mensaje si no existe)"),
  ("Abrir el link y cargar una contraseña nueva","Cocina#Marzo27","\"Contraseña cambiada\"; los tokens de la app de esa persona quedan revocados"),
  ("Ingresar con la contraseña vieja","Contraseña anterior","\"Email o contraseña incorrectos\"")])
-cp("CP-ACC-06","Límite de intentos de ingreso","CU-10","SEG-03, RNF-06",A,3,"Usuario ana.gomez@ejemplo.com",[
- ("Intentar ingresar 5 veces con contraseña incorrecta en menos de un minuto","Contraseña: equivocada1","Los 5 intentos responden \"Email o contraseña incorrectos\" (422)"),
- ("Sexto intento, aun con la contraseña correcta","Cocina#Marzo27","429 \"Demasiados intentos. Probá de nuevo en N segundos\""),
- ("Esperar 60 segundos e ingresar","Cocina#Marzo27","Ingresa correctamente")])
+cp("CP-ACC-06","Bloqueo de la cuenta a los 5 intentos y desbloqueo por mail","CU-10 E3","SEG-03, RNF-06",A,3,"Usuario ana.gomez@ejemplo.com (Administradora)",[
+ ("Ingresar 4 veces con contraseña incorrecta","Contraseña: equivocada1","Los 4 responden \"Email o contraseña incorrectos\"; intentos_fallidos = 4"),
+ ("Quinto intento incorrecto","Contraseña: equivocada1","423 \"Tu cuenta está bloqueada…\"; bloqueado_at con fecha y sale el mail \"Tu cuenta se bloqueó\""),
+ ("Sexto intento, con la contraseña correcta","Cocina#Marzo27","Sigue 423: la cuenta está bloqueada"),
+ ("Abrir el link del mail","Link firmado","\"Cuenta desbloqueada\"; intentos_fallidos = 0 y bloqueado_at vacío"),
+ ("Ingresar","Cocina#Marzo27","Ingresa correctamente"),
+ ("Un ingreso correcto reinicia el contador","3 fallidos y después la contraseña correcta","intentos_fallidos vuelve a 0")])
 cp("CP-ACC-07","Token de la app: ingreso, uso y cierre de sesión","CU-10","SEG-04, SEG-31, RF-02",AM,3,"Usuario verificado con un comedor",[
  ("POST /api/v1/sesiones desde la app","email, contraseña y dispositivo \"Moto G de Ana\"","201 con token; en personal_access_tokens aparece \"Moto G de Ana\""),
  ("GET /api/v1/yo con el token","Authorization: Bearer <token>","200 con los datos de la persona y sus comedores"),
@@ -54,13 +57,13 @@ cp("CP-COM-03","Elegir comedor con roles distintos","CU-13","RF-05, RF-09",M,3,"
  ("Elegir San Cayetano","—","Ve el Menú de hoy sin el botón Confirmar; en Más no aparece Gastos"),
  ("Cambiar a Rayito de Sol","Más → Cambiar de comedor","Aparecen Confirmar y Cambiar receta")])
 cp("CP-COM-04","Invitar y unirse con código","CU-14, CU-15","RF-06, RF-07, RN-15",M,3,"Ana ADMIN de Rayito de Sol; Lucía registrada",[
- ("Invitar desde Colaboradores","Email lucia.perez@ejemplo.com · Rol: COCINA","Se genera un código de 8 caracteres sin O, 0, I ni 1, que vence en 7 días, y sale el mail"),
+ ("Invitar desde Colaboradores","Email lucia.perez@ejemplo.com · Rol: COCINA","Se genera un código de 8 caracteres sin O, 0, I ni 1, que vence a las 24 horas, y sale el mail"),
  ("Lucía toca el link del mail en el celular","Link de unión","La app abre Mis comedores con el código cargado"),
  ("Tocar Unirme","—","Lucía queda en Rayito de Sol con rol Cocina; la invitación pasa a usada")])
 cp("CP-COM-05","Código de invitación inválido, usado, vencido o forzado","CU-15","SEG-08, RN-15",A,3,"Invitación K7PM-Q3XA ya usada; otra vencida",[
  ("Unirse con un código inexistente","ZZZZ-ZZZZ","\"El código no es válido\""),
  ("Unirse con el código ya usado","K7PM-Q3XA","\"El código ya fue usado\""),
- ("Unirse con el código vencido","Código con vence_at = ayer","\"El código venció. Pedile uno nuevo al administrador\""),
+ ("Unirse con un código generado hace 25 horas","Código vencido","\"El código venció. Pedile uno nuevo al administrador\""),
  ("Probar 6 códigos distintos en menos de un minuto","6 códigos al azar","El sexto responde 429")])
 cp("CP-COM-06","Asignar y quitar roles; protección del propietario","CU-16","RF-08, RN-16",A,3,"Ana propietaria; Carlos con STOCK",[
  ("Agregar PLANIFICADOR a Carlos","Casilla Planif.","Carlos queda con STOCK y PLANIFICADOR"),
@@ -69,7 +72,9 @@ cp("CP-COM-06","Asignar y quitar roles; protección del propietario","CU-16","RF
  ("Dar de baja a Carlos","Quitar del comedor","Carlos deja de ver el comedor (404 en sus pedidos); queda baja_at")])
 cp("CP-COM-07","Configurar turnos y aviso de vencimiento","CU-17","RF-10, RN-10, RN-11",M,3,"Ana ADMIN",[
  ("Agregar un turno","Nombre: Vianda noche · Hora 20:00 · Modalidad: vianda","Aparece en Programar y en el Menú de hoy"),
- ("Apagar el aviso de vencimiento para el comedor","Configuración → Avisos","Al día siguiente a las 7:00 no se genera el aviso de por vencer")])
+ ("Apagar el aviso de vencimiento para el comedor","Centro de avisos del Administrador","Al día siguiente no se genera el aviso de por vencer"),
+ ("Cambiar la hora de los avisos diarios","Hora: 09:30","El aviso de menú sin confirmar sale a las 9:30 y no a las 7:00"),
+ ("Apagar el aviso de menú sin confirmar","Centro de avisos","Con un menú de ayer sin confirmar, no se genera el aviso")])
 
 # ---------------- Stock ----------------
 cp("CP-STK-01","Alta manual de producto","CU-18","RF-11",M,3,"Carlos STOCK",[
@@ -143,9 +148,13 @@ cp("CP-COC-02","Confirmar menú y descontar stock","CU-04","RF-23, RN-04, RN-07,
  ("Confirmar con las cantidades de la receta","Porciones servidas: 78","Teóricas: Lentejas 4,875, Cebolla 2,925, Zanahoria 1,95, Puré 4 (3,9 redondeado hacia arriba)"),
  ("Revisar stock y movimientos","—","Lentejas 5,125, Cebolla 37,075, Zanahoria 8,05, Puré 14; 4 movimientos tipo consumo ligados al consumo"),
  ("Revisar el estado del menú","—","Confirmado, con usuario y hora")])
-cp("CP-COC-03","Consumo mayor que el stock","CU-04","S-11, RN-08, RN-18",A,5,"Lentejas 3 kg; receta pide 4,875 kg",[
- ("Confirmar con lo real","Lentejas usadas: 4,875 · motivo: no requerido","Stock de Lentejas queda en 0; consumo_detalles.cantidad_sin_stock = 1,875"),
- ("Confirmar otro menú con Lentejas 3 kg sobre 4,875 teóricos sin motivo","Diferencia 38 %","Error: el motivo es obligatorio (diferencia > 20 %)")])
+cp("CP-COC-03","Consumo mayor que el stock","CU-04","S-11, RN-18",A,5,"Lentejas 3 kg; receta pide 4,875 kg",[
+ ("Confirmar con lo que pide la receta","Lentejas usadas: 4,875","Stock de Lentejas queda en 0; consumo_detalles.cantidad_sin_stock = 1,875")])
+cp("CP-COC-09","Cantidades reales solo hacia abajo","CU-04","RN-20",AM,5,"Guiso de lentejas (rinde 80), 78 porciones: Lentejas teórica 4,875 kg",[
+ ("Bajar la cantidad de Lentejas","Se usó: 4 kg","Se acepta"),
+ ("Subir la cantidad de Lentejas","Se usó: 5,5 kg","Error: \"Para usar más, aumentá las porciones\" (la app no deja escribir más que la teórica)"),
+ ("Subir las porciones","Porciones: 90","Todas las teóricas se recalculan: Lentejas 5,625 kg"),
+ ("Intentar agregar un producto que la receta no tiene","Arroz 2 kg por la API","422: solo productos de la receta")])
 cp("CP-COC-04","Confirmación repetida (idempotencia)","CU-04","RN-06, RN-07, SEG-19",A,5,"Menú programado",[
  ("Enviar la confirmación","clave_idempotencia 3f1c2a9e-7b4d-4e8a-9c1f-5d6e7a8b9c0d","201; stock descontado"),
  ("Reenviar exactamente el mismo pedido","Misma clave","200 con el mismo resultado; el stock no cambia"),
@@ -167,6 +176,7 @@ cp("CP-COC-08","Aviso de productos por vencer y preferencia personal","CU-07, CU
 # ---------------- Comunicación ----------------
 cp("CP-NOT-01","Aviso manual","CU-24, CU-23","RF-25, RN-10",M,6,"Carlos STOCK; Lucía COCINA; Jorge LECTURA",[
  ("Carlos envía un aviso a Cocina","\"Llegó la donación de la Red de Alimentos\"","Lucía lo ve en su bandeja; no se puede desactivar"),
+ ("Carlos envía un aviso solo a Marta","\"Mañana abrís vos\"","Solo Marta lo recibe"),
  ("Jorge intenta enviar un aviso","Rol Solo lectura","No ve el botón; por la API recibe 403")])
 cp("CP-NOT-02","Tablero de post-its","CU-26","RF-26",M,6,"Miembros del comedor",[
  ("Publicar un post-it","\"El jueves viene el camión\"","Aparece en el tablero con autor y fecha"),
@@ -178,7 +188,9 @@ cp("CP-NOT-03","Mi perfil","CU-25","RF-34, SEG-26",M,6,"Lucía",[
 # ---------------- Gastos ----------------
 cp("CP-GAS-01","Cargar gasto","CU-27","RF-27, RN-17",M,6,"Jorge GASTOS",[
  ("Cargar gasto en la app (M-13)","$ 18.500 · Alimentos · 16/03/2027 · Verdulería Don José","Se guarda y suma al total Gastado de marzo"),
- ("Cargar monto 0","$ 0","Error: el monto debe ser mayor a 0")])
+ ("Cargar monto 0","$ 0","Error: el monto debe ser mayor a 0"),
+ ("Corregir un gasto del 20/02 (hoy 16/03)","Monto nuevo","Se guarda: está dentro del mes"),
+ ("Corregir un gasto del 10/02","Monto nuevo","Error: solo se corrigen registros de hasta un mes atrás (S-20)")])
 cp("CP-GAS-02","Donación en dinero separada","CU-27","RF-28, RN-17",A,6,"Gastos de marzo $ 412.300",[
  ("Cargar donación","$ 100.000 · Donante: Asociación Vecinal","Total Donado sube $ 100.000; Gastado sigue $ 412.300"),
  ("Cargar donación con categoría","Categoría Alimentos","Error: la donación lleva donante y no categoría")])

@@ -54,7 +54,10 @@ classDiagram
         +string email
         +string password
         +ProveedorLogin proveedor_login
+        +int intentos_fallidos
+        +DateTime bloqueado_at
         +bool activo
+        +estaBloqueado() bool
         +comedoresActivos() Collection
         +rolesEn(Comedor) Collection
         +tieneRol(Comedor, CodigoRol) bool
@@ -65,6 +68,8 @@ classDiagram
         +string direccion
         +bool alerta_vencimiento
         +int dias_aviso_vencimiento
+        +bool alerta_menu_sin_confirmar
+        +Time hora_avisos
         +bool activo
         +miembrosConRol(CodigoRol) Collection
     }
@@ -323,11 +328,11 @@ classDiagram
     ServicioProgramacion ..> ServicioConfirmacion : calcularTeoricas
 
     class TareaVencimientos {
-        <<comando programado 07:00>>
+        <<comando programado, hora del comedor>>
         +handle() void
     }
     class TareaMenusSinConfirmar {
-        <<comando programado 07:00>>
+        <<comando programado, hora del comedor>>
         +handle() void
     }
     TareaVencimientos ..> ServicioAvisos

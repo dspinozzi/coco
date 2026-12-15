@@ -54,7 +54,7 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 | CP-ACC-03 | Contraseña débil o filtrada rechazada | CU-09 | SEG-01, RN-14, RNF-03 | Automática (PHPUnit) | 3 |
 | CP-ACC-04 | La contraseña se guarda solo como hash | CU-09 | SEG-02, RNF-04 | Automática (PHPUnit) | 3 |
 | CP-ACC-05 | Recuperar contraseña | CU-11 | RF-03, SEG-05 | Manual | 3 |
-| CP-ACC-06 | Límite de intentos de ingreso | CU-10 | SEG-03, RNF-06 | Automática (PHPUnit) | 3 |
+| CP-ACC-06 | Bloqueo de la cuenta a los 5 intentos y desbloqueo por mail | CU-10 E3 | SEG-03, RNF-06 | Automática (PHPUnit) | 3 |
 | CP-ACC-07 | Token de la app: ingreso, uso y cierre de sesión | CU-10 | SEG-04, SEG-31, RF-02 | Automática + manual en el celular | 3 |
 | CP-ACC-08 | Vencimiento y revocación de tokens | CU-10, CU-25 | SEG-04 | Automática (PHPUnit) | 3 |
 | CP-COM-01 | Crear comedor con sus datos iniciales | CU-12 | RF-04, RN-11, RN-17 | Automática (PHPUnit) | 3 |
@@ -83,7 +83,8 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 | CP-MEN-08 | Calendario por turno | CU-22 | RF-19 | Manual | 5 |
 | CP-COC-01 | Menú de hoy según la hora de Buenos Aires | CU-03 | RF-21, RNF zona horaria | Automática (PHPUnit) | 5 |
 | CP-COC-02 | Confirmar menú y descontar stock | CU-04 | RF-23, RN-04, RN-07, RN-18 | Automática (PHPUnit) | 5 |
-| CP-COC-03 | Consumo mayor que el stock | CU-04 | S-11, RN-08, RN-18 | Automática (PHPUnit) | 5 |
+| CP-COC-03 | Consumo mayor que el stock | CU-04 | S-11, RN-18 | Automática (PHPUnit) | 5 |
+| CP-COC-09 | Cantidades reales solo hacia abajo | CU-04 | RN-20 | Automática + manual en el celular | 5 |
 | CP-COC-04 | Confirmación repetida (idempotencia) | CU-04 | RN-06, RN-07, SEG-19 | Automática (PHPUnit) | 5 |
 | CP-COC-05 | Confirmar es todo o nada | CU-04 | RN-07 | Automática (PHPUnit) | 5 |
 | CP-COC-06 | Cambiar la receta del día | CU-04 FA2, CU-06 | RF-22, RN-08 | Automática + manual en el celular | 5 |
@@ -107,7 +108,7 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 | CP-SEG-05 | CSRF en la web | Todos (web) | SEG-11 | Automática (PHPUnit) | 3 |
 | CP-SEG-06 | Errores sin detalles internos | Todos | SEG-17, SEG-21, A10 | Automática (PHPUnit) | 3 |
 
-**Total:** 57 casos (40 con prueba automática) y 140 pasos.
+**Total:** 58 casos (41 con prueba automática) y 151 pasos.
 
 ## 3. Detalle
 
@@ -166,16 +167,19 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 | 2 | Abrir el link y cargar una contraseña nueva | Cocina#Marzo27 | "Contraseña cambiada"; los tokens de la app de esa persona quedan revocados | | |
 | 3 | Ingresar con la contraseña vieja | Contraseña anterior | "Email o contraseña incorrectos" | | |
 
-#### CP-ACC-06 Límite de intentos de ingreso
+#### CP-ACC-06 Bloqueo de la cuenta a los 5 intentos y desbloqueo por mail
 
-**CU:** CU-10 · **Reglas:** SEG-03, RNF-06 · **Tipo:** Automática (PHPUnit) · **Etapa:** 3  
-**Precondiciones:** Usuario ana.gomez@ejemplo.com
+**CU:** CU-10 E3 · **Reglas:** SEG-03, RNF-06 · **Tipo:** Automática (PHPUnit) · **Etapa:** 3  
+**Precondiciones:** Usuario ana.gomez@ejemplo.com (Administradora)
 
 | Nº | Paso | Dato | Resultado esperado | Pasó | Resultado obtenido |
 |---|---|---|---|---|---|
-| 1 | Intentar ingresar 5 veces con contraseña incorrecta en menos de un minuto | Contraseña: equivocada1 | Los 5 intentos responden "Email o contraseña incorrectos" (422) | | |
-| 2 | Sexto intento, aun con la contraseña correcta | Cocina#Marzo27 | 429 "Demasiados intentos. Probá de nuevo en N segundos" | | |
-| 3 | Esperar 60 segundos e ingresar | Cocina#Marzo27 | Ingresa correctamente | | |
+| 1 | Ingresar 4 veces con contraseña incorrecta | Contraseña: equivocada1 | Los 4 responden "Email o contraseña incorrectos"; intentos_fallidos = 4 | | |
+| 2 | Quinto intento incorrecto | Contraseña: equivocada1 | 423 "Tu cuenta está bloqueada…"; bloqueado_at con fecha y sale el mail "Tu cuenta se bloqueó" | | |
+| 3 | Sexto intento, con la contraseña correcta | Cocina#Marzo27 | Sigue 423: la cuenta está bloqueada | | |
+| 4 | Abrir el link del mail | Link firmado | "Cuenta desbloqueada"; intentos_fallidos = 0 y bloqueado_at vacío | | |
+| 5 | Ingresar | Cocina#Marzo27 | Ingresa correctamente | | |
+| 6 | Un ingreso correcto reinicia el contador | 3 fallidos y después la contraseña correcta | intentos_fallidos vuelve a 0 | | |
 
 #### CP-ACC-07 Token de la app: ingreso, uso y cierre de sesión
 
@@ -240,7 +244,7 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 
 | Nº | Paso | Dato | Resultado esperado | Pasó | Resultado obtenido |
 |---|---|---|---|---|---|
-| 1 | Invitar desde Colaboradores | Email lucia.perez@ejemplo.com · Rol: COCINA | Se genera un código de 8 caracteres sin O, 0, I ni 1, que vence en 7 días, y sale el mail | | |
+| 1 | Invitar desde Colaboradores | Email lucia.perez@ejemplo.com · Rol: COCINA | Se genera un código de 8 caracteres sin O, 0, I ni 1, que vence a las 24 horas, y sale el mail | | |
 | 2 | Lucía toca el link del mail en el celular | Link de unión | La app abre Mis comedores con el código cargado | | |
 | 3 | Tocar Unirme | — | Lucía queda en Rayito de Sol con rol Cocina; la invitación pasa a usada | | |
 
@@ -253,7 +257,7 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 |---|---|---|---|---|---|
 | 1 | Unirse con un código inexistente | ZZZZ-ZZZZ | "El código no es válido" | | |
 | 2 | Unirse con el código ya usado | K7PM-Q3XA | "El código ya fue usado" | | |
-| 3 | Unirse con el código vencido | Código con vence_at = ayer | "El código venció. Pedile uno nuevo al administrador" | | |
+| 3 | Unirse con un código generado hace 25 horas | Código vencido | "El código venció. Pedile uno nuevo al administrador" | | |
 | 4 | Probar 6 códigos distintos en menos de un minuto | 6 códigos al azar | El sexto responde 429 | | |
 
 #### CP-COM-06 Asignar y quitar roles; protección del propietario
@@ -276,7 +280,9 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 | Nº | Paso | Dato | Resultado esperado | Pasó | Resultado obtenido |
 |---|---|---|---|---|---|
 | 1 | Agregar un turno | Nombre: Vianda noche · Hora 20:00 · Modalidad: vianda | Aparece en Programar y en el Menú de hoy | | |
-| 2 | Apagar el aviso de vencimiento para el comedor | Configuración → Avisos | Al día siguiente a las 7:00 no se genera el aviso de por vencer | | |
+| 2 | Apagar el aviso de vencimiento para el comedor | Centro de avisos del Administrador | Al día siguiente no se genera el aviso de por vencer | | |
+| 3 | Cambiar la hora de los avisos diarios | Hora: 09:30 | El aviso de menú sin confirmar sale a las 9:30 y no a las 7:00 | | |
+| 4 | Apagar el aviso de menú sin confirmar | Centro de avisos | Con un menú de ayer sin confirmar, no se genera el aviso | | |
 
 ### 3.3 Stock y escaneo (CP-STK)
 
@@ -486,13 +492,24 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 
 #### CP-COC-03 Consumo mayor que el stock
 
-**CU:** CU-04 · **Reglas:** S-11, RN-08, RN-18 · **Tipo:** Automática (PHPUnit) · **Etapa:** 5  
+**CU:** CU-04 · **Reglas:** S-11, RN-18 · **Tipo:** Automática (PHPUnit) · **Etapa:** 5  
 **Precondiciones:** Lentejas 3 kg; receta pide 4,875 kg
 
 | Nº | Paso | Dato | Resultado esperado | Pasó | Resultado obtenido |
 |---|---|---|---|---|---|
-| 1 | Confirmar con lo real | Lentejas usadas: 4,875 · motivo: no requerido | Stock de Lentejas queda en 0; consumo_detalles.cantidad_sin_stock = 1,875 | | |
-| 2 | Confirmar otro menú con Lentejas 3 kg sobre 4,875 teóricos sin motivo | Diferencia 38 % | Error: el motivo es obligatorio (diferencia &gt; 20 %) | | |
+| 1 | Confirmar con lo que pide la receta | Lentejas usadas: 4,875 | Stock de Lentejas queda en 0; consumo_detalles.cantidad_sin_stock = 1,875 | | |
+
+#### CP-COC-09 Cantidades reales solo hacia abajo
+
+**CU:** CU-04 · **Reglas:** RN-20 · **Tipo:** Automática + manual en el celular · **Etapa:** 5  
+**Precondiciones:** Guiso de lentejas (rinde 80), 78 porciones: Lentejas teórica 4,875 kg
+
+| Nº | Paso | Dato | Resultado esperado | Pasó | Resultado obtenido |
+|---|---|---|---|---|---|
+| 1 | Bajar la cantidad de Lentejas | Se usó: 4 kg | Se acepta | | |
+| 2 | Subir la cantidad de Lentejas | Se usó: 5,5 kg | Error: "Para usar más, aumentá las porciones" (la app no deja escribir más que la teórica) | | |
+| 3 | Subir las porciones | Porciones: 90 | Todas las teóricas se recalculan: Lentejas 5,625 kg | | |
+| 4 | Intentar agregar un producto que la receta no tiene | Arroz 2 kg por la API | 422: solo productos de la receta | | |
 
 #### CP-COC-04 Confirmación repetida (idempotencia)
 
@@ -556,7 +573,8 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 | Nº | Paso | Dato | Resultado esperado | Pasó | Resultado obtenido |
 |---|---|---|---|---|---|
 | 1 | Carlos envía un aviso a Cocina | "Llegó la donación de la Red de Alimentos" | Lucía lo ve en su bandeja; no se puede desactivar | | |
-| 2 | Jorge intenta enviar un aviso | Rol Solo lectura | No ve el botón; por la API recibe 403 | | |
+| 2 | Carlos envía un aviso solo a Marta | "Mañana abrís vos" | Solo Marta lo recibe | | |
+| 3 | Jorge intenta enviar un aviso | Rol Solo lectura | No ve el botón; por la API recibe 403 | | |
 
 #### CP-NOT-02 Tablero de post-its
 
@@ -589,6 +607,8 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 |---|---|---|---|---|---|
 | 1 | Cargar gasto en la app (M-13) | $ 18.500 · Alimentos · 16/03/2027 · Verdulería Don José | Se guarda y suma al total Gastado de marzo | | |
 | 2 | Cargar monto 0 | $ 0 | Error: el monto debe ser mayor a 0 | | |
+| 3 | Corregir un gasto del 20/02 (hoy 16/03) | Monto nuevo | Se guarda: está dentro del mes | | |
+| 4 | Corregir un gasto del 10/02 | Monto nuevo | Error: solo se corrigen registros de hasta un mes atrás (S-20) | | |
 
 #### CP-GAS-02 Donación en dinero separada
 

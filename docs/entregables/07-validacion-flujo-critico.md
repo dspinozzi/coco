@@ -84,20 +84,21 @@ Pollo 10,5 kg, Cebolla 21 u. Todo lo que muestra la pantalla sale del modelo:
 turno, receta, porciones, estado, cantidad teórica, stock y unidad (la marca
 `entera` de la unidad decide el redondeo).
 
-### 5. Beto confirma (CU-04): 72 porciones y 9 kg de arroz
+### 5. Beto confirma (CU-04): 72 porciones y 6 kg de arroz
 
 Cantidades teóricas para 72 porciones: Arroz 7,2 kg, Pollo 10,8 kg, Cebolla
-21,6 → **22 u** (unidad entera, se redondea hacia arriba). Beto corrige el
-arroz a 9 kg (+25 %, más del 20 % de RN-08), así que la app le pide un motivo.
+21,6 → **22 u** (unidad entera, se redondea hacia arriba). Beto baja el
+arroz a 6 kg porque usó menos. Solo puede bajar cantidades: si hubiera querido
+usar más, tendría que subir las porciones (RN-20, decisión de David del 15/12).
 
 Todo esto pasa en **una sola transacción** (RN-07):
 
 | Tabla | Filas |
 |---|---|
 | `menus_programados` | Fila del 16/12 bloqueada con `FOR UPDATE`; se verifica `estado = 'programado'` y al final pasa a `confirmado` |
-| `consumos` | 1 fila: `porciones_reales` 72, `motivo`, `clave_idempotencia` (UUID de la app), `confirmado_por` Beto, `confirmado_at` |
-| `consumo_detalles` | Arroz (teórica 7,2 / real 9 / sin stock 0) · Pollo (10,8 / 10,8 / **0,8**) · Cebolla (22 / 22 / 0) |
-| `productos` | Arroz 10 → **1** · Pollo 10 → **0** · Cebolla 30 → **8** |
+| `consumos` | 1 fila: `porciones_reales` 72, `clave_idempotencia` (UUID de la app), `confirmado_por` Beto, `confirmado_at` |
+| `consumo_detalles` | Arroz (teórica 7,2 / real 6 / sin stock 0) · Pollo (10,8 / 10,8 / **0,8**) · Cebolla (22 / 22 / 0) |
+| `productos` | Arroz 10 → **4** · Pollo 10 → **0** · Cebolla 30 → **8** |
 | `movimientos_stock` | 3 filas `consumo`: −9, **−10** (solo lo que había), −22, cada una con su `consumo_detalle_id` |
 
 El pollo muestra la regla de S-11: se confirmaron 10,8 kg pero había 10. El
@@ -111,13 +112,12 @@ quedó bien:
 
 | Aviso (`notificaciones.tipo`) | Producto / menú | Destinatarios |
 |---|---|---|
-| `stock_bajo` Arroz (1 kg, mínimo 5) | Arroz | Ana, Carla, Dami |
+| `stock_bajo` Arroz (4 kg, mínimo 5) | Arroz | Ana, Carla, Dami |
 | `sin_stock` Pollo | Pollo | Ana, Carla, Dami |
 | `stock_bajo` Cebolla (8 u, mínimo 10) | Cebolla | Ana, Carla, Dami |
 | `diferencia_stock` Pollo (0,8 kg sin stock) | Pollo + menú | Ana, Carla |
-| `menu_cambiado` (Arroz +25 %, con motivo) | Menú del 16/12 | Ana, Carla, Dami |
 
-Beto no recibe el aviso de cambio porque lo generó él. La alerta de stock bajo
+Beto no recibe estos avisos porque los generó su confirmación. La alerta de stock bajo
 dice "Se necesita para: Arroz con pollo (vie 18/12)" gracias a
 `menus_programados` (CU-05 paso 4).
 
@@ -127,7 +127,7 @@ dice "Se necesita para: Arroz con pollo (vie 18/12)" gracias a
 |---|---|---|
 | Confirmar otra vez el menú del 16/12 | Rechazado por UQ `consumos.menu_programado_id` | RN-06 |
 | Reintentar con la misma clave de idempotencia | Rechazado por UQ `clave_idempotencia`; el backend responde con el consumo original | RN-07 |
-| Dejar el arroz en −4 kg | Rechazado por `CHECK (stock_actual >= 0)` | RN-18 |
+| Dejar el arroz en −1 kg | Rechazado por `CHECK (stock_actual >= 0)` | RN-18 |
 | Abrir una segunda alerta de stock para el arroz | Rechazado por UQ `alerta_stock_abierta` | RN-09 |
 
 ### 8. Llega una donación de pollo (CU-20, CU-05 FA2)
@@ -180,7 +180,7 @@ Calendario final del almuerzo:
 
 | Producto | `stock_actual` | Suma de movimientos | Control |
 |---|---|---|---|
-| Arroz | 1 | 10 − 9 = 1 | OK |
+| Arroz | 4 | 10 − 6 = 4 | OK |
 | Pollo | 12 | 10 − 10 + 12 = 12 | OK |
 | Cebolla | 8 | 30 − 22 = 8 | OK |
 

@@ -35,6 +35,7 @@ salvo donde se indica).
 | 14 | `movimientos_stock.saldo_resultante`, `unidades_medida.entera`, `programaciones.dias_generados`, `postits.archivado_por`, `usuarios.remember_token` | Detalles que pidieron los CU: historial sin recalcular (CU-21), redondeo de RN-04, mensaje de CU-02 paso 7, auditoría de CU-26 FA1 y "recordarme" de la web |
 | 15 | `notificaciones.mensaje` pasa de 500 a 1000 caracteres | El aviso diario de vencimientos lista varios productos (CU-07) |
 | 16 | La tabla `servicios` pasa a llamarse **`turnos`** (y `servicio_id`, `turno_id`) | Decisión de David (15/12): en las pantallas, la API y los CU se dice "turno"; además "servicio" se confundía con los servicios de negocio de Laravel (`app/Servicios`) |
+| 17 | `usuarios.intentos_fallidos` y `bloqueado_at`; `comedores.alerta_menu_sin_confirmar` y `hora_avisos`; las invitaciones vencen a las 24 horas | Decisiones de David (15/12): bloqueo de la cuenta a los 5 intentos con desbloqueo por mail (CU-10 E3) y centro de avisos del Administrador (CU-17) |
 
 ## Convenciones
 
@@ -125,6 +126,8 @@ erDiagram
         varchar password "NULL si usa Google"
         enum proveedor_login "local google"
         timestamp email_verificado_at
+        tinyint intentos_fallidos
+        timestamp bloqueado_at
         bool activo
     }
     comedores {
@@ -133,6 +136,8 @@ erDiagram
         varchar nombre
         bool alerta_vencimiento
         tinyint dias_aviso_vencimiento
+        bool alerta_menu_sin_confirmar
+        time hora_avisos
         bool activo
     }
     roles {
@@ -322,6 +327,8 @@ comedores en los que participe.
 | proveedor_id | VARCHAR(100) NULL | | Identificador que devuelve Google (CU-31) |
 | email_verificado_at | TIMESTAMP NULL | | Cuándo verificó el email (CU-09). NULL = sin verificar, no puede entrar |
 | remember_token | VARCHAR(100) NULL | | Lo usa Laravel para "recordarme" en la web |
+| intentos_fallidos | TINYINT UNSIGNED | | Intentos de ingreso fallidos seguidos. Vuelve a 0 al entrar bien o al desbloquear. Por defecto 0 (CU-10 E3) |
+| bloqueado_at | TIMESTAMP NULL | | Cuándo se bloqueó al llegar a 5 intentos. NULL = no bloqueado; se limpia con el link del mail |
 | activo | BOOLEAN | | Baja lógica de la cuenta. Por defecto TRUE |
 
 **`comedores`** — cada comedor es privado de su administrador propietario.
@@ -337,6 +344,8 @@ comedores en los que participe.
 | codigo_postal | VARCHAR(10) NULL | | Código postal |
 | alerta_vencimiento | BOOLEAN | | Aviso de productos por vencer para todo el comedor. Por defecto TRUE (CU-17) |
 | dias_aviso_vencimiento | TINYINT UNSIGNED | | Días de anticipación, 1 a 30. Por defecto 7 |
+| alerta_menu_sin_confirmar | BOOLEAN | | Aviso de menú sin confirmar para todo el comedor (CU-08). Por defecto TRUE |
+| hora_avisos | TIME | | Hora de los avisos diarios (CU-07 y CU-08). Por defecto 07:00 (CU-17) |
 | activo | BOOLEAN | | Baja lógica (CU-17 FA2) |
 
 **`roles`** — catálogo fijo de seis filas, cargado por un *seeder*.
@@ -381,7 +390,7 @@ persona participa de este comedor".
 | email | VARCHAR(150) NULL | | A quién se envió por mail. NULL si se compartió a mano |
 | rol_inicial_id | TINYINT UNSIGNED | FK → roles | Rol que recibe al unirse |
 | creada_por | BIGINT UNSIGNED | FK → usuarios | Administrador que la generó |
-| vence_at | TIMESTAMP | | Vencimiento (7 días) |
+| vence_at | TIMESTAMP | | Vencimiento (24 horas, RN-15) |
 | usada_por | BIGINT UNSIGNED NULL | FK → usuarios | Quién la usó |
 | usada_at | TIMESTAMP NULL | | Cuándo. Usada = no sirve más |
 | anulada_at | TIMESTAMP NULL | | El admin la anuló |

@@ -94,21 +94,21 @@ JOIN productos p ON p.id = ri.producto_id
 JOIN unidades_medida u ON u.id = p.unidad_medida_id
 WHERE m.comedor_id = 1 AND m.fecha = '2026-12-16' AND m.estado <> 'cancelado';
 
--- --- CU-04: Beto confirma 72 porciones; usó 9 kg de arroz (+25 %) --------------
+-- --- CU-04: Beto confirma 72 porciones; usó 6 kg de arroz (menos que 7,2: RN-20) -
 -- Todo en UNA transacción (RN-07). El backend bloquea las filas con FOR UPDATE.
 START TRANSACTION;
 SELECT estado FROM menus_programados WHERE id = 1 FOR UPDATE;           -- debe ser 'programado'
 INSERT INTO consumos (id, menu_programado_id, porciones_reales, motivo, clave_idempotencia, confirmado_por, confirmado_at, created_at)
-VALUES (1, 1, 72, 'Se pasó el arroz, quedó más seco', '8f14e45f-ceea-4e7a-9d2b-000000000001', 2, '2026-12-16 13:40:00', NOW());
+VALUES (1, 1, 72, NULL, '8f14e45f-ceea-4e7a-9d2b-000000000001', 2, '2026-12-16 13:40:00', NOW());
 INSERT INTO consumo_detalles (id, consumo_id, producto_id, cantidad_teorica, cantidad_real, cantidad_sin_stock, created_at) VALUES
- (1, 1, 1, 7.200,  9.000, 0,     NOW()),   -- arroz: hay 10, alcanza
+ (1, 1, 1, 7.200,  6.000, 0,     NOW()),   -- arroz: hay 10, alcanza; se usó menos
  (2, 1, 2, 10.800, 10.800, 0.800, NOW()),  -- pollo: hay 10, faltan 0,8 (S-11)
  (3, 1, 3, 22,     22,     0,     NOW());  -- cebolla: 21,6 redondeado hacia arriba (unidad)
-UPDATE productos SET stock_actual = stock_actual - 9.000  WHERE id = 1;   -- 10 - 9 = 1
+UPDATE productos SET stock_actual = stock_actual - 6.000  WHERE id = 1;   -- 10 - 6 = 4
 UPDATE productos SET stock_actual = 0                     WHERE id = 2;   -- min(10, 10,8) = 10 -> 0
 UPDATE productos SET stock_actual = stock_actual - 22     WHERE id = 3;   -- 30 - 22 = 8
 INSERT INTO movimientos_stock (comedor_id, producto_id, tipo, cantidad, saldo_resultante, consumo_detalle_id, usuario_id, created_at) VALUES
- (1, 1, 'consumo', -9.000,  1, 1, 2, '2026-12-16 13:40:00'),
+ (1, 1, 'consumo', -6.000,  4, 1, 2, '2026-12-16 13:40:00'),
  (1, 2, 'consumo', -10.000, 0, 2, 2, '2026-12-16 13:40:00'),  -- solo lo realmente descontado
  (1, 3, 'consumo', -22,     8, 3, 2, '2026-12-16 13:40:00');
 UPDATE menus_programados SET estado = 'confirmado' WHERE id = 1;
@@ -116,14 +116,13 @@ COMMIT;
 
 -- --- Después del COMMIT: avisos (CU-05, CU-06 y CU-04 E1) ----------------------
 INSERT INTO notificaciones (id, comedor_id, tipo, titulo, mensaje, producto_id, menu_programado_id, created_at) VALUES
- (1,1,'stock_bajo','Stock bajo: Arroz','Quedan 1 kg de Arroz (mínimo 5 kg). Se necesita para: Arroz con pollo (vie 18/12)',1,NULL,NOW()),
+ (1,1,'stock_bajo','Stock bajo: Arroz','Quedan 4 kg de Arroz (mínimo 5 kg). Se necesita para: Arroz con pollo (vie 18/12)',1,NULL,NOW()),
  (2,1,'sin_stock','Sin stock: Pollo','No queda Pollo. Se necesita para: Arroz con pollo (vie 18/12)',2,NULL,NOW()),
  (3,1,'stock_bajo','Stock bajo: Cebolla','Quedan 8 u de Cebolla (mínimo 10 u)',3,NULL,NOW()),
- (4,1,'diferencia_stock','Diferencia de stock: Pollo','Se confirmaron 10,8 kg de Pollo pero había 10 kg. Revisá si entró mercadería sin cargar',2,1,NOW()),
- (5,1,'menu_cambiado','Cambio en el almuerzo del 16/12','Arroz +25 % (9 kg en lugar de 7,2). Motivo: Se pasó el arroz, quedó más seco',NULL,1,NOW());
+ (4,1,'diferencia_stock','Diferencia de stock: Pollo','Se confirmaron 10,8 kg de Pollo pero había 10 kg. Revisá si entró mercadería sin cargar',2,1,NOW());
 -- Destinatarios según la matriz de 06-casos-de-uso.md (sin quien lo generó: Beto)
 INSERT INTO notificacion_destinatarios (notificacion_id, usuario_id) VALUES
- (1,1),(1,3),(1,4), (2,1),(2,3),(2,4), (3,1),(3,3),(3,4), (4,1),(4,3), (5,1),(5,3),(5,4);
+ (1,1),(1,3),(1,4), (2,1),(2,3),(2,4), (3,1),(3,3),(3,4), (4,1),(4,3);
 
 SELECT '5. Resultado de la confirmación: stock y movimientos' AS paso;
 SELECT p.nombre, p.stock_actual, p.stock_minimo, d.cantidad_teorica, d.cantidad_real, d.cantidad_sin_stock, ms.cantidad AS movimiento

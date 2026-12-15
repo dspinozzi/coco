@@ -35,7 +35,7 @@ flowchart LR
         neg["Servicios de negocio<br/>(stock, programación,<br/>confirmación, avisos)"]
         mod["Modelos Eloquent"]
         cola["Cola de trabajos<br/>(mails, avisos, push)"]
-        tareas["Tareas programadas<br/>07:00 vencimientos<br/>07:00 menús sin confirmar"]
+        tareas["Tareas programadas<br/>vencimientos y menús sin confirmar<br/>(a la hora de cada comedor)"]
     end
 
     subgraph Datos["Nivel de datos"]
@@ -139,7 +139,7 @@ flowchart TB
 | API Resources | Arman el JSON de respuesta, siempre con el mismo formato ([interfaces](07-interfaces.md)) | `MenuDelDiaResource` |
 | Servicios | Reglas de negocio con transacciones ([diagrama de clases](07-diagrama-de-clases.md)) | `ServicioConfirmacion::confirmar()` |
 | Jobs | Trabajos que pueden esperar: mails de invitación y verificación, push | `EnviarInvitacion` |
-| Tareas programadas | CU-07 y CU-08 a las 07:00 | `coco:avisar-vencimientos` |
+| Tareas programadas | CU-07 y CU-08: corren cada 15 minutos y atienden a los comedores cuya hora de avisos (por defecto 07:00, CU-17) ya llegó y que todavía no recibieron los de hoy | `coco:avisar-vencimientos` |
 
 ### App Android
 
@@ -205,7 +205,7 @@ flowchart LR
         direction TB
         serve["php artisan serve<br/>--host=0.0.0.0 --port=8000"]
         worker["php artisan queue:work<br/>(mails)"]
-        sched["php artisan schedule:work<br/>(tareas de las 07:00)"]
+        sched["php artisan schedule:work<br/>(avisos diarios de cada comedor)"]
         maria[("MariaDB (XAMPP)<br/>base coco")]
         browser["Navegador<br/>http://localhost:8000"]
         serve --> maria

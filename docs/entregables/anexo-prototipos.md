@@ -35,7 +35,7 @@ De ahí salen estas reglas, que aplican a todas las pantallas:
 | **Un botón principal por pantalla** | Un solo botón azul con un verbo claro: "Confirmar y descontar del stock", "Guardar producto" |
 | **Íconos con texto** | La barra inferior dice "Hoy", "Stock", "Escanear", "Más" debajo de cada ícono |
 | **Estados con palabra, no solo color** | "Sin stock", "Bajo", "Confirmado". Lo puede leer alguien que no distingue colores |
-| **Datos precargados** | Confirmar trae lo que pide la receta; el cocinero corrige solo lo distinto |
+| **Datos precargados** | Confirmar trae lo que pide la receta; el cocinero solo baja lo que usó de menos |
 | **Preguntas en lenguaje común** | "¿Cuántas porciones se sirvieron?", "¿Qué pasó?" en lugar de "Tipo de movimiento" |
 | **Cada plataforma para lo suyo** | El celular para la operación diaria (cocina y depósito); la web para administrar y planificar (RF con plataforma W) |
 | **La app no decide** | Las opciones sin permiso no se muestran, pero el servidor igual valida cada pedido (SEG-07) |
@@ -74,7 +74,7 @@ dibujan en la etapa en la que se programan.
 | W-01 | Ingreso, registro, verificación de email y recuperar contraseña | CU-09, CU-10, CU-11 | Todos | No (formularios estándar de Laravel) |
 | W-02 | Mis comedores, crear comedor y unirme con código | CU-12, CU-13, CU-15 | Todos | Sí |
 | W-03 | Tablero del comedor (inicio) | CU-03, CU-05, CU-07, CU-08, CU-23 | Todos | Sí |
-| W-04 | Configuración del comedor: turnos y avisos | CU-17 | Admin. | No |
+| W-04 | Configuración del comedor: turnos y centro de avisos (qué avisos y a qué hora) | CU-17 | Admin. | No |
 | W-05 | Colaboradores, roles e invitaciones | CU-14, CU-16 | Admin. | Sí |
 | W-06 | Productos y stock (lista, alta, movimientos, historial) | CU-18, CU-20, CU-21 | Todos (cargar: Stock, Admin.) | No (igual que M-06 a M-10, en tabla) |
 | W-07 | Recetas (lista y edición) | CU-01 | Planificación, Admin., Cocina | Sí |
@@ -173,7 +173,7 @@ inventados).
 | | | |
 |---|---|---|
 | ![M-03](../prototipos/img/M-03.png) | ![M-04](../prototipos/img/M-04.png) | ![M-05](../prototipos/img/M-05.png) |
-| **M-03 Menú de hoy.** Una tarjeta por turno, con su estado. El aviso de arriba anticipa la falta de stock antes de cocinar | **M-04 Confirmar.** Precarga la receta escalada a las porciones servidas (RN-04); el cocinero corrige solo lo distinto. Avisa si el stock queda en 0 | **M-05 Cambiar receta.** Sugiere recetas con stock; el motivo es obligatorio y se avisa al Planificador (CU-06) |
+| **M-03 Menú de hoy.** Una tarjeta por turno, con su estado. El aviso de arriba anticipa la falta de stock antes de cocinar | **M-04 Confirmar.** Precarga la receta escalada a las porciones servidas (RN-04); el cocinero solo puede bajar cantidades: para usar más, sube las porciones (RN-20). Avisa si el stock queda en 0 | **M-05 Cambiar receta.** Sugiere recetas con stock; el motivo es obligatorio y se avisa al Planificador (CU-06) |
 
 ### 4.2 App Android (stock y escaneo)
 
@@ -246,12 +246,13 @@ categoría y lista del mes.
   pantallas al archivo "CoCo" en una página nueva ("v2.0"), sin tocar la
   página "Antiguo".
 
-## 6. Pendientes para validar con usuarios
+## 6. Validado con David (15/12/2026)
 
-Supuestos de interfaz que conviene probar con alguien de un comedor real
-antes de programar la Etapa 5:
+1. "Confirmar" se entiende como: el cocinero revisa las cantidades que usó,
+   presiona Confirmar y se descuentan del stock. Solo puede modificar antes de
+   confirmar.
+2. Las cantidades solo se bajan; para usar más, se aumentan las porciones
+   (RN-20).
 
-1. ¿Se entiende "Confirmar lo que se cocinó" o se prefiere "Ya cocinamos"?
-2. ¿El cocinero corrige cantidades en la cocina o prefiere confirmar todo
-   como la receta y ajustar después?
-3. ¿Alcanza con la vista semanal del calendario en el celular?
+Queda para probar con alguien de un comedor real antes de la Etapa 5: si
+alcanza con la vista semanal del calendario en el celular.
