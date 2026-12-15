@@ -207,7 +207,7 @@ categorías iniciales.
 > campos de usuario (nombre, apellido, celular). Se cambia en la Etapa 2.
 
 **RF:** RF-04 · **RN:** RN-11, RN-17 · **Tablas:** `comedores`, `membresias`,
-`membresia_roles`, `servicios`, `categorias_gasto`
+`membresia_roles`, `turnos`, `categorias_gasto`
 
 ### CU-13 Elegir comedor
 
@@ -409,7 +409,7 @@ turnos de comida y apaga o ajusta el aviso de vencimiento.
 **Poscondiciones:** los turnos activos son los que se ofrecen en CU-02; el
 aviso de vencimiento queda como se configuró (CU-07).
 
-**RF:** RF-10, RF-15 · **RN:** RN-11 · **Tablas:** `comedores`, `servicios`
+**RF:** RF-10, RF-15 · **RN:** RN-11 · **Tablas:** `comedores`, `turnos`
 
 ---
 
@@ -728,7 +728,7 @@ reservar stock.*
 (CU-22) y en "Menú de hoy" (CU-03) el día correspondiente. El stock no cambia.
 
 **RF:** RF-17, RF-18, RF-20 · **RN:** RN-04, RN-05, RN-11, RN-12, RN-13 ·
-**Tablas:** `programaciones`, `menus_programados`, `recetas`, `servicios`
+**Tablas:** `programaciones`, `menus_programados`, `recetas`, `turnos`
 
 ### CU-22 Ver calendario de menús
 

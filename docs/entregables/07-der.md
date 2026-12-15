@@ -34,6 +34,7 @@ salvo donde se indica).
 | 13 | Destinatarios de stock bajo: se suma el Planificador | Lo pide CU-05 (el supuesto S8 de la v1 decía solo ADMIN y STOCK) |
 | 14 | `movimientos_stock.saldo_resultante`, `unidades_medida.entera`, `programaciones.dias_generados`, `postits.archivado_por`, `usuarios.remember_token` | Detalles que pidieron los CU: historial sin recalcular (CU-21), redondeo de RN-04, mensaje de CU-02 paso 7, auditoría de CU-26 FA1 y "recordarme" de la web |
 | 15 | `notificaciones.mensaje` pasa de 500 a 1000 caracteres | El aviso diario de vencimientos lista varios productos (CU-07) |
+| 16 | La tabla `servicios` pasa a llamarse **`turnos`** (y `servicio_id`, `turno_id`) | Decisión de David (15/12): en las pantallas, la API y los CU se dice "turno"; además "servicio" se confundía con los servicios de negocio de Laravel (`app/Servicios`) |
 
 ## Convenciones
 
@@ -92,11 +93,11 @@ erDiagram
     recetas ||--|{ receta_ingredientes : lleva
     productos ||--o{ receta_ingredientes : "es ingrediente"
 
-    comedores ||--o{ servicios : define
+    comedores ||--o{ turnos : define
     recetas ||--o{ programaciones : "se programa"
-    servicios ||--o{ programaciones : "en el turno"
+    turnos ||--o{ programaciones : "en el turno"
     programaciones |o--o{ menus_programados : genera
-    servicios ||--o{ menus_programados : "se sirve en"
+    turnos ||--o{ menus_programados : "se sirve en"
     recetas ||--o{ menus_programados : "receta vigente"
     recetas |o--o{ menus_programados : "receta original"
     menus_programados ||--o| consumos : "se confirma"
@@ -210,7 +211,7 @@ erDiagram
         bigint producto_id FK
         decimal cantidad
     }
-    servicios {
+    turnos {
         bigint id PK
         bigint comedor_id FK
         varchar nombre
@@ -221,7 +222,7 @@ erDiagram
         bigint id PK
         bigint comedor_id FK
         bigint receta_id FK
-        bigint servicio_id FK
+        bigint turno_id FK
         date fecha_desde
         date fecha_hasta
         set dias_semana
@@ -230,13 +231,13 @@ erDiagram
     menus_programados {
         bigint id PK
         bigint programacion_id FK "NULL si no planificado"
-        bigint servicio_id FK
+        bigint turno_id FK
         date fecha
         bigint receta_id FK
         bigint receta_original_id FK
         enum estado "programado confirmado no_realizado cancelado"
         char cancelacion_lote
-        tinyint vigente "generada, UQ con fecha y servicio"
+        tinyint vigente "generada, UQ con fecha y turno"
     }
     consumos {
         bigint id PK
@@ -490,8 +491,8 @@ Sin `created_at`/`updated_at`: alcanza con `consultado_at`.
 
 ### Módulo 4: Programación de menús y consumo
 
-**`servicios`** — los turnos de comida de cada comedor (en la pantalla se
-llaman "turnos").
+**`turnos`** — los turnos de comida de cada comedor (Desayuno, Almuerzo,
+Merienda, Cena, Vianda noche…).
 
 | Campo | Tipo | Clave | Descripción |
 |---|---|---|---|
@@ -511,7 +512,7 @@ menú" (la "regla"). Agrupa los días que nacieron juntos.
 | id | BIGINT UNSIGNED | PK | Identificador |
 | comedor_id | BIGINT UNSIGNED | FK → comedores | Comedor |
 | receta_id | BIGINT UNSIGNED | FK → recetas | Receta asignada |
-| servicio_id | BIGINT UNSIGNED | FK → servicios | Turno |
+| turno_id | BIGINT UNSIGNED | FK → turnos | Turno |
 | fecha_desde | DATE | | Primer día. No anterior a hoy (RN-12) |
 | fecha_hasta | DATE | | Último día; igual a `fecha_desde` para un solo día. Mismo año |
 | dias_semana | SET('lun','mar','mie','jue','vie','sab','dom') | | Días tildados. `SET` guarda varios valores de una lista en una columna |
@@ -528,7 +529,7 @@ fila que ve el cocinero en "Menú de hoy".
 | comedor_id | BIGINT UNSIGNED | FK → comedores | Comedor (redundante con el turno, acelera "menú de hoy") |
 | programacion_id | BIGINT UNSIGNED NULL | FK → programaciones | Programación que lo generó. NULL si se cocinó sin programar (CU-04 FA3) |
 | no_planificado | BOOLEAN | | TRUE si lo creó el cocinero en el día (CU-04 FA3). Por defecto FALSE |
-| servicio_id | BIGINT UNSIGNED | FK → servicios | Turno |
+| turno_id | BIGINT UNSIGNED | FK → turnos | Turno |
 | fecha | DATE | | Día |
 | receta_id | BIGINT UNSIGNED | FK → recetas | Receta vigente. Si el cocinero cambia el menú, es la nueva |
 | receta_original_id | BIGINT UNSIGNED NULL | FK → recetas | Receta planificada antes del cambio. NULL si no hubo cambio |
@@ -543,7 +544,7 @@ fila que ve el cocinero en "Menú de hoy".
 | cancelado_at | TIMESTAMP NULL | | Cuándo. Permite el historial de borrados (S-18) |
 | cancelacion_lote | CHAR(36) NULL | | UUID compartido por todos los menús quitados en una misma operación. "Deshacer" restaura por este valor |
 | vigente | TINYINT GENERATED ALWAYS AS (IF(estado = 'cancelado', NULL, 1)) | | Columna calculada por MySQL, solo para la clave única de abajo |
-| | | UQ (servicio_id, fecha, vigente) | Un solo menú vigente por turno y día (RN-11). Los cancelados tienen `vigente` NULL y MySQL permite varios NULL en un índice único, así que no bloquean volver a programar ese día |
+| | | UQ (turno_id, fecha, vigente) | Un solo menú vigente por turno y día (RN-11). Los cancelados tienen `vigente` NULL y MySQL permite varios NULL en un índice único, así que no bloquean volver a programar ese día |
 
 **`consumos`** — la confirmación: lo que realmente se cocinó. Uno por menú.
 
@@ -705,7 +706,7 @@ consultas más frecuentes:
 | Regla | Base de datos | Backend (Laravel) |
 |---|---|---|
 | Stock nunca negativo (RN-18) | `CHECK (stock_actual >= 0)` | Calcula `min(real, stock)` y guarda la diferencia |
-| Un menú vigente por turno y día (RN-11) | UQ (servicio_id, fecha, vigente) | Detecta choques antes de guardar (CU-02 FA1) |
+| Un menú vigente por turno y día (RN-11) | UQ (turno_id, fecha, vigente) | Detecta choques antes de guardar (CU-02 FA1) |
 | Confirmar una sola vez (RN-06, RN-07) | UQ `consumos.menu_programado_id` y `clave_idempotencia` | Bloquea la fila del menú (`SELECT … FOR UPDATE`) y verifica el estado |
 | Una alerta de stock abierta por producto (RN-09) | UQ `alerta_stock_abierta` | Actualiza la existente en lugar de insertar |
 | Saldo = suma de movimientos (RN-18) | – | Toda escritura de stock pasa por un único servicio, en transacción |
@@ -727,7 +728,7 @@ Las operaciones que tocan varias tablas se hacen dentro de
 
 | Operación | Tablas que escribe juntas |
 |---|---|
-| Crear comedor (CU-12) | comedores, membresias, membresia_roles, servicios, categorias_gasto |
+| Crear comedor (CU-12) | comedores, membresias, membresia_roles, turnos, categorias_gasto |
 | Unirse con invitación (CU-15) | membresias, membresia_roles, invitaciones |
 | Registrar movimiento (CU-20) | movimientos_stock, productos |
 | Programar menú (CU-02) | programaciones, menus_programados (y los reemplazados) |

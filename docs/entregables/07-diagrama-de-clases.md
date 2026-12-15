@@ -141,7 +141,7 @@ classDiagram
         +decimal cantidad
         +cantidadPara(int porciones) decimal
     }
-    class Servicio {
+    class Turno {
         +int id
         +string nombre
         +Modalidad modalidad
@@ -231,12 +231,12 @@ classDiagram
     Receta "1" *-- "1..*" RecetaIngrediente : lleva
     RecetaIngrediente "0..*" --> "1" Producto : usa
 
-    Comedor "1" *-- "1..*" Servicio : define
+    Comedor "1" *-- "1..*" Turno : define
     Programacion "0..*" --> "1" Receta : asigna
-    Programacion "0..*" --> "1" Servicio : en el turno
+    Programacion "0..*" --> "1" Turno : en el turno
     Programacion "0..1" o-- "0..*" MenuProgramado : genera
     MenuProgramado "0..*" --> "1" Receta : receta vigente
-    MenuProgramado "0..*" --> "1" Servicio : se sirve en
+    MenuProgramado "0..*" --> "1" Turno : se sirve en
     MenuProgramado "1" -- "0..1" Consumo : se confirma
     Consumo "1" *-- "1..*" ConsumoDetalle : detalla
     ConsumoDetalle "0..*" --> "1" Producto : consume
@@ -280,7 +280,7 @@ classDiagram
     }
     class ServicioProgramacion {
         +calcularFechas(Date desde, Date hasta, array dias) Collection~Date~
-        +detectarChoques(Servicio, Collection~Date~) Collection~MenuProgramado~
+        +detectarChoques(Turno, Collection~Date~) Collection~MenuProgramado~
         +estimarNecesidades(Receta, int porciones, int dias) Collection
         +programar(DatosProgramacion, AccionChoque) Programacion
         +quitar(Collection~MenuProgramado~, Usuario) string lote
@@ -464,7 +464,7 @@ Para el capítulo 10 (trazabilidad Clase ↔ Entidad).
 | ConsultaOpenFoodFacts | consultas_open_food_facts | PK `codigo_barras` (`$primaryKey`, `$incrementing = false`) |
 | Receta | recetas | |
 | RecetaIngrediente | receta_ingredientes | |
-| Servicio | servicios | En pantalla se llama "turno" |
+| Turno | turnos | Antes `Servicio`/`servicios` (renombrada el 15/12) |
 | Programacion | programaciones | |
 | MenuProgramado | menus_programados | `$table` explícito |
 | Consumo | consumos | |

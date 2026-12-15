@@ -6,7 +6,7 @@
 --   -> alertas -> menú sin confirmar -> borrado masivo y deshacer
 -- con los datos del ejemplo de docs/entregables/07-validacion-flujo-critico.md.
 --
--- Hace a mano, con INSERT y UPDATE, lo que en la Etapa 5 harán los servicios de
+-- Hace a mano, con INSERT y UPDATE, lo que en la Etapa 5 harán los turnos de
 -- Laravel. Sirve para comprobar que al modelo no le falta ningún dato y que la
 -- base rechaza lo que tiene que rechazar.
 --
@@ -39,7 +39,7 @@ INSERT INTO membresia_roles (membresia_id, rol_id, asignado_por) VALUES
  (3,4,1),   -- Carla: STOCK
  (4,2,1);   -- Dami: MENU
 
-INSERT INTO servicios (id, comedor_id, nombre, hora, orden) VALUES
+INSERT INTO turnos (id, comedor_id, nombre, hora, orden) VALUES
  (1,1,'Desayuno','08:30',1),(2,1,'Almuerzo','12:30',2),(3,1,'Merienda','16:30',3),(4,1,'Cena','20:00',4);
 
 -- --- Stock inicial (CU-18): saldo + movimiento "inicial" en la misma operación --
@@ -58,9 +58,9 @@ SELECT '1. CU-01 E2: receta con nombre repetido (DEBE FALLAR)' AS paso;
 INSERT INTO recetas (comedor_id, nombre, porciones_base, creado_por) VALUES (1,'Arroz con pollo',20,4);
 
 -- --- CU-02: lun, mié y vie del 16/12 al 31/12, almuerzo, 70 porciones ----------
-INSERT INTO programaciones (id, comedor_id, receta_id, servicio_id, fecha_desde, fecha_hasta, dias_semana, porciones_estimadas, dias_generados, creado_por)
+INSERT INTO programaciones (id, comedor_id, receta_id, turno_id, fecha_desde, fecha_hasta, dias_semana, porciones_estimadas, dias_generados, creado_por)
 VALUES (1,1,1,2,'2026-12-16','2026-12-31','lun,mie,vie',70,7,4);
-INSERT INTO menus_programados (comedor_id, programacion_id, servicio_id, fecha, receta_id, porciones_estimadas) VALUES
+INSERT INTO menus_programados (comedor_id, programacion_id, turno_id, fecha, receta_id, porciones_estimadas) VALUES
  (1,1,2,'2026-12-16',1,70),(1,1,2,'2026-12-18',1,70),(1,1,2,'2026-12-21',1,70),(1,1,2,'2026-12-23',1,70),
  (1,1,2,'2026-12-25',1,70),(1,1,2,'2026-12-28',1,70),(1,1,2,'2026-12-30',1,70);
 
@@ -78,7 +78,7 @@ JOIN productos p ON p.id = ri.producto_id
 WHERE pr.id = 1;
 
 SELECT '3. RN-11: segundo almuerzo vigente el 18/12 (DEBE FALLAR)' AS paso;
-INSERT INTO menus_programados (comedor_id, servicio_id, fecha, receta_id, porciones_estimadas) VALUES (1,2,'2026-12-18',1,50);
+INSERT INTO menus_programados (comedor_id, turno_id, fecha, receta_id, porciones_estimadas) VALUES (1,2,'2026-12-18',1,50);
 
 -- --- CU-03: menú de hoy (16/12) con cantidades escaladas a 70 porciones --------
 SELECT '4. CU-03: menú de hoy' AS paso;
@@ -87,7 +87,7 @@ SELECT s.nombre AS turno, r.nombre AS receta, m.porciones_estimadas, m.estado, p
                     ROUND(ri.cantidad * m.porciones_estimadas / r.porciones_base, 3)) AS teorica,
        p.stock_actual
 FROM menus_programados m
-JOIN servicios s ON s.id = m.servicio_id
+JOIN turnos s ON s.id = m.turno_id
 JOIN recetas r ON r.id = m.receta_id
 JOIN receta_ingredientes ri ON ri.receta_id = r.id
 JOIN productos p ON p.id = ri.producto_id
@@ -177,13 +177,13 @@ WHERE programacion_id = 1 AND estado = 'programado' AND fecha > CURDATE();
 
 -- Mientras tanto se programa otra cosa el 21/12 en el almuerzo: el cancelado no bloquea
 INSERT INTO recetas (id, comedor_id, nombre, porciones_base, creado_por) VALUES (2,1,'Guiso de lentejas',10,4);
-INSERT INTO menus_programados (comedor_id, servicio_id, fecha, receta_id, porciones_estimadas) VALUES (1,2,'2026-12-21',2,70);
+INSERT INTO menus_programados (comedor_id, turno_id, fecha, receta_id, porciones_estimadas) VALUES (1,2,'2026-12-21',2,70);
 
 -- Deshacer: vuelve a 'programado' el lote, SALVO los días que ya se volvieron a ocupar
 SELECT '13. Deshacer: días del lote que no se pueden restaurar (se informan)' AS paso;
 SELECT m.fecha FROM menus_programados m
 WHERE m.cancelacion_lote = 'c4ca4238-a0b9-4382-8dcc-509a6f75849b'
-  AND EXISTS (SELECT 1 FROM menus_programados o WHERE o.servicio_id = m.servicio_id AND o.fecha = m.fecha AND o.vigente = 1);
+  AND EXISTS (SELECT 1 FROM menus_programados o WHERE o.turno_id = m.turno_id AND o.fecha = m.fecha AND o.vigente = 1);
 
 UPDATE menus_programados m
 SET estado = 'programado', cancelado_por = NULL, cancelado_at = NULL, cancelacion_lote = NULL
@@ -193,7 +193,7 @@ WHERE m.cancelacion_lote = 'c4ca4238-a0b9-4382-8dcc-509a6f75849b'
 SELECT '14. Estado final del calendario de diciembre (almuerzo)' AS paso;
 SELECT m.fecha, r.nombre AS receta, m.estado, m.cancelacion_lote IS NOT NULL AS quedo_cancelado
 FROM menus_programados m JOIN recetas r ON r.id = m.receta_id
-WHERE m.servicio_id = 2 ORDER BY m.fecha, m.id;
+WHERE m.turno_id = 2 ORDER BY m.fecha, m.id;
 
 SET TIMESTAMP = DEFAULT;
 

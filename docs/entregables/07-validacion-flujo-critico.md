@@ -74,7 +74,7 @@ Estimación de mercadería (CU-02 paso 5, RN-04: cantidad × 70 ÷ 10 × 7 días
 
 Se permite guardar igual y avisar al encargado de stock (CU-02 FA4, S-5).
 Intentar un segundo almuerzo vigente el 18/12 **falla** por la UQ
-`(servicio_id, fecha, vigente)` (RN-11).
+`(turno_id, fecha, vigente)` (RN-11).
 
 ### 4. Menú de hoy (CU-03)
 

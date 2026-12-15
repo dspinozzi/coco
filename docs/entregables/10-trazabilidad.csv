@@ -2,13 +2,13 @@
 RF-01;Registro con verificación de email;Acceso;W+M;M;RFW1;3;CU-09;W-01, M-01;Usuario / usuarios;POST /api/v1/registro;CP-ACC-01, CP-ACC-02, CP-ACC-03, CP-ACC-04;Pendiente
 RF-02;Iniciar y cerrar sesión (sesión web / token app);Acceso;W+M;M;RFW1;3;CU-10;W-01, M-01;Usuario / usuarios, personal_access_tokens;POST/DELETE /api/v1/sesiones;CP-ACC-02, CP-ACC-06, CP-ACC-07, CP-ACC-08;Pendiente
 RF-03;Recuperar contraseña;Acceso;W+M;S;Nuevo;3;CU-11;W-01, M-01;Usuario / usuarios, password_reset_tokens;POST /api/v1/contrasena/olvido;CP-ACC-05;Pendiente
-RF-04;Crear comedor (creador = administrador);Comedores;W;M;RFW2;3;CU-12;W-02;Comedor, Membresia, Servicio, CategoriaGasto / comedores, membresias, membresia_roles, servicios, categorias_gasto;POST /api/v1/comedores;CP-COM-01, CP-COM-02;Pendiente
+RF-04;Crear comedor (creador = administrador);Comedores;W;M;RFW2;3;CU-12;W-02;Comedor, Membresia, Turno, CategoriaGasto / comedores, membresias, membresia_roles, turnos, categorias_gasto;POST /api/v1/comedores;CP-COM-01, CP-COM-02;Pendiente
 RF-05;Varios comedores por usuario y elegir comedor;Comedores;W+M;M;Nuevo;3;CU-13;W-02, M-02;Membresia / membresias, membresia_roles;GET /api/v1/yo;CP-COM-03;Pendiente
 RF-06;Invitar con código de un solo uso, mail y link;Comedores;W;M;RFW3, RFW4 (2º);3;CU-14;W-05;Invitacion / invitaciones;POST /api/v1/comedores/{c}/invitaciones;CP-COM-04;Pendiente
 RF-07;Unirse a comedor con código o link;Comedores;W+M;M;RFW3;3;CU-15;W-02, M-02;Invitacion, Membresia / invitaciones, membresias, membresia_roles;POST /api/v1/invitaciones/{codigo}/aceptacion;CP-COM-04, CP-COM-05;Pendiente
 RF-08;Asignar y quitar roles por comedor;Usuarios y roles;W;M;RFW4 (1º);3;CU-16;W-05;Membresia, Rol / membresias, membresia_roles, roles;PATCH /api/v1/comedores/{c}/miembros/{m};CP-COM-06;Pendiente
 RF-09;Permisos por rol (matriz);Usuarios y roles;W+M;M;RFW5 (1º);3;CU-16 (matriz de permisos);W-05, M-11;Rol, Membresia / roles, membresia_roles;Todas (Policies);CP-COM-03, CP-GAS-05, CP-SEG-02;Pendiente
-RF-10;Turnos de comida por comedor;Comedores;W;M;Nuevo;3;CU-17;W-04;Servicio / servicios;/api/v1/comedores/{c}/turnos;CP-COM-07;Pendiente
+RF-10;Turnos de comida por comedor;Comedores;W;M;Nuevo;3;CU-17;W-04;Turno / turnos;/api/v1/comedores/{c}/turnos;CP-COM-07;Pendiente
 RF-11;ABM de productos;Stock;W+M;M;RFW5 (2º);3;CU-18;W-06, M-08;Producto, UnidadMedida, CategoriaProducto / productos, unidades_medida, categorias_producto;/api/v1/comedores/{c}/productos;CP-SEG-03, CP-SEG-04, CP-STK-01;Pendiente
 RF-12;Alta por escaneo + Open Food Facts;Stock;M;M;RFW7;4;CU-19;M-07, M-08;Producto, ConsultaOpenFoodFacts / productos, consultas_open_food_facts;GET /api/v1/comedores/{c}/escaneos/{codigo};CP-STK-02, CP-STK-03, CP-STK-04;Pendiente
 RF-13;Movimientos de stock e historial;Stock;W+M;M;Nuevo;3;CU-20, CU-21;W-06, M-06, M-09, M-10;MovimientoStock / movimientos_stock;/api/v1/comedores/{c}/productos/{p}/movimientos;CP-SEG-03, CP-STK-05, CP-STK-06, CP-STK-07, CP-STK-08;Pendiente
