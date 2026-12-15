@@ -1029,6 +1029,10 @@ components:
         usuario: { type: string }
         observacion: { type: [string, 'null'] }
         menu: { type: [string, 'null'], description: 'Si fue un consumo: "Arroz con pollo – Almuerzo 16/12"' }
+        receta:
+          type: [object, 'null']
+          description: 'Si fue un consumo: la receta que bajó el stock (se obtiene por consumo_detalle_id)'
+          properties: { id: { type: integer }, nombre: { type: string } }
         fecha_hora: { type: string, format: date-time }
     RecetaEntrada:
       type: object

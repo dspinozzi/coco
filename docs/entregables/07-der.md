@@ -453,7 +453,7 @@ saldo, como el documento de material en SAP MM.
 | cantidad | DECIMAL(12,3) | | Positiva si entra, negativa si sale, en la unidad del producto. Nunca 0 |
 | saldo_resultante | DECIMAL(12,3) | | Stock después del movimiento. Permite auditar y mostrar el historial sin recalcular |
 | fecha_vencimiento | DATE NULL | | Vencimiento informado en un ingreso |
-| consumo_detalle_id | BIGINT UNSIGNED NULL | FK → consumo_detalles, UQ | Línea de consumo que lo originó (solo en `consumo`) |
+| consumo_detalle_id | BIGINT UNSIGNED NULL | FK → consumo_detalles, UQ | Línea de consumo que lo originó (solo en `consumo`). Por esta FK se llega a la **receta** que bajó el stock: `consumo_detalles` → `consumos` → `menus_programados.receta_id` (la realmente cocinada; `receta_original_id`, la programada), con fecha, turno y porciones. No se repite `receta_id` acá para no duplicar el dato (pedido de David, 15/12) |
 | usuario_id | BIGINT UNSIGNED | FK → usuarios | Quién lo registró |
 | observacion | VARCHAR(255) NULL | | "Donación de la parroquia". Obligatoria en `ajuste` y `merma` (la valida el backend) |
 | created_at | TIMESTAMP | | Fecha y hora. **No tiene `updated_at`**: un movimiento no se edita |
