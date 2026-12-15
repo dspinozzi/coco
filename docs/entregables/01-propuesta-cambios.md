@@ -20,10 +20,10 @@ qué cambiar en ese documento (o en una copia v2.0).
 ## Plantilla: Descripción del equipo
 
 > **David Spinozzi** – Analista funcional y desarrollador (único integrante).
-> Consultor funcional SAP en los módulos de Ventas y Distribución (SD) y
-> Logística (LE): [años de experiencia], análisis de procesos de stock,
-> movimientos de mercadería y [completar].
-> Conocimientos técnicos: [lenguajes y herramientas que ya manejás: SQL, PHP,
-> Java, etc.]. En este proyecto incorpora Laravel, Android nativo y MySQL.
+> Analista funcional con experiencia en procesos de stock, movimientos de
+> mercadería y logística: [años de experiencia, completar].
+> Conocimientos técnicos: SQL (avanzado), PHP (intermedio), Java (básico, de
+> la facultad), Visual Studio y depuración de código. En este proyecto
+> incorpora Laravel, Android nativo (Android Studio) y MySQL/MariaDB.
 > Rol en el proyecto: análisis, diseño, desarrollo web y mobile, pruebas y
 > documentación.

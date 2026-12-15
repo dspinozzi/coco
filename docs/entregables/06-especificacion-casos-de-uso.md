@@ -615,7 +615,6 @@ stateDiagram-v2
 **Descripción:** alta, modificación y desactivación de una receta: qué se
 cocina, para cuántas porciones rinde y qué ingredientes lleva. La receta no
 tiene fecha; es el "molde" que después se programa.
-*Equivalente SAP: lista de materiales (BOM) con cantidad base.*
 
 - **Actores:** Planificador de menú, Administrador, Cocinero [S-1].
 - **Disparador:** entra a Menú → Recetas.
@@ -670,8 +669,6 @@ o para elegir como cambio en cocina (CU-04 FA2).
 **Descripción:** asignar una receta a uno o varios días con un turno y una
 cantidad de porciones previstas, con un único formulario. El sistema estima la
 mercadería necesaria y la compara con el stock.
-*Equivalente SAP: orden planificada + chequeo de disponibilidad (ATP), sin
-reservar stock.*
 
 - **Actores:** Planificador de menú, Administrador.
 - **Disparador:** en Menú → Calendario presiona "Programar" o toca un día.
@@ -820,9 +817,6 @@ ingrediente. Es la puerta a CU-04.
 programado o se cambia, se ajustan porciones y cantidades reales, y se
 confirma. Al confirmar, el sistema descuenta el stock en una sola operación y
 dispara las alertas.
-*Equivalente SAP: notificación de la orden con consumo real (no backflush);
-cada línea genera una salida de mercadería, parecida a una clase de movimiento
-261.*
 
 - **Actores:** Cocinero, Planificador de menú, Administrador. Secundario:
   Sistema.
@@ -834,8 +828,8 @@ cada línea genera una salida de mercadería, parecida a una clase de movimiento
 
 1. El sistema muestra la receta con: porciones a cocinar (precargadas con las
    previstas) y, por ingrediente, la cantidad teórica escalada, un campo
-   "cantidad real" (precargado con la teórica) y el stock actual. Botones:
-   "Agregar ingrediente", "X" por línea, "Confirmar" y "Volver".
+   "cantidad real" (precargado con la teórica, solo se puede bajar) y el stock
+   actual. Botones: "X" por línea, "Confirmar" y "Volver".
 2. El cocinero escribe las porciones reales.
 3. El sistema recalcula la cantidad teórica (RN-04) y actualiza la real solo
    en las líneas que el cocinero no tocó.
@@ -844,8 +838,9 @@ cada línea genera una salida de mercadería, parecida a una clase de movimiento
    más, aumenta las porciones del paso 2 y el sistema recalcula todo (RN-20).
 5. Presiona "Confirmar".
 6. El sistema muestra un resumen: "Se van a descontar: Arroz 9 kg, Pollo 10,8
-   kg…", las líneas que van a quedar bajo el mínimo y, si corresponde (RN-08),
-   pide un motivo. Botones "Aceptar" y "Cancelar".
+   kg…" y las líneas que van a quedar bajo el mínimo. Botones "Aceptar" y
+   "Cancelar". Usar menos de lo que pide la receta no pide motivo ni genera
+   aviso (RN-08).
 7. El cocinero presiona "Aceptar". La app envía la confirmación con un
    identificador único generado en el celular (RN-07).
 8. El sistema, en **una única transacción** (RN-07):
@@ -857,15 +852,15 @@ cada línea genera una salida de mercadería, parecida a una clase de movimiento
       stock queda en 0 y el excedente se guarda como cantidad sin stock (E1).
    4. Pasa el menú a Confirmado.
 9. Después de grabar, el sistema ejecuta CU-05 para cada producto descontado y,
-   si hubo cambio (RN-08), CU-06.
+   si el menú se cocinó sin programación (FA3), CU-06.
 10. Muestra "Menú confirmado. Se descontó el stock." y vuelve a CU-03 FA2.
 
 **Flujos alternativos**
 
 - **FA1 Quitar un ingrediente.** En el paso 4 quita una línea con la "X" (la
   real queda en 0). No se pueden agregar ingredientes que la receta no tiene
-  (sería subir cantidades, RN-20): si se cocina otra cosa, se usa FA2. Si los
-  cambios cumplen RN-08, en el paso 6 se pide motivo.
+  (sería subir cantidades, RN-20): si se cocina otra cosa, se usa FA2. Quitar
+  un ingrediente no pide motivo (RN-08).
 - **FA2 Cambiar la receta del día.** Desde CU-03 presiona "Cambiar menú" (el
   caso típico: falta un ingrediente). El sistema muestra las recetas activas
   con un indicador de si alcanza el stock para las porciones previstas. El
@@ -910,8 +905,7 @@ cada línea genera una salida de mercadería, parecida a una clase de movimiento
 
 **Poscondiciones (FP):** menú en Confirmado; consumo con líneas teórica y
 real; stock actualizado con un movimiento por producto; alertas evaluadas. Con
-FA2, FA3, FA4 o cambios que cumplen RN-08, además existe un aviso de cambio de
-menú. Con FA4 el menú queda en No realizado y el stock sin cambios.
+FA2, FA3 o FA4, además existe un aviso de cambio de menú. Con FA4 el menú queda en No realizado y el stock sin cambios.
 
 **RF:** RF-22, RF-23 · **RN:** RN-04, RN-06, RN-07, RN-08, RN-20 · **RNF:** RNF-09,
 RNF-10 · **Tablas:** `menus_programados`, `consumos`, `consumo_detalles`,
@@ -964,17 +958,15 @@ avisa al equipo qué cambió y por qué.
 
 - **Actores:** Sistema. Destinatarios: Planificador, Encargado de stock,
   Cocinero y Administrador, salvo quien generó el cambio.
-- **Disparador:** CU-04 FA2 (al cambiar la receta), FA3, FA4, o la
-  confirmación cuando hay cambios según RN-08.
+- **Disparador:** CU-04 FA2 (al cambiar la receta), FA3 (cocinar sin
+  programación) o FA4 (no se cocina) (RN-08).
 - **Precondiciones:** la operación de CU-04 se guardó.
 
 **Flujo principal**
 
 1. El sistema arma el aviso: fecha y turno, menú programado, menú real (o "no
    se cocinó"), porciones previstas y reales, motivo y quién lo hizo.
-2. Si hubo ingredientes agregados, quitados o con diferencia mayor al 20 %,
-   los lista: "Se agregó Lentejas 3 kg; se quitó Zanahoria; Arroz +25 %".
-3. Lo entrega en la bandeja de cada destinatario (RN-10).
+2. Lo entrega en la bandeja de cada destinatario (RN-10).
 
 **Flujos alternativos**
 
@@ -1381,7 +1373,7 @@ responde: se reintenta; el aviso sigue en la bandeja.
 | RN-05 | Estados del menú: Programado → Confirmado, No realizado o Cancelado. Solo se edita, reemplaza o quita en Programado. Confirmado y No realizado son finales. Cancelado se puede deshacer (vuelve a Programado) si el turno de ese día sigue libre. | CU-02, CU-04, CU-08 |
 | RN-06 | Un menú se confirma una sola vez. Corregir un consumo ya confirmado se hace con un ajuste de stock (CU-20 FA1), no reabriendo el menú [S-14]. | CU-03, CU-04 |
 | RN-07 | Confirmar es todo o nada: consumo, movimientos, stock y estado se graban juntos o no se graba nada. Cada confirmación lleva un identificador único generado por el cliente; un reintento con el mismo identificador devuelve el resultado original sin descontar otra vez. | CU-04 |
-| RN-08 | Hay "cambio de menú" si cambia la receta, si no se cocina, si se cocina sin programación, si se agrega o quita un ingrediente, o si la cantidad real de alguno difiere más de 20 % de la teórica [S-13]. En esos casos el motivo es obligatorio. | CU-04, CU-06 |
+| RN-08 | Hay "cambio de menú" solo si cambia la receta, si no se cocina o si se cocina sin programación; en esos casos el motivo es obligatorio y se avisa (CU-06). Usar menos cantidad o quitar un ingrediente **no** es cambio: no pide motivo ni genera aviso [S-13]. | CU-04, CU-06 |
 | RN-09 | Como máximo una alerta de stock abierta por producto; se actualiza en lugar de duplicarse y se cierra sola cuando el stock supera el mínimo. | CU-05 |
 | RN-10 | Cada persona elige, por comedor y por tipo, qué avisos automáticos recibe. Todos vienen activados (sin fila = activado). El Administrador puede apagar el aviso de vencimiento para todo el comedor, y eso manda sobre la preferencia personal. Hasta que exista el push (CU-32), los avisos se ven en la bandeja. | CU-05 a CU-08, CU-25 |
 | RN-11 | Los turnos los define cada comedor (nombre, hora, modalidad en el local o vianda, orden). Cada comedor arranca con Desayuno, Almuerzo, Merienda y Cena. Hay como máximo un menú vigente (no cancelado) por turno y fecha. | CU-02, CU-12, CU-17 |
@@ -1415,7 +1407,7 @@ se recomienda confirmarlos antes de la Etapa 5, que es cuando se programan.
 | S-10 | No se guardan borradores de una confirmación a medio cargar: lo que no se confirma se pierde. | Confirmado 15/12 | CU-04 FA6 |
 | S-11 | El stock nunca queda negativo: queda en 0 y el faltante se registra. | Confirmado 15/12 | CU-04 E1 |
 | S-12 | El tablero de post-its es un módulo aparte; el flujo de cocina solo ofrece crear uno. Los avisos manuales van a todos, a roles o a personas puntuales (CU-24). | Confirmado 15/12 | CU-06 FA1 |
-| S-13 | Cantidades reales solo hacia abajo (RN-20). Falta definir si bajar una cantidad pide motivo y genera aviso. | A validar (en consulta con David) | RN-08 |
+| S-13 | Cantidades reales solo hacia abajo (RN-20). Bajar una cantidad o quitar un ingrediente no pide motivo ni genera aviso; el aviso de cambio queda para cambio de receta, no se cocinó o cocinado sin programación. | Confirmado 15/12 (reemplaza el criterio del 20 %) | RN-08, RN-20 |
 | S-14 | Un menú confirmado no se reabre; los errores se corrigen con un ajuste de stock. | Confirmado 15/12 | RN-06 |
 | S-15 | El aviso de vencimiento sale 7 días antes por defecto, a la hora de avisos del comedor (7:00 por defecto). El Administrador lo configura en su centro de avisos (CU-17). | Confirmado 15/12 | CU-07 |
 | S-16 | El descuento de stock no sigue un orden por vencimiento (no hay lotes). | Confirmado 15/12 | CU-07 |

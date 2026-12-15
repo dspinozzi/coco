@@ -22,7 +22,7 @@ salvo donde se indica).
 | 1 | `menus_programados.programacion_id` pasa a **NULL** y se agrega `no_planificado` | El cocinero puede cocinar sin menú programado (CU-04 FA3): ese menú no nace de ninguna programación |
 | 2 | `menus_programados`: `no_realizado_por`, `no_realizado_at`, `motivo_no_realizado` | "No se cocinó" (CU-04 FA4, CU-08 FA1) es distinto de "lo quitó el planificador" (Cancelado) y necesita quién, cuándo y por qué |
 | 3 | `menus_programados.cancelacion_lote` | Para que "Deshacer" un borrado masivo restaure **exactamente** esos días y no otros (CU-02 FA5, RN-13) |
-| 4 | `consumos.clave_idempotencia` (UQ) y `consumos.motivo` | Un reintento por corte de conexión no descuenta dos veces (CU-04 E3, RN-07). El motivo es obligatorio cuando hay cambio (RN-08) |
+| 4 | `consumos.clave_idempotencia` (UQ) y `consumos.motivo` | Un reintento por corte de conexión no descuenta dos veces (CU-04 E3, RN-07). El motivo es opcional: una nota de quien confirma (RN-08) |
 | 5 | `notificaciones.cerrada_at`, `actualizada_at` y columna generada `alerta_stock_abierta` (UQ) | Una sola alerta de stock abierta por producto, que se actualiza y se cierra sola (CU-05, RN-09). El aviso de menú sin confirmar se cierra para todos al resolverse (CU-08) |
 | 6 | Tipos de aviso nuevos: `diferencia_stock`, `menu_no_realizado` | Avisar al Encargado de stock cuando se confirmó más de lo que había (CU-04 E1) y avisar que un menú no se hizo (CU-06) |
 | 7 | Tabla nueva **`consultas_open_food_facts`** | Caché de las consultas por código de barras, para respetar el límite de uso de la API (CU-19, RNF-22) |
@@ -442,7 +442,7 @@ Lácteos, Carnes, Verduras y frutas, Panificados, Bebidas, Limpieza, Otros).
 | activo | BOOLEAN | | Baja lógica |
 
 **`movimientos_stock`** — cada entrada o salida. El historial que explica el
-saldo, como el documento de material en SAP MM.
+saldo: nunca se edita ni se borra, cada corrección es otro movimiento.
 
 | Campo | Tipo | Clave | Descripción |
 |---|---|---|---|
@@ -562,7 +562,7 @@ fila que ve el cocinero en "Menú de hoy".
 | id | BIGINT UNSIGNED | PK | Identificador |
 | menu_programado_id | BIGINT UNSIGNED | FK → menus_programados, UQ | Menú confirmado (1 a 0..1). La UQ es la segunda defensa contra la doble confirmación (RN-06) |
 | porciones_reales | SMALLINT UNSIGNED | | Porciones servidas o viandas entregadas |
-| motivo | VARCHAR(255) NULL | | Obligatorio si hubo cambio según RN-08 |
+| motivo | VARCHAR(255) NULL | | Nota opcional de quien confirma. Los motivos obligatorios (cambio de receta, no realizado) se guardan en `menus_programados` |
 | clave_idempotencia | CHAR(36) | UQ | UUID generado por la app antes de enviar. Un reintento con la misma clave devuelve este consumo (RN-07) |
 | confirmado_por | BIGINT UNSIGNED | FK → usuarios | Cocinero o planificador |
 | confirmado_at | TIMESTAMP | | Momento real de la confirmación (puede ser posterior a la fecha del menú, CU-04 FA5) |
@@ -765,15 +765,14 @@ resumen acá para que el documento sea autocontenido:
    *Policies*. Si algún día hicieran falta roles configurables, se agregan
    `permisos` y `rol_permisos` sin tocar lo demás.
 5. **Saldo más historial.** `stock_actual` responde rápido; `movimientos_stock`
-   explica el número. Mismo criterio que stock de material y documento de
-   material en SAP MM.
-6. **Recetas separadas de la programación.** Como una BOM: la receta no sabe de
-   fechas.
+   explica el número.
+6. **Recetas separadas de la programación.** Como una lista de materiales: la
+   receta no sabe de fechas.
 7. **La recurrencia se expande en filas.** Un menú por fecha y turno, así "¿qué
    hay hoy?" es un `WHERE fecha = hoy` y cada día se cambia por separado. La
    regla queda en `programaciones` para borrar en bloque.
-8. **Plan contra real.** `consumo_detalles` guarda teórico y real, como la
-   orden de producción y su notificación en SAP PP.
+8. **Plan contra real.** `consumo_detalles` guarda teórico (lo que
+   pedía la receta) y real (lo que se usó).
 9. **Una unidad por producto**, sin conversiones.
 10. **Gastos separados del stock.** No se obliga a cargar precios en cada
     ingreso. La donación de mercadería no tiene valor: se carga solo en

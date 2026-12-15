@@ -97,7 +97,7 @@ CP-COC-02;Confirmar menú y descontar stock;CU-04;Automática (PHPUnit);5;1;Conf
 CP-COC-02;Confirmar menú y descontar stock;CU-04;Automática (PHPUnit);5;2;Revisar stock y movimientos;—;"Lentejas 5,125, Cebolla 37,075, Zanahoria 8,05, Puré 14; 4 movimientos tipo consumo ligados al consumo";;
 CP-COC-02;Confirmar menú y descontar stock;CU-04;Automática (PHPUnit);5;3;Revisar el estado del menú;—;Confirmado, con usuario y hora;;
 CP-COC-03;Consumo mayor que el stock;CU-04;Automática (PHPUnit);5;1;Confirmar con lo que pide la receta;Lentejas usadas: 4,875;"Stock de Lentejas queda en 0; consumo_detalles.cantidad_sin_stock = 1,875";;
-CP-COC-09;Cantidades reales solo hacia abajo;CU-04;Automática + manual en el celular;5;1;Bajar la cantidad de Lentejas;Se usó: 4 kg;Se acepta;;
+CP-COC-09;Cantidades reales solo hacia abajo;CU-04;Automática + manual en el celular;5;1;Bajar la cantidad de Lentejas y confirmar;Se usó: 4 kg;Se acepta sin pedir motivo y no se envía aviso de cambio de menú (RN-08);;
 CP-COC-09;Cantidades reales solo hacia abajo;CU-04;Automática + manual en el celular;5;2;Subir la cantidad de Lentejas;Se usó: 5,5 kg;"Error: ""Para usar más, aumentá las porciones"" (la app no deja escribir más que la teórica)";;
 CP-COC-09;Cantidades reales solo hacia abajo;CU-04;Automática + manual en el celular;5;3;Subir las porciones;Porciones: 90;Todas las teóricas se recalculan: Lentejas 5,625 kg;;
 CP-COC-09;Cantidades reales solo hacia abajo;CU-04;Automática + manual en el celular;5;4;Intentar agregar un producto que la receta no tiene;Arroz 2 kg por la API;422: solo productos de la receta;;

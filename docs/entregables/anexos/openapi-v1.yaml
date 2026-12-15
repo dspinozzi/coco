@@ -1136,7 +1136,7 @@ components:
       properties:
         clave_idempotencia: { type: string, format: uuid, description: 'UUID generado por la app antes de enviar; se reusa en los reintentos' }
         porciones_reales: { type: integer, minimum: 1 }
-        motivo: { type: [string, 'null'], maxLength: 255, description: 'Obligatorio si hay cambio según RN-08' }
+        motivo: { type: [string, 'null'], maxLength: 255, description: 'Nota opcional (RN-08: bajar cantidades no pide motivo)' }
         confirmar_sin_stock: { type: boolean, default: false, description: 'true = "Confirmar igual" de CU-04 E1' }
         lineas:
           type: array

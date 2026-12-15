@@ -84,7 +84,7 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 | CP-COC-01 | Menú de hoy según la hora de Buenos Aires | CU-03 | RF-21, RNF zona horaria | Automática (PHPUnit) | 5 |
 | CP-COC-02 | Confirmar menú y descontar stock | CU-04 | RF-23, RN-04, RN-07, RN-18 | Automática (PHPUnit) | 5 |
 | CP-COC-03 | Consumo mayor que el stock | CU-04 | S-11, RN-18 | Automática (PHPUnit) | 5 |
-| CP-COC-09 | Cantidades reales solo hacia abajo | CU-04 | RN-20 | Automática + manual en el celular | 5 |
+| CP-COC-09 | Cantidades reales solo hacia abajo | CU-04 | RN-20, RN-08 | Automática + manual en el celular | 5 |
 | CP-COC-04 | Confirmación repetida (idempotencia) | CU-04 | RN-06, RN-07, SEG-19 | Automática (PHPUnit) | 5 |
 | CP-COC-05 | Confirmar es todo o nada | CU-04 | RN-07 | Automática (PHPUnit) | 5 |
 | CP-COC-06 | Cambiar la receta del día | CU-04 FA2, CU-06 | RF-22, RN-08 | Automática + manual en el celular | 5 |
@@ -502,12 +502,12 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 
 #### CP-COC-09 Cantidades reales solo hacia abajo
 
-**CU:** CU-04 · **Reglas:** RN-20 · **Tipo:** Automática + manual en el celular · **Etapa:** 5  
+**CU:** CU-04 · **Reglas:** RN-20, RN-08 · **Tipo:** Automática + manual en el celular · **Etapa:** 5  
 **Precondiciones:** Guiso de lentejas (rinde 80), 78 porciones: Lentejas teórica 4,875 kg
 
 | Nº | Paso | Dato | Resultado esperado | Pasó | Resultado obtenido |
 |---|---|---|---|---|---|
-| 1 | Bajar la cantidad de Lentejas | Se usó: 4 kg | Se acepta | | |
+| 1 | Bajar la cantidad de Lentejas y confirmar | Se usó: 4 kg | Se acepta sin pedir motivo y no se envía aviso de cambio de menú (RN-08) | | |
 | 2 | Subir la cantidad de Lentejas | Se usó: 5,5 kg | Error: "Para usar más, aumentá las porciones" (la app no deja escribir más que la teórica) | | |
 | 3 | Subir las porciones | Porciones: 90 | Todas las teóricas se recalculan: Lentejas 5,625 kg | | |
 | 4 | Intentar agregar un producto que la receta no tiene | Arroz 2 kg por la API | 422: solo productos de la receta | | |
