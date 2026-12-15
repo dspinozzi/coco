@@ -16,6 +16,13 @@ pegarlas en el documento final de Word (Word inserta SVG sin perder calidad).
 | `clases-servicios.svg` | 07-diagrama-de-clases.md, servicios |
 | `secuencia-confirmar-menu.svg` | 07-diagrama-de-clases.md, secuencia de CU-04 |
 | `clases-enumeraciones.svg` | 07-diagrama-de-clases.md, enumeraciones |
+| `arquitectura-niveles.svg` | [07-arquitectura.md](../entregables/07-arquitectura.md), tres niveles |
+| `arquitectura-componentes-servidor.svg` | 07-arquitectura.md, componentes del servidor |
+| `arquitectura-android-mvvm.svg` | 07-arquitectura.md, capas de la app Android |
+| `despliegue-demo.svg` | 07-arquitectura.md, despliegue de la demo |
+| `despliegue-produccion.svg` | 07-arquitectura.md, despliegue de referencia en producción |
+| `navegacion-app.svg` | [anexo-prototipos.md](../entregables/anexo-prototipos.md), navegación de la app |
+| `navegacion-web.svg` | anexo-prototipos.md, navegación de la web |
 
 ## Cómo regenerarlos
 
