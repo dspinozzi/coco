@@ -3,8 +3,13 @@
 namespace Database\Seeders;
 
 use App\Enums\CodigoRol;
+use App\Enums\TipoMovimiento;
+use App\Models\CategoriaProducto;
+use App\Models\Comedor;
+use App\Models\UnidadMedida;
 use App\Models\Usuario;
 use App\Servicios\ServicioComedores;
+use App\Servicios\ServicioStock;
 use Database\Factories\UsuarioFactory;
 use Illuminate\Database\Seeder;
 
@@ -51,6 +56,51 @@ class DemoSeeder extends Seeder
             $membresia = $comedores->aceptar($invitacion->codigo, $persona);
             $comedores->cambiarRoles($membresia, $roles, $ana);
         }
+
+        $this->cargarStock($comedor, Usuario::where('email', 'carlos@demo.coco')->first());
+    }
+
+    /**
+     * Productos de ejemplo, cargados por Carlos (STOCK) con el mismo servicio
+     * que usa la aplicación: así cada saldo tiene su historial. Hay de todo
+     * para ver el semáforo: normal, bajo el mínimo, sin stock y por vencer.
+     */
+    private function cargarStock(Comedor $comedor, Usuario $carlos): void
+    {
+        $stock = app(ServicioStock::class);
+        $categoria = fn (string $nombre) => CategoriaProducto::where('nombre', $nombre)->value('id');
+        $unidad = fn (string $codigo) => UnidadMedida::where('codigo', $codigo)->value('id');
+
+        $productos = [
+            // nombre, marca, categoría, unidad, mínimo, inicial, vencimiento, código
+            ['Arroz largo fino', 'Gallo', 'Almacén', 'kg', '10', '25', null, null],
+            ['Fideos tirabuzón', null, 'Almacén', 'kg', '10', '8', null, null],
+            ['Lentejas', null, 'Almacén', 'kg', '2', '3', null, null],
+            ['Leche entera', 'La Serenísima', 'Lácteos', 'l', '20', '24', now()->addDays(5)->toDateString(), null],
+            ['Aceite de girasol', 'Natura', 'Almacén', 'l', '3', '0', null, null],
+            ['Puré de tomate', 'Arcor', 'Almacén', 'u', '12', '18', now()->addMonths(8)->toDateString(), '7790070012345'],
+            ['Pollo (cuartos)', null, 'Carnes', 'kg', '5', '12', now()->addDays(2)->toDateString(), null],
+            ['Lavandina', 'Ayudín', 'Limpieza', 'l', '2', '5', null, null],
+        ];
+
+        foreach ($productos as [$nombre, $marca, $cat, $uni, $minimo, $inicial, $vence, $codigo]) {
+            $stock->crearProducto($comedor, $carlos, [
+                'nombre' => $nombre,
+                'marca' => $marca,
+                'categoria_id' => $categoria($cat),
+                'unidad_medida_id' => $unidad($uni),
+                'stock_minimo' => $minimo,
+                'stock_inicial' => $inicial,
+                'fecha_vencimiento' => $vence,
+                'codigo_barras' => $codigo,
+            ]);
+        }
+
+        // Algunos movimientos más, para que el historial tenga de todo.
+        $arroz = $comedor->productos()->where('nombre', 'Arroz largo fino')->first();
+        $stock->registrarMovimiento($arroz, $carlos, TipoMovimiento::Donacion, ['cantidad' => '10', 'observacion' => 'Donación de la parroquia']);
+        $stock->registrarMovimiento($arroz, $carlos, TipoMovimiento::Merma, ['cantidad' => '1.5', 'observacion' => 'Bolsa rota']);
+        $stock->registrarMovimiento($arroz, $carlos, TipoMovimiento::Ajuste, ['cantidad_contada' => '33', 'observacion' => 'Conteo mensual']);
     }
 
     private function usuario(string $nombre, string $apellido, string $email): Usuario

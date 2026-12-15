@@ -23,7 +23,7 @@ return [
     'current_password' => 'La contraseña actual no es correcta.',
     'date' => ':attribute no es una fecha válida.',
     'date_format' => ':attribute tiene que tener el formato :format.',
-    'decimal' => ':attribute tiene que tener :decimal decimales.',
+    'decimal' => ':attribute puede tener como máximo 3 decimales.',
     'different' => ':attribute tiene que ser distinta de :other.',
     'distinct' => ':attribute está repetido.',
     'email' => ':attribute no es un email válido.',
@@ -49,6 +49,13 @@ return [
         'symbols' => 'La contraseña tiene que tener al menos un símbolo (por ejemplo # o !).',
         'uncompromised' => 'Esa contraseña apareció en filtraciones de datos de internet. Elegí otra.',
     ],
+    'gt' => [
+        'numeric' => ':attribute tiene que ser mayor que :value.',
+    ],
+    'prohibited' => ':attribute no se puede cambiar acá.',
+    'regex' => ':attribute no tiene un formato válido.',
+    'required_if' => 'Completá :attribute.',
+    'required_unless' => 'Completá :attribute.',
     'present' => 'Falta :attribute.',
     'required' => 'Completá :attribute.',
     'same' => ':attribute y :other tienen que coincidir.',
@@ -60,6 +67,7 @@ return [
     */
     'custom' => [
         'email' => ['unique' => 'Ya hay una cuenta con ese email. ¿Te olvidaste la contraseña?'],
+        'codigo_barras' => ['regex' => 'El código de barras tiene que tener entre 8 y 14 números.'],
         'nombre' => ['unique' => 'Ya hay un turno con ese nombre.'],
     ],
 
@@ -88,5 +96,16 @@ return [
         'roles.*' => 'el rol',
         'codigo' => 'el código',
         'dispositivo' => 'el nombre del celular',
+        'marca' => 'la marca',
+        'categoria_id' => 'la categoría',
+        'unidad_medida_id' => 'la unidad',
+        'codigo_barras' => 'el código de barras',
+        'stock_minimo' => 'el stock mínimo',
+        'stock_inicial' => 'el stock inicial',
+        'fecha_vencimiento' => 'la fecha de vencimiento',
+        'tipo' => 'el tipo',
+        'cantidad' => 'la cantidad',
+        'cantidad_contada' => 'la cantidad contada',
+        'observacion' => 'el motivo',
     ],
 ];

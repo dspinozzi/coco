@@ -16,6 +16,7 @@ use App\Http\Controllers\Web\AccesoController;
 use App\Http\Controllers\Web\ColaboradorController;
 use App\Http\Controllers\Web\ComedorController;
 use App\Http\Controllers\Web\ContrasenaController;
+use App\Http\Controllers\Web\StockController;
 use App\Http\Controllers\Web\UnirseController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -76,5 +77,15 @@ Route::middleware('auth')->group(function () {
         Route::delete('/invitaciones/{invitacion}', [ColaboradorController::class, 'anular'])->name('invitaciones.destroy');
         Route::put('/colaboradores/{membresia}', [ColaboradorController::class, 'cambiarRoles'])->name('colaboradores.roles');
         Route::delete('/colaboradores/{membresia}', [ColaboradorController::class, 'quitar'])->name('colaboradores.quitar');
+
+        // W-06 Productos y stock
+        Route::get('/stock', [StockController::class, 'index'])->name('stock.index');
+        Route::get('/stock/nuevo', [StockController::class, 'create'])->name('stock.create');
+        Route::post('/stock', [StockController::class, 'store'])->name('stock.store');
+        Route::get('/stock/{producto}', [StockController::class, 'show'])->name('stock.show');
+        Route::get('/stock/{producto}/editar', [StockController::class, 'edit'])->name('stock.edit');
+        Route::patch('/stock/{producto}', [StockController::class, 'update'])->name('stock.update');
+        Route::delete('/stock/{producto}', [StockController::class, 'destroy'])->name('stock.destroy');
+        Route::post('/stock/{producto}/movimientos', [StockController::class, 'registrarMovimiento'])->name('stock.movimientos.store');
     });
 });

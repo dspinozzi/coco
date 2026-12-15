@@ -27,7 +27,9 @@ use App\Http\Controllers\Api\V1\ComedorController;
 use App\Http\Controllers\Api\V1\EstadoController;
 use App\Http\Controllers\Api\V1\InvitacionController;
 use App\Http\Controllers\Api\V1\MiembroController;
+use App\Http\Controllers\Api\V1\MovimientoController;
 use App\Http\Controllers\Api\V1\PerfilController;
+use App\Http\Controllers\Api\V1\ProductoController;
 use App\Http\Controllers\Api\V1\TurnoController;
 use Illuminate\Support\Facades\Route;
 
@@ -79,6 +81,15 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('/miembros', [MiembroController::class, 'index'])->name('miembros.index');
             Route::put('/miembros/{membresia}', [MiembroController::class, 'update'])->name('miembros.update');
             Route::delete('/miembros/{membresia}', [MiembroController::class, 'destroy'])->name('miembros.destroy');
+
+            // Stock (CU-18, CU-20, CU-21)
+            Route::get('/productos', [ProductoController::class, 'index'])->name('productos.index');
+            Route::post('/productos', [ProductoController::class, 'store'])->name('productos.store');
+            Route::get('/productos/{producto}', [ProductoController::class, 'show'])->name('productos.show');
+            Route::patch('/productos/{producto}', [ProductoController::class, 'update'])->name('productos.update');
+            Route::delete('/productos/{producto}', [ProductoController::class, 'destroy'])->name('productos.destroy');
+            Route::get('/productos/{producto}/movimientos', [MovimientoController::class, 'index'])->name('movimientos.index');
+            Route::post('/productos/{producto}/movimientos', [MovimientoController::class, 'store'])->name('movimientos.store');
         });
     });
 });

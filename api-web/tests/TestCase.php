@@ -5,7 +5,7 @@ namespace Tests;
 use App\Models\Comedor;
 use App\Models\Usuario;
 use App\Servicios\ServicioComedores;
-use Database\Seeders\RolesSeeder;
+use Database\Seeders\CatalogosSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Http;
@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Http;
  *
  * - RefreshDatabase: cada prueba arranca con la base vacía (SQLite en
  *   memoria, ver phpunit.xml), así una prueba no ensucia a la otra.
- * - Se cargan los 6 roles, que son un catálogo fijo que siempre existe.
+ * - Se cargan los catálogos fijos (roles, unidades, categorías de producto).
  * - Http::fake(): la regla de contraseñas consulta un servicio de internet
  *   (haveibeenpwned) para saber si la contraseña se filtró. En las pruebas
  *   NO se sale a internet: se responde "no apareció en ninguna filtración".
@@ -27,7 +27,7 @@ abstract class TestCase extends BaseTestCase
     /** Indica a RefreshDatabase que corra los seeders indicados en $seeder. */
     protected bool $seed = true;
 
-    protected string $seeder = RolesSeeder::class;
+    protected string $seeder = CatalogosSeeder::class;
 
     protected function setUp(): void
     {
