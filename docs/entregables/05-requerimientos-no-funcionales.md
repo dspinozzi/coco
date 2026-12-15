@@ -20,7 +20,7 @@ Proyecto CoCo – Etapa 0 – 15/12/2026 – Estado: **borrador para revisar con
 | RNF-03 | Seguridad | Contraseñas de 8 caracteres o más, con mayúsculas, minúsculas, números y caracteres especiales. | Prueba de registro con contraseñas inválidas. | W+M | RNF8 |
 | RNF-04 | Seguridad | Las contraseñas se guardan con hash bcrypt; nunca en texto plano. | Revisión de la tabla `usuarios` y prueba automática. | W+M | RNF9 |
 | RNF-05 | Seguridad | La app se autentica con tokens Bearer (Laravel Sanctum) que se revocan al cerrar sesión. | Prueba: después del logout el token responde 401. | M | Nuevo |
-| RNF-06 | Seguridad | Después de 5 intentos de login fallidos en un minuto, se bloquea el intento por un tiempo. | Prueba automática de límite de intentos (respuesta 429). | W+M | Nuevo |
+| RNF-06 | Seguridad | Después de 5 intentos de login fallidos seguidos, la cuenta se bloquea (también la del administrador) y se desbloquea con un link enviado por mail. | Prueba automática: el sexto intento responde 423 aun con la contraseña correcta, y el link del mail desbloquea. | W+M | Nuevo |
 | RNF-07 | Seguridad | El servidor publicado usa HTTPS. | Revisión del certificado en el servidor de demo. | W+M | Nuevo |
 | RNF-08 | Seguridad | Contraseñas y claves se configuran por entorno (archivo `.env`) y nunca se suben al repositorio. | Revisión del repositorio y de `.gitignore`. | W | Nuevo |
 | RNF-09 | Integridad | El descuento de stock al confirmar un menú se hace en una sola transacción y no se puede aplicar dos veces sobre el mismo menú. | Prueba: confirmar dos veces el mismo menú descuenta una sola vez. | W+M | Nuevo |
@@ -39,9 +39,12 @@ Proyecto CoCo – Etapa 0 – 15/12/2026 – Estado: **borrador para revisar con
 | RNF-22 | Interoperabilidad | Las consultas a Open Food Facts se hacen solo desde el servidor, respetando su límite de uso, con un User-Agent identificado y guardando los resultados (caché). Se cita la licencia ODbL. | Revisión del código y prueba con un código ya consultado. | W | Nuevo |
 | RNF-23 | Mantenibilidad | El código está comentado en español y cada etapa deja pruebas automáticas que pasan. | `php artisan test` sin fallas antes de cada entrega. | W+M | Nuevo |
 
-## Pendiente de validar con David
+## Validación con David
 
-- RNF-06: ¿5 intentos por minuto le parece razonable? (MyCoHelp bloqueaba tras 3).
-- RNF-13: el criterio de "3 toques" es una propuesta para hacer medible el RNF4.
-- RNF-16: con la demo local en la PC de David, la prueba de carga se hace con
-  una herramienta simple; no hay servidor de producción.
+Respondido por David el 15/12/2026:
+
+- RNF-06: 5 intentos y la cuenta se bloquea; se desbloquea por mail (incluido
+  el administrador).
+- RNF-13: confirmado el criterio de "3 toques".
+- RNF-16: confirmado; la prueba de carga se hace con una herramienta simple en
+  la PC de David.

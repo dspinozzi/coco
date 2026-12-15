@@ -48,7 +48,8 @@ expone CoCo usan JSON. Se aclara porque el enunciado del entregable lo nombra.
 | 404 Not Found | No existe **o no es de un comedor del usuario** | Muestra "No encontrado" y vuelve atrás |
 | 409 Conflict | El estado cambió mientras tanto (menú ya confirmado, choque de programación, ya es miembro) | Muestra el `mensaje` y recarga la pantalla |
 | 422 Unprocessable Content | Datos inválidos | Marca cada campo de `errores` en rojo |
-| 429 Too Many Requests | Límite de intentos (login, códigos, recuperación) | Muestra el mensaje con el tiempo de espera (`Retry-After`) |
+| 423 Locked | Cuenta bloqueada por 5 intentos fallidos (CU-10 E3) | Muestra "Tu cuenta está bloqueada. Te mandamos un mail para desbloquearla" |
+| 429 Too Many Requests | Límite de intentos (por IP en el login, códigos, recuperación) | Muestra el mensaje con el tiempo de espera (`Retry-After`) |
 | 500 / 503 | Error del servidor | "Algo salió mal. Probá de nuevo en un rato"; en la confirmación conserva lo cargado (CU-04 E3) |
 
 ### 1.3 Errores
@@ -391,7 +392,8 @@ Al final: "Total gastado" y "Total donado", y el total por categoría.
 |---|---|---|---|
 | Verificá tu cuenta | CU-09 | Saludo, botón "Activar cuenta" (URL firmada) | 60 minutos |
 | Recuperá tu contraseña | CU-11 | Botón "Elegir contraseña nueva" (URL firmada) | 60 minutos |
-| Te invitaron a un comedor | CU-14 | Comedor, quién invita, rol, el **código** grande (`K7P2-QX9M`) y el botón "Unirme" (`https://<servidor>/unirse/K7P2QX9M`) | 7 días |
+| Te invitaron a un comedor | CU-14 | Comedor, quién invita, rol, el **código** grande (`K7P2-QX9M`) y el botón "Unirme" (`https://<servidor>/unirse/K7P2QX9M`) | 24 horas |
+| Tu cuenta se bloqueó | CU-10 E3 | Aviso de los 5 intentos fallidos y botón "Desbloquear mi cuenta" (URL firmada). Si no fue la persona, le sugiere cambiar la contraseña | 60 minutos |
 
 - Se envían por la **cola** (no demoran la pantalla) con SMTP; en desarrollo,
   `MAIL_MAILER=log`.

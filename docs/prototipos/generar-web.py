@@ -69,9 +69,9 @@ P.append(("W-05", "<b>W-05 Colaboradores, roles e invitaciones</b> · CU-14, CU-
 <h3>Invitaciones pendientes</h3>
 <table class="t">
 <tr><th>Código</th><th>Para</th><th>Roles</th><th>Vence</th><th></th></tr>
-<tr><td style="letter-spacing:2px">K7PM-Q3XA</td><td>lucia.perez@ejemplo.com</td><td>Cocina</td><td>23/03</td><td><span class="link">Reenviar mail</span> · <span class="link">Anular</span></td></tr>
+<tr><td style="letter-spacing:2px">K7PM-Q3XA</td><td>lucia.perez@ejemplo.com</td><td>Cocina</td><td>17/03 10:30</td><td><span class="link">Reenviar mail</span> · <span class="link">Anular</span></td></tr>
 </table>
-<div class="nota">Invitar: email (opcional) + roles. Se genera un código de un solo uso que vence en 7 días (SEG-08). Si hay email, se manda el mail con el link de unión.</div>''')))
+<div class="nota">Invitar: email (opcional) + roles. Se genera un código de un solo uso que vence a las 24 horas (RN-15). Si hay email, se manda el mail con el link de unión.</div>''')))
 
 P.append(("W-07", "<b>W-07 Recetas</b> · CU-01. Cantidades para el rinde base; la app las escala a las porciones del día (RN-04).", marco("W-07", "W-07", '''
 <div class="cols">

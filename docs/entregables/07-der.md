@@ -22,7 +22,7 @@ salvo donde se indica).
 | 1 | `menus_programados.programacion_id` pasa a **NULL** y se agrega `no_planificado` | El cocinero puede cocinar sin menú programado (CU-04 FA3): ese menú no nace de ninguna programación |
 | 2 | `menus_programados`: `no_realizado_por`, `no_realizado_at`, `motivo_no_realizado` | "No se cocinó" (CU-04 FA4, CU-08 FA1) es distinto de "lo quitó el planificador" (Cancelado) y necesita quién, cuándo y por qué |
 | 3 | `menus_programados.cancelacion_lote` | Para que "Deshacer" un borrado masivo restaure **exactamente** esos días y no otros (CU-02 FA5, RN-13) |
-| 4 | `consumos.clave_idempotencia` (UQ) y `consumos.motivo` | Un reintento por corte de conexión no descuenta dos veces (CU-04 E3, RN-07). El motivo es obligatorio cuando hay cambio (RN-08) |
+| 4 | `consumos.clave_idempotencia` (UQ) y `consumos.motivo` | Un reintento por corte de conexión no descuenta dos veces (CU-04 E3, RN-07). El motivo es opcional: una nota de quien confirma (RN-08) |
 | 5 | `notificaciones.cerrada_at`, `actualizada_at` y columna generada `alerta_stock_abierta` (UQ) | Una sola alerta de stock abierta por producto, que se actualiza y se cierra sola (CU-05, RN-09). El aviso de menú sin confirmar se cierra para todos al resolverse (CU-08) |
 | 6 | Tipos de aviso nuevos: `diferencia_stock`, `menu_no_realizado` | Avisar al Encargado de stock cuando se confirmó más de lo que había (CU-04 E1) y avisar que un menú no se hizo (CU-06) |
 | 7 | Tabla nueva **`consultas_open_food_facts`** | Caché de las consultas por código de barras, para respetar el límite de uso de la API (CU-19, RNF-22) |
@@ -34,6 +34,8 @@ salvo donde se indica).
 | 13 | Destinatarios de stock bajo: se suma el Planificador | Lo pide CU-05 (el supuesto S8 de la v1 decía solo ADMIN y STOCK) |
 | 14 | `movimientos_stock.saldo_resultante`, `unidades_medida.entera`, `programaciones.dias_generados`, `postits.archivado_por`, `usuarios.remember_token` | Detalles que pidieron los CU: historial sin recalcular (CU-21), redondeo de RN-04, mensaje de CU-02 paso 7, auditoría de CU-26 FA1 y "recordarme" de la web |
 | 15 | `notificaciones.mensaje` pasa de 500 a 1000 caracteres | El aviso diario de vencimientos lista varios productos (CU-07) |
+| 16 | La tabla `servicios` pasa a llamarse **`turnos`** (y `servicio_id`, `turno_id`) | Decisión de David (15/12): en las pantallas, la API y los CU se dice "turno"; además "servicio" se confundía con los servicios de negocio de Laravel (`app/Servicios`) |
+| 17 | `usuarios.intentos_fallidos` y `bloqueado_at`; `comedores.alerta_menu_sin_confirmar` y `hora_avisos`; las invitaciones vencen a las 24 horas | Decisiones de David (15/12): bloqueo de la cuenta a los 5 intentos con desbloqueo por mail (CU-10 E3) y centro de avisos del Administrador (CU-17) |
 
 ## Convenciones
 
@@ -92,11 +94,11 @@ erDiagram
     recetas ||--|{ receta_ingredientes : lleva
     productos ||--o{ receta_ingredientes : "es ingrediente"
 
-    comedores ||--o{ servicios : define
+    comedores ||--o{ turnos : define
     recetas ||--o{ programaciones : "se programa"
-    servicios ||--o{ programaciones : "en el turno"
+    turnos ||--o{ programaciones : "en el turno"
     programaciones |o--o{ menus_programados : genera
-    servicios ||--o{ menus_programados : "se sirve en"
+    turnos ||--o{ menus_programados : "se sirve en"
     recetas ||--o{ menus_programados : "receta vigente"
     recetas |o--o{ menus_programados : "receta original"
     menus_programados ||--o| consumos : "se confirma"
@@ -124,6 +126,8 @@ erDiagram
         varchar password "NULL si usa Google"
         enum proveedor_login "local google"
         timestamp email_verificado_at
+        tinyint intentos_fallidos
+        timestamp bloqueado_at
         bool activo
     }
     comedores {
@@ -132,6 +136,8 @@ erDiagram
         varchar nombre
         bool alerta_vencimiento
         tinyint dias_aviso_vencimiento
+        bool alerta_menu_sin_confirmar
+        time hora_avisos
         bool activo
     }
     roles {
@@ -210,7 +216,7 @@ erDiagram
         bigint producto_id FK
         decimal cantidad
     }
-    servicios {
+    turnos {
         bigint id PK
         bigint comedor_id FK
         varchar nombre
@@ -221,7 +227,7 @@ erDiagram
         bigint id PK
         bigint comedor_id FK
         bigint receta_id FK
-        bigint servicio_id FK
+        bigint turno_id FK
         date fecha_desde
         date fecha_hasta
         set dias_semana
@@ -230,13 +236,13 @@ erDiagram
     menus_programados {
         bigint id PK
         bigint programacion_id FK "NULL si no planificado"
-        bigint servicio_id FK
+        bigint turno_id FK
         date fecha
         bigint receta_id FK
         bigint receta_original_id FK
         enum estado "programado confirmado no_realizado cancelado"
         char cancelacion_lote
-        tinyint vigente "generada, UQ con fecha y servicio"
+        tinyint vigente "generada, UQ con fecha y turno"
     }
     consumos {
         bigint id PK
@@ -321,6 +327,8 @@ comedores en los que participe.
 | proveedor_id | VARCHAR(100) NULL | | Identificador que devuelve Google (CU-31) |
 | email_verificado_at | TIMESTAMP NULL | | Cuándo verificó el email (CU-09). NULL = sin verificar, no puede entrar |
 | remember_token | VARCHAR(100) NULL | | Lo usa Laravel para "recordarme" en la web |
+| intentos_fallidos | TINYINT UNSIGNED | | Intentos de ingreso fallidos seguidos. Vuelve a 0 al entrar bien o al desbloquear. Por defecto 0 (CU-10 E3) |
+| bloqueado_at | TIMESTAMP NULL | | Cuándo se bloqueó al llegar a 5 intentos. NULL = no bloqueado; se limpia con el link del mail |
 | activo | BOOLEAN | | Baja lógica de la cuenta. Por defecto TRUE |
 
 **`comedores`** — cada comedor es privado de su administrador propietario.
@@ -336,6 +344,8 @@ comedores en los que participe.
 | codigo_postal | VARCHAR(10) NULL | | Código postal |
 | alerta_vencimiento | BOOLEAN | | Aviso de productos por vencer para todo el comedor. Por defecto TRUE (CU-17) |
 | dias_aviso_vencimiento | TINYINT UNSIGNED | | Días de anticipación, 1 a 30. Por defecto 7 |
+| alerta_menu_sin_confirmar | BOOLEAN | | Aviso de menú sin confirmar para todo el comedor (CU-08). Por defecto TRUE |
+| hora_avisos | TIME | | Hora de los avisos diarios (CU-07 y CU-08). Por defecto 07:00 (CU-17) |
 | activo | BOOLEAN | | Baja lógica (CU-17 FA2) |
 
 **`roles`** — catálogo fijo de seis filas, cargado por un *seeder*.
@@ -380,7 +390,7 @@ persona participa de este comedor".
 | email | VARCHAR(150) NULL | | A quién se envió por mail. NULL si se compartió a mano |
 | rol_inicial_id | TINYINT UNSIGNED | FK → roles | Rol que recibe al unirse |
 | creada_por | BIGINT UNSIGNED | FK → usuarios | Administrador que la generó |
-| vence_at | TIMESTAMP | | Vencimiento (7 días) |
+| vence_at | TIMESTAMP | | Vencimiento (24 horas, RN-15) |
 | usada_por | BIGINT UNSIGNED NULL | FK → usuarios | Quién la usó |
 | usada_at | TIMESTAMP NULL | | Cuándo. Usada = no sirve más |
 | anulada_at | TIMESTAMP NULL | | El admin la anuló |
@@ -432,7 +442,7 @@ Lácteos, Carnes, Verduras y frutas, Panificados, Bebidas, Limpieza, Otros).
 | activo | BOOLEAN | | Baja lógica |
 
 **`movimientos_stock`** — cada entrada o salida. El historial que explica el
-saldo, como el documento de material en SAP MM.
+saldo: nunca se edita ni se borra, cada corrección es otro movimiento.
 
 | Campo | Tipo | Clave | Descripción |
 |---|---|---|---|
@@ -443,7 +453,7 @@ saldo, como el documento de material en SAP MM.
 | cantidad | DECIMAL(12,3) | | Positiva si entra, negativa si sale, en la unidad del producto. Nunca 0 |
 | saldo_resultante | DECIMAL(12,3) | | Stock después del movimiento. Permite auditar y mostrar el historial sin recalcular |
 | fecha_vencimiento | DATE NULL | | Vencimiento informado en un ingreso |
-| consumo_detalle_id | BIGINT UNSIGNED NULL | FK → consumo_detalles, UQ | Línea de consumo que lo originó (solo en `consumo`) |
+| consumo_detalle_id | BIGINT UNSIGNED NULL | FK → consumo_detalles, UQ | Línea de consumo que lo originó (solo en `consumo`). Por esta FK se llega a la **receta** que bajó el stock: `consumo_detalles` → `consumos` → `menus_programados.receta_id` (la realmente cocinada; `receta_original_id`, la programada), con fecha, turno y porciones. No se repite `receta_id` acá para no duplicar el dato (pedido de David, 15/12) |
 | usuario_id | BIGINT UNSIGNED | FK → usuarios | Quién lo registró |
 | observacion | VARCHAR(255) NULL | | "Donación de la parroquia". Obligatoria en `ajuste` y `merma` (la valida el backend) |
 | created_at | TIMESTAMP | | Fecha y hora. **No tiene `updated_at`**: un movimiento no se edita |
@@ -490,8 +500,8 @@ Sin `created_at`/`updated_at`: alcanza con `consultado_at`.
 
 ### Módulo 4: Programación de menús y consumo
 
-**`servicios`** — los turnos de comida de cada comedor (en la pantalla se
-llaman "turnos").
+**`turnos`** — los turnos de comida de cada comedor (Desayuno, Almuerzo,
+Merienda, Cena, Vianda noche…).
 
 | Campo | Tipo | Clave | Descripción |
 |---|---|---|---|
@@ -511,7 +521,7 @@ menú" (la "regla"). Agrupa los días que nacieron juntos.
 | id | BIGINT UNSIGNED | PK | Identificador |
 | comedor_id | BIGINT UNSIGNED | FK → comedores | Comedor |
 | receta_id | BIGINT UNSIGNED | FK → recetas | Receta asignada |
-| servicio_id | BIGINT UNSIGNED | FK → servicios | Turno |
+| turno_id | BIGINT UNSIGNED | FK → turnos | Turno |
 | fecha_desde | DATE | | Primer día. No anterior a hoy (RN-12) |
 | fecha_hasta | DATE | | Último día; igual a `fecha_desde` para un solo día. Mismo año |
 | dias_semana | SET('lun','mar','mie','jue','vie','sab','dom') | | Días tildados. `SET` guarda varios valores de una lista en una columna |
@@ -528,7 +538,7 @@ fila que ve el cocinero en "Menú de hoy".
 | comedor_id | BIGINT UNSIGNED | FK → comedores | Comedor (redundante con el turno, acelera "menú de hoy") |
 | programacion_id | BIGINT UNSIGNED NULL | FK → programaciones | Programación que lo generó. NULL si se cocinó sin programar (CU-04 FA3) |
 | no_planificado | BOOLEAN | | TRUE si lo creó el cocinero en el día (CU-04 FA3). Por defecto FALSE |
-| servicio_id | BIGINT UNSIGNED | FK → servicios | Turno |
+| turno_id | BIGINT UNSIGNED | FK → turnos | Turno |
 | fecha | DATE | | Día |
 | receta_id | BIGINT UNSIGNED | FK → recetas | Receta vigente. Si el cocinero cambia el menú, es la nueva |
 | receta_original_id | BIGINT UNSIGNED NULL | FK → recetas | Receta planificada antes del cambio. NULL si no hubo cambio |
@@ -543,7 +553,7 @@ fila que ve el cocinero en "Menú de hoy".
 | cancelado_at | TIMESTAMP NULL | | Cuándo. Permite el historial de borrados (S-18) |
 | cancelacion_lote | CHAR(36) NULL | | UUID compartido por todos los menús quitados en una misma operación. "Deshacer" restaura por este valor |
 | vigente | TINYINT GENERATED ALWAYS AS (IF(estado = 'cancelado', NULL, 1)) | | Columna calculada por MySQL, solo para la clave única de abajo |
-| | | UQ (servicio_id, fecha, vigente) | Un solo menú vigente por turno y día (RN-11). Los cancelados tienen `vigente` NULL y MySQL permite varios NULL en un índice único, así que no bloquean volver a programar ese día |
+| | | UQ (turno_id, fecha, vigente) | Un solo menú vigente por turno y día (RN-11). Los cancelados tienen `vigente` NULL y MySQL permite varios NULL en un índice único, así que no bloquean volver a programar ese día |
 
 **`consumos`** — la confirmación: lo que realmente se cocinó. Uno por menú.
 
@@ -552,7 +562,7 @@ fila que ve el cocinero en "Menú de hoy".
 | id | BIGINT UNSIGNED | PK | Identificador |
 | menu_programado_id | BIGINT UNSIGNED | FK → menus_programados, UQ | Menú confirmado (1 a 0..1). La UQ es la segunda defensa contra la doble confirmación (RN-06) |
 | porciones_reales | SMALLINT UNSIGNED | | Porciones servidas o viandas entregadas |
-| motivo | VARCHAR(255) NULL | | Obligatorio si hubo cambio según RN-08 |
+| motivo | VARCHAR(255) NULL | | Nota opcional de quien confirma. Los motivos obligatorios (cambio de receta, no realizado) se guardan en `menus_programados` |
 | clave_idempotencia | CHAR(36) | UQ | UUID generado por la app antes de enviar. Un reintento con la misma clave devuelve este consumo (RN-07) |
 | confirmado_por | BIGINT UNSIGNED | FK → usuarios | Cocinero o planificador |
 | confirmado_at | TIMESTAMP | | Momento real de la confirmación (puede ser posterior a la fecha del menú, CU-04 FA5) |
@@ -705,7 +715,7 @@ consultas más frecuentes:
 | Regla | Base de datos | Backend (Laravel) |
 |---|---|---|
 | Stock nunca negativo (RN-18) | `CHECK (stock_actual >= 0)` | Calcula `min(real, stock)` y guarda la diferencia |
-| Un menú vigente por turno y día (RN-11) | UQ (servicio_id, fecha, vigente) | Detecta choques antes de guardar (CU-02 FA1) |
+| Un menú vigente por turno y día (RN-11) | UQ (turno_id, fecha, vigente) | Detecta choques antes de guardar (CU-02 FA1) |
 | Confirmar una sola vez (RN-06, RN-07) | UQ `consumos.menu_programado_id` y `clave_idempotencia` | Bloquea la fila del menú (`SELECT … FOR UPDATE`) y verifica el estado |
 | Una alerta de stock abierta por producto (RN-09) | UQ `alerta_stock_abierta` | Actualiza la existente en lugar de insertar |
 | Saldo = suma de movimientos (RN-18) | – | Toda escritura de stock pasa por un único servicio, en transacción |
@@ -727,7 +737,7 @@ Las operaciones que tocan varias tablas se hacen dentro de
 
 | Operación | Tablas que escribe juntas |
 |---|---|
-| Crear comedor (CU-12) | comedores, membresias, membresia_roles, servicios, categorias_gasto |
+| Crear comedor (CU-12) | comedores, membresias, membresia_roles, turnos, categorias_gasto |
 | Unirse con invitación (CU-15) | membresias, membresia_roles, invitaciones |
 | Registrar movimiento (CU-20) | movimientos_stock, productos |
 | Programar menú (CU-02) | programaciones, menus_programados (y los reemplazados) |
@@ -755,15 +765,14 @@ resumen acá para que el documento sea autocontenido:
    *Policies*. Si algún día hicieran falta roles configurables, se agregan
    `permisos` y `rol_permisos` sin tocar lo demás.
 5. **Saldo más historial.** `stock_actual` responde rápido; `movimientos_stock`
-   explica el número. Mismo criterio que stock de material y documento de
-   material en SAP MM.
-6. **Recetas separadas de la programación.** Como una BOM: la receta no sabe de
-   fechas.
+   explica el número.
+6. **Recetas separadas de la programación.** Como una lista de materiales: la
+   receta no sabe de fechas.
 7. **La recurrencia se expande en filas.** Un menú por fecha y turno, así "¿qué
    hay hoy?" es un `WHERE fecha = hoy` y cada día se cambia por separado. La
    regla queda en `programaciones` para borrar en bloque.
-8. **Plan contra real.** `consumo_detalles` guarda teórico y real, como la
-   orden de producción y su notificación en SAP PP.
+8. **Plan contra real.** `consumo_detalles` guarda teórico (lo que
+   pedía la receta) y real (lo que se usó).
 9. **Una unidad por producto**, sin conversiones.
 10. **Gastos separados del stock.** No se obliga a cargar precios en cada
     ingreso. La donación de mercadería no tiene valor: se carga solo en

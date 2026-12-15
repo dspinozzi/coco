@@ -102,6 +102,7 @@ paths:
               schema: { $ref: '#/components/schemas/Sesion' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { description: Email sin verificar o cuenta desactivada, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '423': { description: 'Cuenta bloqueada por 5 intentos fallidos; se envió el mail de desbloqueo (CU-10 E3)', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '429': { $ref: '#/components/responses/DemasiadosIntentos' }
   /sesiones/actual:
     delete:
@@ -622,7 +623,8 @@ paths:
               properties:
                 titulo: { type: string, maxLength: 120 }
                 mensaje: { type: string, maxLength: 1000 }
-                roles: { type: array, items: { $ref: '#/components/schemas/CodigoRol' }, description: 'Vacío = todos' }
+                roles: { type: array, items: { $ref: '#/components/schemas/CodigoRol' }, description: 'Roles destinatarios. Si roles y usuarios están vacíos, va a todo el comedor' }
+                usuarios: { type: array, items: { type: integer }, description: 'Personas puntuales del comedor (CU-24)' }
       responses:
         '201': { description: Enviado, content: { application/json: { schema: { type: object, properties: { id: { type: integer }, destinatarios: { type: integer } } } } } }
   /comedores/{comedor}/avisos/{aviso}/lectura:
@@ -719,14 +721,14 @@ paths:
     parameters: [ { $ref: '#/components/parameters/comedor' }, { name: gasto, in: path, required: true, schema: { type: integer } } ]
     patch:
       tags: [Gastos]
-      summary: Corregir (solo mes en curso, CU-27 FA3)
+      summary: Corregir (hasta un mes después de su fecha, CU-27 FA3)
       requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/GastoEntrada' } } } }
       responses:
         '200': { description: Corregido, content: { application/json: { schema: { $ref: '#/components/schemas/Gasto' } } } }
         '409': { description: El mes ya está cerrado, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
     delete:
       tags: [Gastos]
-      summary: Borrar (solo mes en curso)
+      summary: Borrar (hasta un mes después de su fecha)
       responses:
         '204': { description: Borrado }
   /comedores/{comedor}/gastos/resumen:
@@ -920,6 +922,8 @@ components:
         codigo_postal: { type: [string, 'null'], maxLength: 10 }
         alerta_vencimiento: { type: boolean }
         dias_aviso_vencimiento: { type: integer, minimum: 1, maximum: 30 }
+        alerta_menu_sin_confirmar: { type: boolean }
+        hora_avisos: { type: string, pattern: '^[0-2][0-9]:[0-5][0-9]$', examples: ['07:00'], description: 'Hora de los avisos diarios (CU-17)' }
     Comedor:
       allOf:
         - $ref: '#/components/schemas/ComedorEntrada'
@@ -1025,6 +1029,10 @@ components:
         usuario: { type: string }
         observacion: { type: [string, 'null'] }
         menu: { type: [string, 'null'], description: 'Si fue un consumo: "Arroz con pollo – Almuerzo 16/12"' }
+        receta:
+          type: [object, 'null']
+          description: 'Si fue un consumo: la receta que bajó el stock (se obtiene por consumo_detalle_id)'
+          properties: { id: { type: integer }, nombre: { type: string } }
         fecha_hora: { type: string, format: date-time }
     RecetaEntrada:
       type: object
@@ -1128,7 +1136,7 @@ components:
       properties:
         clave_idempotencia: { type: string, format: uuid, description: 'UUID generado por la app antes de enviar; se reusa en los reintentos' }
         porciones_reales: { type: integer, minimum: 1 }
-        motivo: { type: [string, 'null'], maxLength: 255, description: 'Obligatorio si hay cambio según RN-08' }
+        motivo: { type: [string, 'null'], maxLength: 255, description: 'Nota opcional (RN-08: bajar cantidades no pide motivo)' }
         confirmar_sin_stock: { type: boolean, default: false, description: 'true = "Confirmar igual" de CU-04 E1' }
         lineas:
           type: array
@@ -1136,6 +1144,7 @@ components:
           items:
             type: object
             required: [producto_id, cantidad_real]
+            description: 'Solo productos de la receta; cantidad_real entre 0 y la teórica (RN-20). Para usar más, se suben porciones_reales'
             properties: { producto_id: { type: integer }, cantidad_real: { $ref: '#/components/schemas/Decimal' } }
     Consumo:
       type: object

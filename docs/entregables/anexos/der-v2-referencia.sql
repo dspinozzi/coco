@@ -43,6 +43,8 @@ CREATE TABLE usuarios (
     proveedor_id        VARCHAR(100) NULL,
     email_verificado_at TIMESTAMP NULL,
     remember_token      VARCHAR(100) NULL,
+    intentos_fallidos   TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Fallidos seguidos (CU-10 E3)',
+    bloqueado_at        TIMESTAMP NULL COMMENT 'Bloqueada al 5.º intento; se desbloquea por mail',
     activo              BOOLEAN NOT NULL DEFAULT TRUE,
     created_at          TIMESTAMP NULL,
     updated_at          TIMESTAMP NULL,
@@ -60,6 +62,8 @@ CREATE TABLE comedores (
     codigo_postal          VARCHAR(10)  NULL,
     alerta_vencimiento     BOOLEAN NOT NULL DEFAULT TRUE,
     dias_aviso_vencimiento TINYINT UNSIGNED NOT NULL DEFAULT 7,
+    alerta_menu_sin_confirmar BOOLEAN NOT NULL DEFAULT TRUE,
+    hora_avisos            TIME NOT NULL DEFAULT '07:00:00' COMMENT 'Hora de los avisos diarios (CU-17)',
     activo                 BOOLEAN NOT NULL DEFAULT TRUE,
     created_at             TIMESTAMP NULL,
     updated_at             TIMESTAMP NULL,
@@ -236,7 +240,7 @@ CREATE TABLE receta_ingredientes (
 -- -----------------------------------------------------------------------------
 
 -- Turnos de comida de cada comedor.
-CREATE TABLE servicios (
+CREATE TABLE turnos (
     id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     comedor_id BIGINT UNSIGNED NOT NULL,
     nombre     VARCHAR(50) NOT NULL,
@@ -255,7 +259,7 @@ CREATE TABLE programaciones (
     id                  BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     comedor_id          BIGINT UNSIGNED NOT NULL,
     receta_id           BIGINT UNSIGNED NOT NULL,
-    servicio_id         BIGINT UNSIGNED NOT NULL,
+    turno_id         BIGINT UNSIGNED NOT NULL,
     fecha_desde         DATE NOT NULL,
     fecha_hasta         DATE NOT NULL,
     dias_semana         SET('lun','mar','mie','jue','vie','sab','dom') NOT NULL,
@@ -266,7 +270,7 @@ CREATE TABLE programaciones (
     updated_at          TIMESTAMP NULL,
     CONSTRAINT fk_programaciones_comedor  FOREIGN KEY (comedor_id)  REFERENCES comedores (id),
     CONSTRAINT fk_programaciones_receta   FOREIGN KEY (receta_id)   REFERENCES recetas (id),
-    CONSTRAINT fk_programaciones_servicio FOREIGN KEY (servicio_id) REFERENCES servicios (id),
+    CONSTRAINT fk_programaciones_turno FOREIGN KEY (turno_id) REFERENCES turnos (id),
     CONSTRAINT fk_programaciones_creado   FOREIGN KEY (creado_por)  REFERENCES usuarios (id),
     -- RN-12: desde <= hasta y dentro del mismo año. "No anterior a hoy" lo valida
     -- el backend: un CHECK no puede usar la fecha actual.
@@ -280,7 +284,7 @@ CREATE TABLE menus_programados (
     comedor_id          BIGINT UNSIGNED NOT NULL,
     programacion_id     BIGINT UNSIGNED NULL COMMENT 'NULL si se cocinó sin programar (CU-04 FA3)',
     no_planificado      BOOLEAN NOT NULL DEFAULT FALSE,
-    servicio_id         BIGINT UNSIGNED NOT NULL,
+    turno_id         BIGINT UNSIGNED NOT NULL,
     fecha               DATE NOT NULL,
     receta_id           BIGINT UNSIGNED NOT NULL,
     receta_original_id  BIGINT UNSIGNED NULL,
@@ -300,10 +304,10 @@ CREATE TABLE menus_programados (
     vigente             TINYINT GENERATED ALWAYS AS (IF(estado = 'cancelado', NULL, 1)) VIRTUAL,
     created_at          TIMESTAMP NULL,
     updated_at          TIMESTAMP NULL,
-    CONSTRAINT uq_menu_turno_dia UNIQUE (servicio_id, fecha, vigente),
+    CONSTRAINT uq_menu_turno_dia UNIQUE (turno_id, fecha, vigente),
     CONSTRAINT fk_menus_comedor      FOREIGN KEY (comedor_id)         REFERENCES comedores (id),
     CONSTRAINT fk_menus_programacion FOREIGN KEY (programacion_id)    REFERENCES programaciones (id),
-    CONSTRAINT fk_menus_servicio     FOREIGN KEY (servicio_id)        REFERENCES servicios (id),
+    CONSTRAINT fk_menus_turno     FOREIGN KEY (turno_id)        REFERENCES turnos (id),
     CONSTRAINT fk_menus_receta       FOREIGN KEY (receta_id)          REFERENCES recetas (id),
     CONSTRAINT fk_menus_receta_orig  FOREIGN KEY (receta_original_id) REFERENCES recetas (id),
     CONSTRAINT fk_menus_cambiado     FOREIGN KEY (cambiado_por)       REFERENCES usuarios (id),

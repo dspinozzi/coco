@@ -126,8 +126,13 @@ sesión; en la app, un token Bearer (Sanctum) que se guarda en el celular.
   cuál de los dos falló, para no revelar qué emails existen).
 - **E2 Email sin verificar:** "Todavía no activaste la cuenta" y botón para
   reenviar el mail (CU-09 FA1).
-- **E3 Demasiados intentos:** después de 5 intentos fallidos en un minuto,
-  "Demasiados intentos. Esperá un minuto" (RNF-06, respuesta 429).
+- **E3 Cuenta bloqueada:** al quinto intento fallido seguido, la cuenta se
+  bloquea (también la del Administrador) y el sistema envía un mail con el
+  link "Desbloquear mi cuenta" (firmado, vence en 60 minutos). Mientras tanto
+  responde "Tu cuenta está bloqueada por seguridad. Te mandamos un mail para
+  desbloquearla" (RNF-06, respuesta 423). Al desbloquear, o al cambiar la
+  contraseña con CU-11, el contador vuelve a 0; un ingreso correcto también lo
+  reinicia (decisión de David, 15/12).
 - **E4 Cuenta dada de baja:** "Esta cuenta está desactivada".
 
 **Poscondiciones:** sesión o token válidos. Con FA1, el token queda revocado.
@@ -186,7 +191,9 @@ Puede crear varios.
    2. Crea su membresía activa con el rol ADMIN.
    3. Carga los turnos por defecto: Desayuno, Almuerzo, Merienda y Cena (RN-11).
    4. Carga las seis categorías de gasto por defecto (RN-17).
-   5. Deja activado el aviso de vencimiento con 7 días de anticipación.
+   5. Deja la configuración de avisos por defecto: por vencer activado con 7
+      días de anticipación, menú sin confirmar activado y avisos diarios a
+      las 7:00 (CU-17).
 4. El sistema muestra "Se creó el comedor *nombre*" y lo deja como comedor
    activo.
 
@@ -207,7 +214,7 @@ categorías iniciales.
 > campos de usuario (nombre, apellido, celular). Se cambia en la Etapa 2.
 
 **RF:** RF-04 · **RN:** RN-11, RN-17 · **Tablas:** `comedores`, `membresias`,
-`membresia_roles`, `servicios`, `categorias_gasto`
+`membresia_roles`, `turnos`, `categorias_gasto`
 
 ### CU-13 Elegir comedor
 
@@ -263,7 +270,7 @@ WhatsApp o enviar por mail junto con un link.
    el email de la persona.
 2. El Administrador completa y presiona "Generar invitación".
 3. El sistema crea una invitación con un código de 8 caracteres sin letras
-   confusas (por ejemplo, `K7P2-QX9M`), de un solo uso y que vence en 7 días
+   confusas (por ejemplo, `K7P2-QX9M`), de un solo uso y que vence a las **24 horas**
    (RN-15).
 4. Si se cargó un email, el sistema envía un mail con el código y el link
    `https://<dominio>/unirse/<código>`.
@@ -388,8 +395,12 @@ turnos de comida y apaga o ajusta el aviso de vencimiento.
 3. **Turnos:** el sistema lista los turnos con nombre, hora aproximada,
    modalidad (en el local o retiro de vianda) y orden. El Administrador agrega
    uno ("Vianda de la noche", 20:00, vianda), cambia el orden o desactiva uno.
-4. **Avisos:** el Administrador prende o apaga "Avisar productos por vencer" y
-   elige con cuántos días de anticipación (1 a 30).
+4. **Avisos (centro de avisos del Administrador):** el Administrador prende o
+   apaga, para todo el comedor, "Avisar productos por vencer" (y elige con
+   cuántos días de anticipación, 1 a 30) y "Avisar menús sin confirmar", y
+   elige la **hora de los avisos diarios** (por defecto 7:00). Cada persona
+   puede, además, apagar los suyos en CU-25 (RN-10). Decisión de David
+   (15/12).
 5. El sistema guarda y muestra "Cambios guardados".
 
 **Flujos alternativos**
@@ -406,10 +417,11 @@ turnos de comida y apaga o ajusta el aviso de vencimiento.
 - **E1 Nombre de turno repetido:** "Ya hay un turno con ese nombre".
 - **E2 Quedarse sin turnos activos:** "El comedor necesita al menos un turno".
 
-**Poscondiciones:** los turnos activos son los que se ofrecen en CU-02; el
-aviso de vencimiento queda como se configuró (CU-07).
+**Poscondiciones:** los turnos activos son los que se ofrecen en CU-02; los
+avisos diarios (CU-07 y CU-08) salen a la hora y con la configuración
+elegidas.
 
-**RF:** RF-10, RF-15 · **RN:** RN-11 · **Tablas:** `comedores`, `servicios`
+**RF:** RF-10, RF-15 · **RN:** RN-11 · **Tablas:** `comedores`, `turnos`
 
 ---
 
@@ -603,7 +615,6 @@ stateDiagram-v2
 **Descripción:** alta, modificación y desactivación de una receta: qué se
 cocina, para cuántas porciones rinde y qué ingredientes lleva. La receta no
 tiene fecha; es el "molde" que después se programa.
-*Equivalente SAP: lista de materiales (BOM) con cantidad base.*
 
 - **Actores:** Planificador de menú, Administrador, Cocinero [S-1].
 - **Disparador:** entra a Menú → Recetas.
@@ -627,8 +638,11 @@ tiene fecha; es el "molde" que después se programa.
 **Flujos alternativos**
 
 - **FA1 Modificar.** Desde el listado elige una receta y presiona "Editar";
-  sigue en el paso 3. Los cambios afectan a los menús todavía no confirmados;
-  los confirmados guardaron su propia copia (RN-03).
+  sigue en el paso 3. Los cambios afectan a los menús todavía no confirmados,
+  **incluido el de hoy** si aún no se confirmó; los confirmados guardaron su
+  propia copia (RN-03). El Cocinero también puede hacerlo, pero desde Recetas:
+  la pantalla de confirmación (CU-04) no modifica la receta, solo las
+  cantidades usadas ese día (decisión de David, 15/12).
 - **FA2 Desactivar.** Presiona "Desactivar". Si la receta tiene menús futuros
   programados, el sistema dice cuántos y pregunta si continuar (esos menús se
   mantienen; el planificador decide si los quita con CU-02 FA5). La receta deja
@@ -655,8 +669,6 @@ o para elegir como cambio en cocina (CU-04 FA2).
 **Descripción:** asignar una receta a uno o varios días con un turno y una
 cantidad de porciones previstas, con un único formulario. El sistema estima la
 mercadería necesaria y la compara con el stock.
-*Equivalente SAP: orden planificada + chequeo de disponibilidad (ATP), sin
-reservar stock.*
 
 - **Actores:** Planificador de menú, Administrador.
 - **Disparador:** en Menú → Calendario presiona "Programar" o toca un día.
@@ -728,7 +740,7 @@ reservar stock.*
 (CU-22) y en "Menú de hoy" (CU-03) el día correspondiente. El stock no cambia.
 
 **RF:** RF-17, RF-18, RF-20 · **RN:** RN-04, RN-05, RN-11, RN-12, RN-13 ·
-**Tablas:** `programaciones`, `menus_programados`, `recetas`, `servicios`
+**Tablas:** `programaciones`, `menus_programados`, `recetas`, `turnos`
 
 ### CU-22 Ver calendario de menús
 
@@ -805,9 +817,6 @@ ingrediente. Es la puerta a CU-04.
 programado o se cambia, se ajustan porciones y cantidades reales, y se
 confirma. Al confirmar, el sistema descuenta el stock en una sola operación y
 dispara las alertas.
-*Equivalente SAP: notificación de la orden con consumo real (no backflush);
-cada línea genera una salida de mercadería, parecida a una clase de movimiento
-261.*
 
 - **Actores:** Cocinero, Planificador de menú, Administrador. Secundario:
   Sistema.
@@ -819,17 +828,19 @@ cada línea genera una salida de mercadería, parecida a una clase de movimiento
 
 1. El sistema muestra la receta con: porciones a cocinar (precargadas con las
    previstas) y, por ingrediente, la cantidad teórica escalada, un campo
-   "cantidad real" (precargado con la teórica) y el stock actual. Botones:
-   "Agregar ingrediente", "X" por línea, "Confirmar" y "Volver".
+   "cantidad real" (precargado con la teórica, solo se puede bajar) y el stock
+   actual. Botones: "X" por línea, "Confirmar" y "Volver".
 2. El cocinero escribe las porciones reales.
 3. El sistema recalcula la cantidad teórica (RN-04) y actualiza la real solo
    en las líneas que el cocinero no tocó.
-4. El cocinero corrige, si hace falta, la cantidad real de algún ingrediente
-   (usó 9 kg de arroz en lugar de 7,2).
+4. El cocinero corrige, si hace falta, la cantidad real de algún ingrediente,
+   **solo hacia abajo** (usó 6 kg de arroz en lugar de 7,2). Si quiere usar
+   más, aumenta las porciones del paso 2 y el sistema recalcula todo (RN-20).
 5. Presiona "Confirmar".
 6. El sistema muestra un resumen: "Se van a descontar: Arroz 9 kg, Pollo 10,8
-   kg…", las líneas que van a quedar bajo el mínimo y, si corresponde (RN-08),
-   pide un motivo. Botones "Aceptar" y "Cancelar".
+   kg…" y las líneas que van a quedar bajo el mínimo. Botones "Aceptar" y
+   "Cancelar". Usar menos de lo que pide la receta no pide motivo ni genera
+   aviso (RN-08).
 7. El cocinero presiona "Aceptar". La app envía la confirmación con un
    identificador único generado en el celular (RN-07).
 8. El sistema, en **una única transacción** (RN-07):
@@ -841,15 +852,15 @@ cada línea genera una salida de mercadería, parecida a una clase de movimiento
       stock queda en 0 y el excedente se guarda como cantidad sin stock (E1).
    4. Pasa el menú a Confirmado.
 9. Después de grabar, el sistema ejecuta CU-05 para cada producto descontado y,
-   si hubo cambio (RN-08), CU-06.
+   si el menú se cocinó sin programación (FA3), CU-06.
 10. Muestra "Menú confirmado. Se descontó el stock." y vuelve a CU-03 FA2.
 
 **Flujos alternativos**
 
-- **FA1 Agregar o quitar ingredientes.** En el paso 4 presiona "Agregar
-  ingrediente" y elige un producto con su cantidad real (la teórica queda
-  vacía), o quita una línea con la "X" (la real queda en 0). Si los cambios
-  cumplen RN-08, en el paso 6 se pide motivo.
+- **FA1 Quitar un ingrediente.** En el paso 4 quita una línea con la "X" (la
+  real queda en 0). No se pueden agregar ingredientes que la receta no tiene
+  (sería subir cantidades, RN-20): si se cocina otra cosa, se usa FA2. Quitar
+  un ingrediente no pide motivo (RN-08).
 - **FA2 Cambiar la receta del día.** Desde CU-03 presiona "Cambiar menú" (el
   caso típico: falta un ingrediente). El sistema muestra las recetas activas
   con un indicador de si alcanza el stock para las porciones previstas. El
@@ -888,14 +899,15 @@ cada línea genera una salida de mercadería, parecida a una clase de movimiento
   ya lo había grabado, responde con el consumo existente sin descontar de
   nuevo (RN-07).
 - **E4 Permiso revocado** mientras tenía la pantalla abierta: EC-1.
-- **E5 Datos inválidos:** porciones ≤ 0 o cantidades negativas (EC-3).
+- **E5 Datos inválidos:** porciones ≤ 0, cantidades negativas o una cantidad
+  real mayor que la teórica: "Para usar más, aumentá las porciones" (EC-3,
+  RN-20).
 
 **Poscondiciones (FP):** menú en Confirmado; consumo con líneas teórica y
 real; stock actualizado con un movimiento por producto; alertas evaluadas. Con
-FA2, FA3, FA4 o cambios que cumplen RN-08, además existe un aviso de cambio de
-menú. Con FA4 el menú queda en No realizado y el stock sin cambios.
+FA2, FA3 o FA4, además existe un aviso de cambio de menú. Con FA4 el menú queda en No realizado y el stock sin cambios.
 
-**RF:** RF-22, RF-23 · **RN:** RN-04, RN-06, RN-07, RN-08 · **RNF:** RNF-09,
+**RF:** RF-22, RF-23 · **RN:** RN-04, RN-06, RN-07, RN-08, RN-20 · **RNF:** RNF-09,
 RNF-10 · **Tablas:** `menus_programados`, `consumos`, `consumo_detalles`,
 `movimientos_stock`, `productos`
 
@@ -946,17 +958,15 @@ avisa al equipo qué cambió y por qué.
 
 - **Actores:** Sistema. Destinatarios: Planificador, Encargado de stock,
   Cocinero y Administrador, salvo quien generó el cambio.
-- **Disparador:** CU-04 FA2 (al cambiar la receta), FA3, FA4, o la
-  confirmación cuando hay cambios según RN-08.
+- **Disparador:** CU-04 FA2 (al cambiar la receta), FA3 (cocinar sin
+  programación) o FA4 (no se cocina) (RN-08).
 - **Precondiciones:** la operación de CU-04 se guardó.
 
 **Flujo principal**
 
 1. El sistema arma el aviso: fecha y turno, menú programado, menú real (o "no
    se cocinó"), porciones previstas y reales, motivo y quién lo hizo.
-2. Si hubo ingredientes agregados, quitados o con diferencia mayor al 20 %,
-   los lista: "Se agregó Lentejas 3 kg; se quitó Zanahoria; Arroz +25 %".
-3. Lo entrega en la bandeja de cada destinatario (RN-10).
+2. Lo entrega en la bandeja de cada destinatario (RN-10).
 
 **Flujos alternativos**
 
@@ -978,7 +988,8 @@ avisa unos días antes para que se use primero. No hay control por lote.
 
 - **Actores:** Sistema (tarea diaria). Destinatarios: Encargado de stock,
   Cocinero, Planificador y Administrador.
-- **Disparador:** todos los días a las 7:00 (hora de Buenos Aires) [S-15].
+- **Disparador:** todos los días a la hora de avisos del comedor (por defecto
+  7:00, hora de Buenos Aires; CU-17) [S-15].
 - **Precondiciones:** el comedor tiene el aviso activado.
 
 **Flujo principal**
@@ -1013,8 +1024,9 @@ olvido.
 
 - **Actores:** Sistema (tarea diaria). Destinatarios: Cocinero, Planificador y
   Administrador.
-- **Disparador:** todos los días a las 7:00, revisando los días anteriores
-  [S-17].
+- **Disparador:** todos los días a la hora de avisos del comedor (por defecto
+  7:00), revisando los días anteriores [S-17]. No corre si el Administrador
+  apagó este aviso (CU-17).
 - **Precondiciones:** existe al menos un menú de fecha pasada en Programado.
 
 **Flujo principal**
@@ -1076,7 +1088,7 @@ vencimiento, cambio de menú, menú sin confirmar) y manuales.
 
 ### CU-24 Enviar aviso manual
 
-**Descripción:** una persona avisa algo puntual a todo el comedor o a un rol
+**Descripción:** una persona avisa algo puntual a todo el comedor, a un rol o a una persona
 ("Mañana no hay gas, cocinamos en la parroquia"). No es un chat: no hay
 respuestas.
 
@@ -1086,7 +1098,8 @@ respuestas.
 
 **Flujo principal**
 
-1. El sistema pide asunto, mensaje y destinatarios (todos o uno o más roles).
+1. El sistema pide asunto, mensaje y destinatarios: todo el comedor, uno o
+   más roles, o una o más personas puntuales (decisión de David, 15/12).
 2. La persona completa y presiona "Enviar".
 3. El sistema crea el aviso de tipo manual y lo reparte a cada miembro activo
    que cumpla el filtro, salvo a quien lo envía.
@@ -1204,7 +1217,8 @@ para gente con poca experiencia con planillas.
   mercadería donada se carga en Stock, como ingreso de tipo Donación" y ofrece
   ir a CU-20. No tiene valor monetario y no computa en el resumen (S-21).
 - **FA3 Corregir o borrar.** Quien lo cargó o el Administrador puede editar o
-  borrar un registro del mes en curso. Los de meses anteriores quedan
+  borrar un registro con fecha de hasta **un mes atrás** (por ejemplo, el
+  16/03 se pueden tocar los registros desde el 16/02). Los más viejos quedan
   cerrados [S-20].
 
 **Excepciones**
@@ -1359,18 +1373,19 @@ responde: se reintenta; el aviso sigue en la bandeja.
 | RN-05 | Estados del menú: Programado → Confirmado, No realizado o Cancelado. Solo se edita, reemplaza o quita en Programado. Confirmado y No realizado son finales. Cancelado se puede deshacer (vuelve a Programado) si el turno de ese día sigue libre. | CU-02, CU-04, CU-08 |
 | RN-06 | Un menú se confirma una sola vez. Corregir un consumo ya confirmado se hace con un ajuste de stock (CU-20 FA1), no reabriendo el menú [S-14]. | CU-03, CU-04 |
 | RN-07 | Confirmar es todo o nada: consumo, movimientos, stock y estado se graban juntos o no se graba nada. Cada confirmación lleva un identificador único generado por el cliente; un reintento con el mismo identificador devuelve el resultado original sin descontar otra vez. | CU-04 |
-| RN-08 | Hay "cambio de menú" si cambia la receta, si no se cocina, si se cocina sin programación, si se agrega o quita un ingrediente, o si la cantidad real de alguno difiere más de 20 % de la teórica [S-13]. En esos casos el motivo es obligatorio. | CU-04, CU-06 |
+| RN-08 | Hay "cambio de menú" solo si cambia la receta, si no se cocina o si se cocina sin programación; en esos casos el motivo es obligatorio y se avisa (CU-06). Usar menos cantidad o quitar un ingrediente **no** es cambio: no pide motivo ni genera aviso [S-13]. | CU-04, CU-06 |
 | RN-09 | Como máximo una alerta de stock abierta por producto; se actualiza en lugar de duplicarse y se cierra sola cuando el stock supera el mínimo. | CU-05 |
 | RN-10 | Cada persona elige, por comedor y por tipo, qué avisos automáticos recibe. Todos vienen activados (sin fila = activado). El Administrador puede apagar el aviso de vencimiento para todo el comedor, y eso manda sobre la preferencia personal. Hasta que exista el push (CU-32), los avisos se ven en la bandeja. | CU-05 a CU-08, CU-25 |
 | RN-11 | Los turnos los define cada comedor (nombre, hora, modalidad en el local o vianda, orden). Cada comedor arranca con Desayuno, Almuerzo, Merienda y Cena. Hay como máximo un menú vigente (no cancelado) por turno y fecha. | CU-02, CU-12, CU-17 |
 | RN-12 | Se programa con un rango de fechas (desde ≤ hasta) y días de la semana tildados; se genera un menú por cada fecha del rango que cae en un día tildado. Fechas entre hoy y el 31/12 del año en curso. No hay copia de semanas. | CU-02 |
 | RN-13 | Quitar menús de varios días exige: ver la lista de fechas antes, escribir la cantidad para confirmar, tocar solo menús futuros en Programado, borrado lógico con usuario, hora y lote, y opción de deshacer. Solo Planificador y Administrador. | CU-02 FA5 |
 | RN-14 | Contraseña de 8 caracteres o más, con mayúscula, minúscula, número y carácter especial; se guarda solo su hash bcrypt (RNF-03, RNF-04). | CU-09, CU-11, CU-25 |
-| RN-15 | Una invitación tiene un código de 8 caracteres sin letras confusas (sin O, 0, I, 1), sirve para una sola persona, vence a los 7 días y se puede anular. | CU-14, CU-15 |
+| RN-15 | Una invitación tiene un código de 8 caracteres sin letras confusas (sin O, 0, I, 1), sirve para una sola persona, vence a las 24 horas y se puede anular. | CU-14, CU-15 |
 | RN-16 | Toda membresía activa tiene al menos un rol. El propietario del comedor siempre conserva el rol ADMIN y no puede ser dado de baja. | CU-16 |
 | RN-17 | Los montos están en pesos con 2 decimales. Gastos y donaciones nunca se suman entre sí. Cada comedor arranca con seis categorías editables. | CU-12, CU-27, CU-28 |
 | RN-18 | El stock de un producto solo cambia junto con un movimiento, en la misma transacción, y nunca queda negativo. Los movimientos no se editan ni se borran: un error se corrige con otro movimiento (ajuste). | CU-04, CU-18, CU-20 |
 | RN-19 | El vencimiento es opcional y no se controla por lote. El producto guarda la fecha más próxima conocida; un ingreso con una fecha anterior la reemplaza, y cuando el stock llega a 0 la fecha se borra [S-19]. | CU-07, CU-18, CU-20 |
+| RN-20 | En la confirmación, la cantidad real de cada ingrediente puede ser **igual o menor** que la teórica, nunca mayor. Para usar más se aumentan las porciones y la teórica se recalcula (RN-04). Solo se modifica antes de confirmar; después, RN-06. Decisión de David (15/12). | CU-04 |
 
 ## Supuestos
 
@@ -1380,25 +1395,25 @@ se recomienda confirmarlos antes de la Etapa 5, que es cuando se programan.
 
 | ID | Supuesto | Estado | Dónde |
 |---|---|---|---|
-| S-1 | El Cocinero también puede crear y editar recetas (en un comedor chico suele ser quien las conoce). | A validar | CU-01, matriz |
+| S-1 | El Cocinero también puede crear y editar recetas, desde Recetas (no desde la confirmación). Editar una receta cambia los menús no confirmados que la usan, incluido el de hoy. | Confirmado 15/12 | CU-01, matriz |
 | S-2 | Una persona puede tener varios roles en el mismo comedor. | Confirmado 15/12 | Actores |
 | S-3 | Cada producto tiene una sola unidad, que elige quien lo da de alta. La receta usa esa misma unidad y no hay conversión. | Confirmado 15/12 | CU-01, RN-04 |
 | S-4 | Un comedor sirve más de una comida por día y define sus turnos (incluso retiro de vianda). | Confirmado 15/12 | CU-02, RN-11 |
-| S-5 | Programar no reserva stock; solo informa faltantes. | A validar | CU-02 FA4 |
+| S-5 | Programar no reserva stock; solo informa faltantes. Si falta stock, se mantiene la programación y el cocinero cambia la receta del día (CU-04 FA2). | Confirmado 15/12 | CU-02 FA4 |
 | S-6 | Un solo formulario: rango de fechas + días de la semana tildables + turno. Solo hasta fin del año en curso. | Confirmado 15/12 | CU-02, RN-12 |
-| S-7 | Para quien es Cocinero, "Menú de hoy" es la primera pantalla del comedor. | A validar | CU-03, CU-13 |
-| S-8 | Confirmar requiere conexión. Sin conexión se puede mirar pero no confirmar. | A validar | CU-03, CU-04 |
-| S-9 | Cocinero y Planificador pueden confirmar menús de hasta 7 días atrás; después, solo el Administrador. | A validar | CU-04 FA5, CU-08 |
-| S-10 | No se guardan borradores de una confirmación a medio cargar. | A validar | CU-04 FA6 |
+| S-7 | Para quien es Cocinero, "Menú de hoy" es la primera pantalla del comedor. Además puede ver recetas, programaciones y stock. | Confirmado 15/12 | CU-03, CU-13 |
+| S-8 | Confirmar requiere conexión. Sin conexión se puede mirar pero no confirmar. | Confirmado 15/12 | CU-03, CU-04 |
+| S-9 | Cocinero y Planificador pueden confirmar menús de hasta 7 días atrás; después, solo el Administrador. | Confirmado 15/12 | CU-04 FA5, CU-08 |
+| S-10 | No se guardan borradores de una confirmación a medio cargar: lo que no se confirma se pierde. | Confirmado 15/12 | CU-04 FA6 |
 | S-11 | El stock nunca queda negativo: queda en 0 y el faltante se registra. | Confirmado 15/12 | CU-04 E1 |
-| S-12 | El tablero de post-its es un módulo aparte; el flujo de cocina solo ofrece crear uno. | A validar | CU-06 FA1 |
-| S-13 | Una diferencia mayor a 20 % entre real y teórico cuenta como cambio de menú. | A validar | RN-08 |
-| S-14 | Un menú confirmado no se reabre; los errores se corrigen con un ajuste de stock. | A validar | RN-06 |
-| S-15 | El aviso de vencimiento sale 7 días antes por defecto, a las 7:00. | Confirmado 15/12 (el horario, a validar) | CU-07 |
+| S-12 | El tablero de post-its es un módulo aparte; el flujo de cocina solo ofrece crear uno. Los avisos manuales van a todos, a roles o a personas puntuales (CU-24). | Confirmado 15/12 | CU-06 FA1 |
+| S-13 | Cantidades reales solo hacia abajo (RN-20). Bajar una cantidad o quitar un ingrediente no pide motivo ni genera aviso; el aviso de cambio queda para cambio de receta, no se cocinó o cocinado sin programación. | Confirmado 15/12 (reemplaza el criterio del 20 %) | RN-08, RN-20 |
+| S-14 | Un menú confirmado no se reabre; los errores se corrigen con un ajuste de stock. | Confirmado 15/12 | RN-06 |
+| S-15 | El aviso de vencimiento sale 7 días antes por defecto, a la hora de avisos del comedor (7:00 por defecto). El Administrador lo configura en su centro de avisos (CU-17). | Confirmado 15/12 | CU-07 |
 | S-16 | El descuento de stock no sigue un orden por vencimiento (no hay lotes). | Confirmado 15/12 | CU-07 |
-| S-17 | El aviso de menú sin confirmar sale a la mañana siguiente (7:00) y se repite a diario hasta el día 7. | A validar | CU-08 |
-| S-18 | "Deshacer" un borrado masivo está en el mensaje de éxito y, después, en un historial de borrados del comedor durante 7 días. | A validar | CU-02 FA5 |
+| S-17 | El aviso de menú sin confirmar sale a la mañana siguiente, a la hora de avisos del comedor, y se repite a diario hasta el día 7. El Administrador puede apagarlo (CU-17). | Confirmado 15/12 | CU-08 |
+| S-18 | "Deshacer" un borrado masivo está en el mensaje de éxito y, después, en un historial de borrados del comedor durante 7 días. | Confirmado 15/12 | CU-02 FA5 |
 | S-19 | Con varios ingresos de un mismo producto, se guarda la fecha de vencimiento **más próxima** (la más conservadora). Era la pregunta abierta de la v0.1. | Confirmado 15/12 | RN-19 |
-| S-20 | Un gasto se puede corregir o borrar solo dentro del mes en curso. | A validar | CU-27 FA3 |
+| S-20 | Un gasto se puede corregir o borrar hasta un mes después de su fecha. | Confirmado 15/12 (cambia: antes "solo el mes en curso") | CU-27 FA3 |
 | S-21 | La mercadería donada no tiene valor: se registra solo en Stock como ingreso de tipo Donación y no computa en gastos. Gastos y donaciones de Gastos son solo dinero. | Confirmado 15/12 | CU-20, CU-27 |
-| S-22 | Las invitaciones vencen a los 7 días. | A validar | RN-15 |
+| S-22 | Las invitaciones vencen a las 24 horas. | Confirmado 15/12 (cambia: antes 7 días) | RN-15 |

@@ -279,7 +279,7 @@ Cómo leer los estereotipos:
 - **«include»**: el CU base *siempre* ejecuta el incluido. Confirmar un menú
   siempre evalúa las alertas de stock (CU-04 → CU-05).
 - **«extend»**: el CU extendido agrega comportamiento *solo en ciertos casos*.
-  El aviso de cambio de menú (CU-06) solo se dispara si hubo un cambio (RN-08),
+  El aviso de cambio de menú (CU-06) solo se dispara si cambió la receta, no se cocinó o se cocinó sin programación (RN-08),
   y desde el aviso de menú sin confirmar (CU-08) se puede confirmar tarde.
 
 ### Comunicación, gastos y reportes
