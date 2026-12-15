@@ -143,33 +143,44 @@ flowchart TB
 
 ### App Android
 
-Patrón **MVVM** (Modelo – Vista – VistaModelo), el que recomienda Google para
-apps Android: la pantalla (Activity o Fragment) solo dibuja; el ViewModel
-guarda el estado y sobrevive a la rotación; el repositorio habla con la API.
+Patrón **en capas simple**: cada pantalla (Activity) dibuja y llama a la API
+a través de un único cliente; las reglas de negocio quedan en Laravel, así
+que la app solo muestra datos y manda pedidos.
+
+*Por qué no MVVM completo (ViewModel + repositorios):* es lo que recomienda
+Google para apps grandes, pero agrega dos capas por pantalla. Para el
+alcance de CoCo (pantallas de formulario y listas, sin cálculos locales) y
+para un desarrollador que aprende Android en este proyecto, se eligió la
+versión más directa. La clase `Respuesta` concentra lo que se repetiría en
+cada pantalla (errores, sesión vencida, sin conexión). Si una pantalla
+crece (por ejemplo, el menú de hoy en la Etapa 5), se le puede agregar un
+ViewModel sin cambiar el resto.
 
 ```mermaid
 flowchart TB
-    subgraph UI["ui (Vista)"]
-        act["Activities y Fragments<br/>login, comedores, stock,<br/>escaneo, cocina, avisos,<br/>post-its, gastos"]
-        vm["ViewModels<br/>estado de cada pantalla<br/>(LiveData)"]
+    subgraph UI["ui (pantallas)"]
+        act["Activities<br/>ingreso, comedores, stock,<br/>ficha, movimiento, alta"]
+        ayudas["Barra, Semaforo,<br/>SelectorFecha"]
     end
-    subgraph DatosApp["datos (Modelo)"]
-        repo["Repositorios<br/>uno por módulo"]
-        api2["Cliente API<br/>Retrofit + OkHttp<br/>interceptor Bearer"]
-        dto["Clases de datos (DTO)<br/>JSON ↔ Java con Gson"]
-        sesion["Sesión segura<br/>token cifrado con<br/>Android Keystore"]
-        cache["Caché de lectura<br/>último menú y stock"]
+    subgraph Api["api (datos)"]
+        api2["ClienteApi<br/>Retrofit + OkHttp<br/>interceptor Bearer"]
+        resp["Respuesta<br/>errores, 401, sin conexión"]
+        dto["modelos<br/>JSON ↔ Java con Gson"]
     end
-    subgraph Disp["Dispositivo"]
-        cam["CameraX + ML Kit<br/>Barcode Scanning<br/>(funciona sin internet)"]
+    subgraph Util["util"]
+        sesion["Preferencias<br/>token cifrado con<br/>Android Keystore"]
+        formato["Formato<br/>cantidades y fechas"]
+    end
+    subgraph Disp["Google Play Services"]
+        cam["Google code scanner (ML Kit)<br/>sin permiso de cámara,<br/>funciona sin internet"]
         fcm2["Firebase Messaging<br/>(mejora)"]
     end
 
-    act --> vm --> repo
-    repo --> api2
-    repo --> cache
-    api2 --> dto
+    act --> api2 --> dto
+    act --> resp
+    act --> ayudas
     api2 --> sesion
+    act --> formato
     act --> cam
     fcm2 -.-> act
 ```
@@ -178,22 +189,21 @@ Paquetes Java (`ar.coco.app`):
 
 | Paquete | Contenido |
 |---|---|
-| `ui.acceso` | Login, registro, recuperar contraseña |
-| `ui.comedores` | Elegir comedor, unirse con código |
-| `ui.stock` | Listado, detalle, alta, movimientos |
-| `ui.escaneo` | Cámara con ML Kit (CU-19) |
-| `ui.cocina` | Menú de hoy, confirmar, cambiar menú (CU-03, CU-04) |
-| `ui.avisos`, `ui.postits`, `ui.gastos` | Bandeja, tablero, carga de gastos |
-| `datos.api` | Interfaz Retrofit `CocoApi`, interceptores, manejo de errores |
-| `datos.modelo` | DTO que reflejan el JSON de la API |
-| `datos.repositorio` | Un repositorio por módulo |
-| `datos.sesion` | Token y comedor activo |
-| `util` | Formato de fechas (dd/mm/aaaa), números y pesos |
+| `ui` | Pantallas: `IngresoActivity` (M-01), `ComedoresActivity` (M-02), `StockActivity` (M-06 y escaneo, CU-19), `ProductoActivity` (M-07), `MovimientoActivity` (M-08), `AltaProductoActivity` (M-09); y ayudas compartidas (`Barra`, `Semaforo`, `SelectorFecha`, `ProductoAdapter`). Las de cocina, avisos, post-its y gastos se suman en las Etapas 5 y 6 |
+| `api` | Interfaz Retrofit `ApiCoco`, `ClienteApi` (interceptor Bearer) y `Respuesta` (manejo común de errores) |
+| `api.modelos` | Clases que reflejan el JSON de la API |
+| `util` | `Preferencias` (servidor, token cifrado, comedor activo), `CifradoToken` (Keystore) y `Formato` (dd/mm/aaaa, coma decimal) |
 
-Librerías previstas (versiones a fijar en la Etapa 4, en
-`android/gradle/libs.versions.toml`): Retrofit + OkHttp + Gson, AndroidX
-Lifecycle (ViewModel, LiveData), Navigation, CameraX, ML Kit Barcode Scanning
-(modelo incluido en la app, no depende de Google Play), Material Components.
+Librerías (versiones fijadas en `android/gradle/libs.versions.toml`):
+Retrofit 2.11 + converter Gson, OkHttp logging-interceptor 4.12 (solo en la
+versión de desarrollo), Google code scanner de ML Kit
+(`play-services-code-scanner` 16.1) y Material Components.
+
+*Por qué el Google code scanner y no CameraX + ML Kit:* la pantalla de la
+cámara la provee Google Play Services, así que la app no pide el permiso de
+cámara, no hay que programar la vista previa y el lector se actualiza solo.
+La contra es que necesita Google Play Services (lo tienen todos los
+celulares Android con Play Store) y una descarga del módulo la primera vez.
 
 ## Diagrama de despliegue
 

@@ -1,9 +1,16 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.CoCo" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!--
+        Tema de la app: Material 3 claro con los colores de CoCo.
+        Se usa siempre claro (también de noche) para que los colores del
+        semáforo de stock se vean igual en todos los celulares.
+    -->
+    <style name="Base.Theme.CoCo" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/coco_azul</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/coco_azul_oscuro</item>
+        <item name="android:windowBackground">@color/coco_fondo</item>
     </style>
 
     <style name="Theme.CoCo" parent="Base.Theme.CoCo" />
+
 </resources>

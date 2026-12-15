@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Menú de los tres puntitos de la barra superior. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/menuCambiarComedor" android:title="@string/cambiar_comedor" />
+    <item android:id="@+id/menuAcercaDe" android:title="@string/acerca_de" />
+    <item android:id="@+id/menuSalir" android:title="@string/salir" />
+</menu>

@@ -111,8 +111,8 @@ un link"), para que no se pueda armar una lista de usuarios.
 | ID | Medida |
 |---|---|
 | SEG-27 | El token se guarda **cifrado con una clave del Android Keystore** (la clave nunca sale del chip de seguridad del teléfono). No se guarda la contraseña |
-| SEG-28 | `android:allowBackup` limitado para que el token no viaje en las copias de seguridad de Google (`data_extraction_rules.xml`, que el proyecto ya tiene) |
-| SEG-29 | Permiso de **cámara** pedido en el momento de escanear, con una explicación; la app funciona sin él (carga manual) |
+| SEG-28 | Las preferencias de la app (`coco.xml`, con el token) se excluyen de las copias de seguridad de Google y del pasaje a otro celular (`backup_rules.xml` y `data_extraction_rules.xml`) |
+| SEG-29 | La app **no pide permiso de cámara**: el escaneo usa el lector de códigos de Google Play Services (Google code scanner), que abre su propia pantalla y solo devuelve el número leído. Si el lector no está disponible, el producto se carga a mano |
 | SEG-30 | La app no guarda reglas de negocio ni permisos: si alguien la modifica, el servidor igual rechaza lo que su rol no permite |
 | SEG-31 | Ante un **401** (token vencido o revocado) la app borra la sesión y vuelve al login |
 
