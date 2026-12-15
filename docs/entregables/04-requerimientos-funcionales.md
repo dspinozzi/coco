@@ -1,6 +1,21 @@
-# Requerimientos funcionales – v2.0 (borrador)
+# Requerimientos funcionales – v2.1 (borrador)
 
-Proyecto CoCo – Etapa 0 – 15/12/2026 – Estado: **borrador para revisar con David**
+Proyecto CoCo – Etapa 1 – 15/12/2026 – Estado: **borrador para revisar con David**
+
+## Cambios de la v2.1 (Etapa 1)
+
+Salieron de especificar los casos de uso
+([06-especificacion-casos-de-uso.md](06-especificacion-casos-de-uso.md)):
+
+- **RF-28 reescrito.** La donación de mercadería se registra en Stock como
+  ingreso de tipo Donación; en Gastos queda solo su valor estimado, opcional y
+  sin vínculo automático (supuesto S-21, a validar). Antes decía que la
+  donación cargada en Gastos "genera" la entrada de stock, lo que contradecía
+  la decisión de no vincular gastos y stock.
+- **RF-34 nuevo.** Perfil propio y preferencias de avisos por persona
+  (CU-25). Estaba implícito en RF-15 solo para el aviso de vencimiento.
+- Cada RF ya tiene su caso de uso en la
+  [planilla de trazabilidad](10-trazabilidad.csv).
 
 ## Qué cambió respecto de la v1.0 (sep-2024)
 
@@ -63,13 +78,14 @@ Plataforma: **W** = web, **M** = mobile (app Android), **W+M** = ambas.
 |---|---|---|---|---|---|
 | RF-25 | El sistema tendrá una bandeja de avisos por usuario con los avisos automáticos (stock bajo, por vencer, cambio de menú, menú sin confirmar) y los avisos manuales que envíe un colaborador. | Avisos | W+M | M | RFW10 |
 | RF-26 | El sistema tendrá un tablero de post-its por comedor, donde los colaboradores dejan recordatorios visibles para todo el equipo (no es un chat). | Comunicación | W+M | S | Nuevo |
+| RF-34 | Cada persona podrá editar sus datos (nombre, celular, email, contraseña) y elegir, en cada comedor, qué avisos automáticos recibe. Todos vienen activados. | Avisos | W+M | S | Nuevo |
 
 ## Gastos y reportes
 
 | ID | Requerimiento | Tipo | Plataforma | Prioridad | Origen v1 |
 |---|---|---|---|---|---|
 | RF-27 | Los roles Administrador y Gastos podrán cargar gastos: fecha, categoría, monto y detalle. | Gastos | W+M | M | RFW11 |
-| RF-28 | El sistema permitirá registrar donaciones en dinero o en mercadería, separadas de los gastos. La donación de mercadería genera una entrada de stock con origen "donación". | Gastos | W+M | S | Nuevo |
+| RF-28 | El sistema permitirá registrar donaciones en dinero o en mercadería, separadas de los gastos. La mercadería donada se carga en Stock como ingreso de tipo "donación"; en Gastos se puede registrar, de forma opcional, su valor estimado. | Gastos | W+M | S | Nuevo |
 | RF-29 | Cada comedor tendrá categorías de gasto cargadas por defecto (Alimentos; Gas y servicios; Limpieza e higiene; Utensilios y equipamiento; Transporte; Otros), que el administrador podrá editar. | Gastos | W | S | Nuevo |
 | RF-30 | El sistema mostrará un resumen mes a mes de gastos por categoría y de donaciones, visible solo para Administrador y Gastos. | Reportes | W | M | RFW11 |
 | RF-31 | El sistema emitirá un reporte de stock con filtros (categoría, stock bajo, por vencer) y permitirá exportarlo, junto con el de gastos, a XLS/CSV. | Reportes | W | S | RFW11 |

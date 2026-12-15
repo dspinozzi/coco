@@ -18,7 +18,7 @@ Proyecto CoCo – Etapa 0 – 15/12/2026 – Estado: **borrador para revisar con
 | RNF-01 | Seguridad | Solo el administrador de un comedor puede cambiar los roles y accesos de ese comedor. | Prueba: un usuario sin rol Administrador recibe 403 al intentar cambiar roles. | W+M | RNF1 |
 | RNF-02 | Seguridad | Ningún usuario puede ver ni modificar datos de un comedor del que no es miembro. | Prueba automática por cada endpoint con un usuario de otro comedor (respuesta 403 o 404). | W+M | Nuevo |
 | RNF-03 | Seguridad | Contraseñas de 8 caracteres o más, con mayúsculas, minúsculas, números y caracteres especiales. | Prueba de registro con contraseñas inválidas. | W+M | RNF8 |
-| RNF-04 | Seguridad | Las contraseñas se guardan con hash bcrypt; nunca en texto plano. | Revisión de la tabla `users` y prueba automática. | W+M | RNF9 |
+| RNF-04 | Seguridad | Las contraseñas se guardan con hash bcrypt; nunca en texto plano. | Revisión de la tabla `usuarios` y prueba automática. | W+M | RNF9 |
 | RNF-05 | Seguridad | La app se autentica con tokens Bearer (Laravel Sanctum) que se revocan al cerrar sesión. | Prueba: después del logout el token responde 401. | M | Nuevo |
 | RNF-06 | Seguridad | Después de 5 intentos de login fallidos en un minuto, se bloquea el intento por un tiempo. | Prueba automática de límite de intentos (respuesta 429). | W+M | Nuevo |
 | RNF-07 | Seguridad | El servidor publicado usa HTTPS. | Revisión del certificado en el servidor de demo. | W+M | Nuevo |

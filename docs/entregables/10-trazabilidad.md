@@ -15,4 +15,11 @@ RF → Caso de uso → Pantalla → Clase/Tabla → Endpoint de la API → Caso 
 - **Etapa 7:** se pule y se pasa al formato del documento final (capítulo 10,
   como MyCoHelp: RF↔CU, Interfaz↔CU, Prueba↔RF, Clase↔Entidad, RNF↔diseño).
 
-Los CU-01 a CU-08 ya cargados vienen de la especificación del flujo crítico del 15/12/2026.
+**Estado al cierre de la Etapa 1 (15/12/2026):** cada RF tiene su caso de uso
+(CU-01 a CU-32, ver [06-casos-de-uso.md](06-casos-de-uso.md)) y su clase y
+tabla (ver [07-diagrama-de-clases.md](07-diagrama-de-clases.md) y
+[07-der.md](07-der.md)). En la columna *Clase / Tabla* se escribe
+`Clase / tabla`; las pivotes no tienen clase. Se agregó RF-34.
+
+La correspondencia completa Clase ↔ Tabla (capítulo 10 de MyCoHelp) está en
+el diagrama de clases, y la de CU ↔ RF, en el catálogo de casos de uso.
