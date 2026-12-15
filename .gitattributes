@@ -1,0 +1,31 @@
+# ---------------------------------------------------------------------------
+# Fin de línea (EOL) de los archivos de texto.
+#
+# Windows guarda los fines de línea como CRLF y Linux/Mac como LF. Si no se
+# fija una regla, Git marca archivos "modificados" que en realidad no cambiaron.
+# Con "text=auto" Git guarda LF en el repositorio y entrega a cada sistema el
+# formato que le corresponde.
+# ---------------------------------------------------------------------------
+* text=auto
+
+# Scripts de Windows: siempre CRLF (si no, cmd.exe puede fallar).
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Scripts de Linux/Mac (por ejemplo gradlew): siempre LF.
+*.sh text eol=lf
+gradlew text eol=lf
+
+# Archivos binarios: Git no debe tocarlos.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.jar binary
+*.apk binary
+*.aab binary
+*.docx binary
+*.xlsx binary
+*.pdf binary

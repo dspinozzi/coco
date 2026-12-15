@@ -1,0 +1,47 @@
+# ---------------------------------------------------------------------------
+# Integración continua (CI): GitHub corre las pruebas automáticas de api-web
+# cada vez que se sube código o se abre un pull request.
+#
+# ¿Por qué? Si un cambio rompe algo, GitHub lo marca con una cruz roja antes de
+# unirlo a main. Además queda como evidencia de pruebas para el Seminario.
+# ---------------------------------------------------------------------------
+name: Pruebas api-web
+
+on:
+  push:
+    branches: [main]
+    paths: ['api-web/**', '.github/workflows/pruebas-api-web.yml']
+  pull_request:
+    paths: ['api-web/**', '.github/workflows/pruebas-api-web.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api-web   # todos los comandos corren dentro de api-web
+
+    steps:
+      - name: Bajar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar PHP 8.3 (la versión mínima que soporta CoCo)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo, pdo_sqlite, pdo_mysql, intl
+          coverage: none
+
+      - name: Instalar dependencias con Composer
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Preparar el archivo .env
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Correr las pruebas (usan SQLite en memoria, ver phpunit.xml)
+        run: php artisan test
