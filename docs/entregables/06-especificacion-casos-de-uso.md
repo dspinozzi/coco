@@ -639,8 +639,11 @@ tiene fecha; es el "molde" que después se programa.
 **Flujos alternativos**
 
 - **FA1 Modificar.** Desde el listado elige una receta y presiona "Editar";
-  sigue en el paso 3. Los cambios afectan a los menús todavía no confirmados;
-  los confirmados guardaron su propia copia (RN-03).
+  sigue en el paso 3. Los cambios afectan a los menús todavía no confirmados,
+  **incluido el de hoy** si aún no se confirmó; los confirmados guardaron su
+  propia copia (RN-03). El Cocinero también puede hacerlo, pero desde Recetas:
+  la pantalla de confirmación (CU-04) no modifica la receta, solo las
+  cantidades usadas ese día (decisión de David, 15/12).
 - **FA2 Desactivar.** Presiona "Desactivar". Si la receta tiene menús futuros
   programados, el sistema dice cuántos y pregunta si continuar (esos menús se
   mantienen; el planificador decide si los quita con CU-02 FA5). La receta deja
@@ -1400,7 +1403,7 @@ se recomienda confirmarlos antes de la Etapa 5, que es cuando se programan.
 
 | ID | Supuesto | Estado | Dónde |
 |---|---|---|---|
-| S-1 | El Cocinero también puede crear y editar recetas (en un comedor chico suele ser quien las conoce). | A validar | CU-01, matriz |
+| S-1 | El Cocinero también puede crear y editar recetas, desde Recetas (no desde la confirmación). Editar una receta cambia los menús no confirmados que la usan, incluido el de hoy. | Confirmado 15/12 | CU-01, matriz |
 | S-2 | Una persona puede tener varios roles en el mismo comedor. | Confirmado 15/12 | Actores |
 | S-3 | Cada producto tiene una sola unidad, que elige quien lo da de alta. La receta usa esa misma unidad y no hay conversión. | Confirmado 15/12 | CU-01, RN-04 |
 | S-4 | Un comedor sirve más de una comida por día y define sus turnos (incluso retiro de vianda). | Confirmado 15/12 | CU-02, RN-11 |

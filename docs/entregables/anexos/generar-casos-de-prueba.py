@@ -41,7 +41,8 @@ cp("CP-ACC-07","Token de la app: ingreso, uso y cierre de sesión","CU-10","SEG-
  ("Cerrar sesión en la app","DELETE /api/v1/sesiones/actual","204; el token se borra"),
  ("Repetir GET /api/v1/yo con el token anterior","Token revocado","401; la app borra la sesión y muestra el ingreso (SEG-31)")])
 cp("CP-ACC-08","Vencimiento y revocación de tokens","CU-10, CU-25","SEG-04",A,3,"Usuario con dos tokens (celular y tablet)",[
- ("Simular 31 días sin uso del token del celular","last_used_at = hoy − 31 días","401 al usarlo"),
+ ("Simular 6 días sin uso del token del celular","last_used_at = hoy − 6 días","200: sigue valiendo"),
+ ("Simular 8 días sin uso del token del celular","last_used_at = hoy − 8 días","401: la app pide ingresar de nuevo; roles y datos intactos"),
  ("Cambiar la contraseña desde Mi perfil","Contraseña actual + nueva","Se revocan todos los tokens; la tablet recibe 401 en su próximo pedido")])
 
 # ---------------- Comedores y colaboradores ----------------

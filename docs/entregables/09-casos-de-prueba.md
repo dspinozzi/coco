@@ -108,7 +108,7 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 | CP-SEG-05 | CSRF en la web | Todos (web) | SEG-11 | Automática (PHPUnit) | 3 |
 | CP-SEG-06 | Errores sin detalles internos | Todos | SEG-17, SEG-21, A10 | Automática (PHPUnit) | 3 |
 
-**Total:** 58 casos (41 con prueba automática) y 151 pasos.
+**Total:** 58 casos (41 con prueba automática) y 152 pasos.
 
 ## 3. Detalle
 
@@ -200,8 +200,9 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 
 | Nº | Paso | Dato | Resultado esperado | Pasó | Resultado obtenido |
 |---|---|---|---|---|---|
-| 1 | Simular 31 días sin uso del token del celular | last_used_at = hoy − 31 días | 401 al usarlo | | |
-| 2 | Cambiar la contraseña desde Mi perfil | Contraseña actual + nueva | Se revocan todos los tokens; la tablet recibe 401 en su próximo pedido | | |
+| 1 | Simular 6 días sin uso del token del celular | last_used_at = hoy − 6 días | 200: sigue valiendo | | |
+| 2 | Simular 8 días sin uso del token del celular | last_used_at = hoy − 8 días | 401: la app pide ingresar de nuevo; roles y datos intactos | | |
+| 3 | Cambiar la contraseña desde Mi perfil | Contraseña actual + nueva | Se revocan todos los tokens; la tablet recibe 401 en su próximo pedido | | |
 
 ### 3.2 Comedores y colaboradores (CP-COM)
 

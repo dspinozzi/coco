@@ -22,8 +22,9 @@ CP-ACC-07;Token de la app: ingreso, uso y cierre de sesión;CU-10;Automática + 
 CP-ACC-07;Token de la app: ingreso, uso y cierre de sesión;CU-10;Automática + manual en el celular;3;2;GET /api/v1/yo con el token;Authorization: Bearer <token>;200 con los datos de la persona y sus comedores;;
 CP-ACC-07;Token de la app: ingreso, uso y cierre de sesión;CU-10;Automática + manual en el celular;3;3;Cerrar sesión en la app;DELETE /api/v1/sesiones/actual;"204; el token se borra";;
 CP-ACC-07;Token de la app: ingreso, uso y cierre de sesión;CU-10;Automática + manual en el celular;3;4;Repetir GET /api/v1/yo con el token anterior;Token revocado;"401; la app borra la sesión y muestra el ingreso (SEG-31)";;
-CP-ACC-08;Vencimiento y revocación de tokens;CU-10, CU-25;Automática (PHPUnit);3;1;Simular 31 días sin uso del token del celular;last_used_at = hoy − 31 días;401 al usarlo;;
-CP-ACC-08;Vencimiento y revocación de tokens;CU-10, CU-25;Automática (PHPUnit);3;2;Cambiar la contraseña desde Mi perfil;Contraseña actual + nueva;"Se revocan todos los tokens; la tablet recibe 401 en su próximo pedido";;
+CP-ACC-08;Vencimiento y revocación de tokens;CU-10, CU-25;Automática (PHPUnit);3;1;Simular 6 días sin uso del token del celular;last_used_at = hoy − 6 días;200: sigue valiendo;;
+CP-ACC-08;Vencimiento y revocación de tokens;CU-10, CU-25;Automática (PHPUnit);3;2;Simular 8 días sin uso del token del celular;last_used_at = hoy − 8 días;"401: la app pide ingresar de nuevo; roles y datos intactos";;
+CP-ACC-08;Vencimiento y revocación de tokens;CU-10, CU-25;Automática (PHPUnit);3;3;Cambiar la contraseña desde Mi perfil;Contraseña actual + nueva;"Se revocan todos los tokens; la tablet recibe 401 en su próximo pedido";;
 CP-COM-01;Crear comedor con sus datos iniciales;CU-12;Automática (PHPUnit);3;1;Crear comedor desde la web (W-02);Nombre: Rayito de Sol · Dirección: Calle Falsa 123 · Localidad: Moreno · Provincia: Buenos Aires;Se crea el comedor y entra al Tablero;;
 CP-COM-01;Crear comedor con sus datos iniciales;CU-12;Automática (PHPUnit);3;2;Revisar la membresía de Ana;Tablas membresias y membresia_roles;Ana es propietaria con rol ADMIN;;
 CP-COM-01;Crear comedor con sus datos iniciales;CU-12;Automática (PHPUnit);3;3;Revisar turnos y categorías;Configuración y Gastos;"Turnos Desayuno, Almuerzo, Merienda y Cena; las 6 categorías de gasto";;
