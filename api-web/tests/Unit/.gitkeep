@@ -1,0 +1,4 @@
+# Carpeta para pruebas unitarias (clases sueltas, sin base de datos ni HTTP).
+# Se deja versionada porque phpunit.xml la declara como suite "Unit";
+# sin la carpeta, "php artisan test" falla. Las primeras pruebas unitarias
+# llegan en la Etapa 5 (por ejemplo, el escalado de cantidades de una receta).

@@ -1,0 +1,25 @@
+# ---------------------------------------------------------------------------
+# Archivos que NUNCA se suben al repositorio (reglas para todo el monorepo).
+# Cada subproyecto tiene además su propio .gitignore (api-web/.gitignore y,
+# cuando se cree, android/.gitignore).
+# ---------------------------------------------------------------------------
+
+# Secretos y configuración local: contraseñas, claves, rutas de cada PC.
+.env
+*.keystore
+*.jks
+local.properties
+google-services.json
+
+# Editores e IDEs (cada persona tiene su configuración).
+.idea/
+.vscode/
+*.iml
+
+# Sistema operativo.
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Archivos temporales de Office (aparecen al abrir un .docx/.xlsx).
+~$*
