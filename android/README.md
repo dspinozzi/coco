@@ -1,16 +1,23 @@
 # CoCo – App Android
 
-Esta carpeta va a contener el proyecto de Android Studio de la app CoCo
-(Java). Todavía está vacía a propósito: **el proyecto lo creás vos con el
-asistente de Android Studio**, por dos motivos:
+Esta carpeta contiene el proyecto de Android Studio de la app CoCo (Java).
+Se creó el 15/12/2026 con el asistente de Android Studio (PR #3), con estos
+datos: paquete `ar.coco.app`, Java, mínimo Android 8.0 (API 26),
+`compileSdk`/`targetSdk` 37 y Gradle 9.6.
 
-1. El asistente genera los archivos de Gradle con las versiones exactas que
-   trae tu Android Studio. Si los escribiéramos a mano podrían no coincidir y
-   la primera sincronización fallaría.
-2. Te sirve para comprobar que Android Studio quedó bien instalado (paso 6 de
-   la [guía de instalación](../docs/guias/instalacion-windows.md)).
+## Abrir el proyecto en otra PC
 
-## Crear el proyecto (una sola vez)
+1. Clonar el repositorio (ver la [guía de instalación](../docs/guias/instalacion-windows.md)).
+2. En Android Studio: **File → Open…** y elegir **esta carpeta `android`**
+   (no la raíz del repositorio).
+3. Esperar el "Gradle sync". Android Studio crea `local.properties` con la
+   ruta del SDK de esa PC; ese archivo no se sube a Git.
+4. ▶ **Run** en un emulador o en el celular.
+
+## Cómo se creó (referencia para el manual de instalación)
+
+> Esta sección queda como registro de cómo se generó el proyecto. No hace
+> falta repetirla.
 
 En Android Studio: **File → New → New Project…** (o "New Project" en la
 pantalla de bienvenida).
@@ -34,20 +41,14 @@ pantalla de bienvenida).
 4. Probar: elegir un emulador o tu celular y apretar ▶ **Run**. Tiene que
    aparecer una pantalla con "Hello World!".
 
-> Si Android Studio avisa que la carpeta `android` no está vacía (por este
-> README), aceptá igual: el README se mantiene.
+## Qué no se sube a Git
 
-## Subir el proyecto a GitHub
+Los `.gitignore` de `android/` y `android/app/` excluyen `build/`, `.gradle/`,
+`local.properties` y la configuración personal de `.idea/`. Son archivos que
+se regeneran solos o que dependen de cada PC.
 
-Android Studio crea su propio `.gitignore` dentro de `android/` (excluye
-`build/`, `.gradle/`, `local.properties`, etc.). Revisalo y después:
-
-```powershell
-cd C:\proyectos\coco
-git add android
-git commit -m "Etapa 0: proyecto Android creado con el asistente"
-git push
-```
+`gradlew` (el script de Gradle para Linux/Mac y para GitHub Actions) está
+marcado como ejecutable en Git, así se puede compilar la app fuera de Windows.
 
 ## Qué viene después (Etapa 4)
 
