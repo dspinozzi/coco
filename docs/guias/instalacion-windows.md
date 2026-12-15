@@ -1,6 +1,6 @@
 # Guía de instalación del entorno de desarrollo (Windows 11)
 
-Versión 1.0 – Etapa 0 – diciembre de 2026
+Versión 1.1 – Etapa 0 – diciembre de 2026 (agrega los problemas encontrados en la primera instalación real)
 
 Esta guía deja tu PC lista para programar CoCo: la API y la web en Laravel,
 la base de datos MySQL y la app Android. Al final hay una lista para comprobar
@@ -78,6 +78,30 @@ Extensiones útiles (ícono de cuadraditos en la barra izquierda):
 gestor de dependencias: lee `composer.json` y descarga las librerías a la
 carpeta `vendor/`.
 
+**Antes de instalar: ¿ya hay un PHP viejo en la PC?** Si alguna vez
+instalaste **XAMPP**, trae su propio PHP (por ejemplo 8.2 en `C:\xampp\php`).
+Laravel 13 necesita **PHP 8.3 o superior**, y si el PHP viejo está primero en
+el `PATH`, Windows usa ese aunque instales uno nuevo. Comprobalo:
+
+```powershell
+where.exe php     # lista TODOS los php.exe que encuentra, en orden de prioridad
+php -v            # versión del primero de la lista (el que se usa)
+```
+
+Si el primero es `C:\xampp\php\php.exe` con versión 8.2 o menor:
+
+1. Inicio → escribir **"variables de entorno"** → *Editar las variables de
+   entorno del sistema* → **Variables de entorno…**
+2. En **Path** (del usuario y también del sistema) seleccionar
+   `C:\xampp\php` y **Quitar**, o bajarlo debajo del PHP nuevo con
+   **Bajar**.
+3. Aceptar, cerrar **todas** las ventanas de PowerShell y abrir una nueva.
+   `php -v` tiene que mostrar 8.3 o superior.
+
+*Por qué:* el `PATH` es la lista de carpetas donde Windows busca los
+programas, y usa el primero que encuentra. XAMPP no se rompe por esto: su panel
+usa su PHP por ruta completa.
+
 La forma recomendada por la documentación oficial de Laravel es el instalador
 **php.new**, que instala PHP y Composer en un solo paso.
 
@@ -114,6 +138,42 @@ La forma recomendada por la documentación oficial de Laravel es el instalador
    Abrilo con el Bloc de notas, buscá la línea `;extension=pdo_mysql` (por
    ejemplo) y borrá el `;` del principio. Guardá y volvé a correr `php -m`.
 
+### 3.1 Si instalaste PHP a mano (ZIP en `C:\php`)
+
+Si bajaste el ZIP de <https://windows.php.net> y lo descomprimiste en
+`C:\php`, PHP arranca **sin `php.ini`** y casi sin extensiones. Se nota porque
+`php --ini` dice `Loaded Configuration File: (none)` y Composer o Laravel
+fallan con errores como *"the openssl extension is required"*.
+
+1. En `C:\php`, copiar `php.ini-development` y renombrar la copia a
+   **`php.ini`**.
+   *Por qué la versión "development":* muestra los errores en pantalla, que es
+   lo que querés mientras programás.
+2. Abrir `php.ini` con el Bloc de notas y **borrar el `;`** del principio de
+   estas líneas (usá Ctrl+B para buscarlas):
+
+   ```ini
+   extension_dir = "ext"
+   extension=curl
+   extension=fileinfo
+   extension=intl
+   extension=mbstring
+   extension=openssl
+   extension=pdo_mysql
+   extension=pdo_sqlite
+   extension=zip
+   ```
+
+   - `extension_dir = "ext"` le dice a PHP dónde están las extensiones
+     (`C:\php\ext`). Sin esta línea no carga ninguna, aunque estén activadas.
+   - `openssl` y `curl`: Composer descarga por HTTPS.
+   - `zip`: Composer descomprime los paquetes.
+   - `pdo_mysql`: conexión a MySQL/MariaDB. `pdo_sqlite`: pruebas automáticas.
+3. Guardar, abrir una PowerShell nueva y comprobar: `php --ini` muestra
+   `C:\php\php.ini` y `php -m` lista todas las extensiones de arriba.
+4. Agregar `C:\php` al `Path` (ver "¿ya hay un PHP viejo?" más arriba) si
+   `php -v` no responde.
+
 > **Alternativa:** [Laravel Herd](https://herd.laravel.com/windows) instala PHP
 > y Composer con interfaz gráfica. Es gratis, pero la gestión de MySQL está en
 > la versión paga, así que igual hay que hacer el paso 4.
@@ -123,6 +183,29 @@ La forma recomendada por la documentación oficial de Laravel es el instalador
 **Qué es:** el motor de base de datos relacional que definimos para CoCo. La
 versión 8.4 es la LTS (soporte de largo plazo), la más estable para un
 trabajo que se entrega en 2027.
+
+> **Ojo: MySQL Workbench no es la base de datos.** Workbench es solo un
+> *cliente*: una ventana para conectarse a un servidor y ver sus tablas. Si
+> instalás solo Workbench, no hay ningún servidor al que conectarse.
+
+### 4.0 Si ya tenés XAMPP: usar su MariaDB
+
+XAMPP trae **MariaDB**, una variante de MySQL compatible con Laravel. Si ya lo
+tenés instalado, podés usarlo como servidor y saltear los pasos 1 y 2:
+
+1. Abrir el **XAMPP Control Panel** y apretar **Start** en la fila **MySQL**
+   (así se llama MariaDB en el panel).
+2. En Workbench, si aparece un aviso sobre *"management access"* o
+   *"server management"*, apretá **Cancel**: Workbench no sabe administrar
+   el servicio de XAMPP, pero conectarse funciona igual.
+3. En Workbench, **+** (nueva conexión): host **`127.0.0.1`**, puerto
+   **`3306`**, usuario **`root`**. En XAMPP el `root` viene sin contraseña.
+   **Test Connection** → OK.
+4. Seguir con el paso 4 (crear la base y el usuario de CoCo).
+
+Para el documento final: la demo corre sobre MariaDB y la propuesta dice MySQL.
+Laravel usa el mismo controlador para los dos y el SQL de CoCo es compatible,
+pero conviene aclararlo en el manual de instalación.
 
 1. Ir a <https://dev.mysql.com/downloads/mysql/>, elegir la versión **8.4 LTS**,
    sistema **Microsoft Windows**, y descargar el **MSI Installer** (x86, 64-bit).
@@ -154,6 +237,18 @@ trabajo que se entrega en 2027.
 
    *Por qué un usuario `coco` y no `root`:* la aplicación solo debe poder tocar
    su propia base (mínimo privilegio). Esto también va al entregable de seguridad.
+
+   **Si aparece el error 1290** (*"The MySQL server is running with the
+   --skip-grant-tables option so it cannot execute this statement"*): el
+   servidor arrancó en un modo de emergencia que **no pide contraseñas** y no
+   deja crear usuarios.
+   - Solución rápida: ejecutar `FLUSH PRIVILEGES;` y volver a correr el script.
+     Eso vuelve a cargar la tabla de permisos.
+   - Solución definitiva: abrir el archivo de configuración del servidor
+     (`C:\xampp\mysql\bin\my.ini` en XAMPP), borrar o comentar con `#` la línea
+     `skip-grant-tables`, guardar y reiniciar el servidor (Stop y Start en el
+     panel de XAMPP). Dejar esa línea es un riesgo: cualquiera que se conecte
+     a la base entra sin contraseña.
 
 ## 5. El proyecto CoCo (API y web)
 
@@ -189,11 +284,20 @@ php artisan key:generate
 - `.env` tiene la configuración de *tu* PC (contraseñas incluidas). Por eso
   está en `.gitignore` y nunca se sube a GitHub. `.env.example` es la plantilla
   sin secretos.
+- **Si aparece** *"Failed opening required 'vendor/autoload.php'"*: falta
+  correr `composer install` en `api-web`. La carpeta `vendor/` no está en el
+  repositorio (se descarga), así que hay que correrlo en cada clon nuevo.
 - `key:generate` crea la clave `APP_KEY`, que Laravel usa para cifrar las
   sesiones y las cookies.
 
-Abrí `.env` con VS Code (`code .env`) y completá la contraseña que pusiste en
-el script SQL:
+Abrí **`api-web\.env`** con VS Code (`code .env`) y completá la contraseña que
+pusiste en el script SQL.
+
+> ⚠️ **Editá `.env`, nunca `.env.example`.** Los dos archivos se parecen, pero
+> `.env.example` **sí se sube** a GitHub y el repositorio es público: cualquier
+> contraseña que escribas ahí queda visible para siempre en la historia, aunque
+> después la borres. Si alguna vez pasa, cambiá esa contraseña en la base de
+> datos.
 
 ```ini
 DB_CONNECTION=mysql
@@ -203,6 +307,11 @@ DB_DATABASE=coco
 DB_USERNAME=coco
 DB_PASSWORD=la-contraseña-que-elegiste
 ```
+
+`DB_USERNAME` lleva **solo el nombre**: `coco`. No `coco@localhost` ni
+`'coco'@'localhost'`. La parte `@'localhost'` del script SQL dice *desde dónde*
+se puede conectar ese usuario; no es parte de su nombre. Laravel ya se conecta
+desde la misma PC porque `DB_HOST=127.0.0.1`.
 
 ### 5.3 Crear las tablas, probar y levantar el servidor
 
@@ -309,8 +418,13 @@ Para el celular real:
 |---|---|---|
 | `php` o `composer` "no se reconoce como comando" | La terminal se abrió antes de instalar | Cerrar y abrir PowerShell. Si sigue, reiniciar la PC. |
 | `could not find driver` al migrar | Falta `pdo_mysql` | Ver paso 3.3 (habilitar la extensión en `php.ini`). |
-| `SQLSTATE[HY000] [1045] Access denied` | Contraseña de `.env` distinta a la del script SQL | Corregir `DB_PASSWORD` y correr `php artisan config:clear`. |
-| `SQLSTATE[HY000] [2002]` (no se puede conectar) | El servicio MySQL está detenido | Inicio → "Servicios" → **MySQL84** → Iniciar. |
+| `SQLSTATE[HY000] [1045] Access denied` | Contraseña de `.env` distinta a la del script SQL, o `DB_USERNAME` escrito como `coco@localhost` | Poner `DB_USERNAME=coco`, corregir `DB_PASSWORD` y correr `php artisan config:clear`. |
+| `Your Composer dependencies require a PHP version ">= 8.3"` | Se está usando un PHP viejo (por ejemplo el 8.2 de XAMPP) | `where.exe php` y reordenar el `Path` (sección 3). |
+| `Loaded Configuration File: (none)` en `php --ini`, o "the openssl extension is required" | PHP instalado a mano sin `php.ini` | Sección 3.1. |
+| `Failed opening required ... vendor/autoload.php` | Falta `composer install` | Correrlo dentro de `api-web`. |
+| Error 1290 `--skip-grant-tables` al crear el usuario | El servidor arrancó sin tabla de permisos | `FLUSH PRIVILEGES;` y quitar `skip-grant-tables` de `my.ini` (sección 4). |
+| Workbench no encuentra servidor | Workbench es solo un cliente | Instalar MySQL (sección 4) o iniciar el MySQL/MariaDB de XAMPP (4.0). |
+| `SQLSTATE[HY000] [2002]` (no se puede conectar) | El servidor de base de datos está detenido | Inicio → "Servicios" → **MySQL84** → Iniciar; con XAMPP, **Start** en la fila MySQL del panel. |
 | `No application encryption key has been specified` | Falta `APP_KEY` | `php artisan key:generate`. |
 | Las pruebas fallan con `could not find driver (sqlite)` | Falta `pdo_sqlite` | Habilitar `extension=pdo_sqlite` en `php.ini`. |
 | Gradle sync falla o tarda muchísimo | Antivirus u OneDrive escaneando la carpeta | Usar `C:\proyectos` y excluirla del análisis en tiempo real del antivirus. |
