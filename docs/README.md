@@ -18,11 +18,13 @@ Drive. Acá viven las versiones de trabajo, con su historia en Git.
 | 7 | DER y componentes de base de datos | [entregables/07-der.md](entregables/07-der.md) (+ [script de referencia](entregables/anexos/der-v2-referencia.sql)) | 2.0 borrador | 1 |
 | 7 | Validación del DER con el flujo crítico | [entregables/07-validacion-flujo-critico.md](entregables/07-validacion-flujo-critico.md) (+ [prueba SQL](entregables/anexos/prueba-flujo-critico.sql)) | 1.0 | 1 |
 | 7 | Diagrama de clases | [entregables/07-diagrama-de-clases.md](entregables/07-diagrama-de-clases.md) | 2.0 borrador | 1 |
-| 7 | Arquitectura, interfaces, seguridad | Pendiente | – | 2 |
+| 7 | Arquitectura (componentes y despliegue) | [entregables/07-arquitectura.md](entregables/07-arquitectura.md) | 2.0 borrador | 2 |
+| 7 | Detalle de interfaces entre sistemas | [entregables/07-interfaces.md](entregables/07-interfaces.md) (+ [contrato OpenAPI](entregables/anexos/openapi-v1.yaml)) | 1.0 borrador | 2 |
+| 7 | Seguridad | [entregables/07-seguridad.md](entregables/07-seguridad.md) | 2.0 borrador | 2 |
 | 8 | Manual de instalación | [guias/instalacion-windows.md](guias/instalacion-windows.md) (base) | 1.0 | 0 → 3 → 7 |
-| 9 | Casos de prueba y resultados | Pendiente | – | 2 a 7 |
-| 10 | Elementos y trazabilidad | [entregables/10-trazabilidad.csv](entregables/10-trazabilidad.csv) | 0.2 (RF → CU → clase/tabla) | 0 a 7 |
-| Anexo | Prototipos (Figma) | Archivo "CoCo" en Figma | – | 2 |
+| 9 | Casos de prueba y resultados | [entregables/09-casos-de-prueba.md](entregables/09-casos-de-prueba.md) (+ [planilla](entregables/09-casos-de-prueba.csv)) | 2.0 diseño (sin ejecutar) | 2 a 7 |
+| 10 | Elementos y trazabilidad | [entregables/10-trazabilidad.csv](entregables/10-trazabilidad.csv) | 0.3 (RF → CU → pantalla → clase/tabla → endpoint → prueba) | 0 a 7 |
+| Anexo | Prototipos (inventario, navegación y wireframes) | [entregables/anexo-prototipos.md](entregables/anexo-prototipos.md) (+ [wireframes](prototipos/)); los de 2024 siguen en Figma, página "Antiguo" | 2.0 borrador | 2 |
 
 ## Documentos de diseño previos (Claude Docs, 15/12/2026)
 

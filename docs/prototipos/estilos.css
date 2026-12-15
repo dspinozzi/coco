@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Estilos de los wireframes de CoCo (prototipos de baja fidelidad).
+   Por qué baja fidelidad: en esta etapa se valida QUÉ muestra cada pantalla y
+   en qué orden se hacen las cosas, no colores ni tipografías finales. Por eso
+   todo es gris, con un solo color de acento para las acciones principales.
+   Reglas de diseño pensadas para los usuarios de CoCo (RNF de usabilidad):
+   - letra grande (mínimo 16 px) y botones altos (48 px, el mínimo de Android);
+   - un solo botón principal por pantalla;
+   - íconos SIEMPRE acompañados de texto (no se adivina qué hace un ícono);
+   - estados con color + palabra (ej. "Sin stock"), nunca solo color.
+   ========================================================================== */
+* { box-sizing: border-box; }
+body { font-family: Arial, Helvetica, sans-serif; background: #e9e9e9; margin: 0; padding: 24px; color: #222; font-size: 16px; }
+h1.titulo-doc { font-size: 22px; margin: 0 0 6px; }
+p.nota-doc { margin: 0 0 20px; color: #555; max-width: 900px; }
+.galeria { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.pantalla { background: #fff; border: 2px solid #333; position: relative; overflow: hidden; }
+.pantalla .id { position: absolute; top: 4px; right: 6px; font-size: 11px; color: #999; }
+.etiqueta { font-size: 13px; color: #444; margin: 6px 0 0; max-width: 360px; }
+/* --- Celular --- */
+.cel { width: 360px; height: 740px; border-radius: 22px; display: flex; flex-direction: column; }
+.cel .estado { height: 22px; background: #ddd; font-size: 11px; padding: 4px 14px; color: #666; }
+.cel .barra { background: #555; color: #fff; padding: 12px 14px; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+.cel .barra small { font-size: 12px; color: #ddd; display: block; }
+.cel .cuerpo { flex: 1; padding: 14px; overflow: hidden; }
+.cel .nav { display: flex; border-top: 2px solid #bbb; }
+.cel .nav div { flex: 1; text-align: center; font-size: 12px; padding: 8px 0; color: #555; }
+.cel .nav div.act { font-weight: bold; color: #000; background: #eee; }
+.cel .nav b { display: block; font-size: 18px; }
+/* --- Web --- */
+.web { width: 1100px; min-height: 640px; border-radius: 6px; display: flex; flex-direction: column; }
+.web .top { background: #555; color: #fff; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; }
+.web .top select { font-size: 15px; padding: 4px; }
+.web .medio { display: flex; flex: 1; }
+.web .menu { width: 200px; background: #f1f1f1; border-right: 1px solid #ccc; padding: 10px 0; }
+.web .menu div { padding: 9px 18px; font-size: 15px; color: #333; }
+.web .menu div.act { background: #ccc; font-weight: bold; }
+.web .menu .grupo { font-size: 11px; color: #888; text-transform: uppercase; padding-top: 14px; }
+.web .contenido { flex: 1; padding: 18px 24px; }
+.web h2 { margin: 0 0 12px; font-size: 22px; }
+/* --- Componentes comunes --- */
+.campo { margin-bottom: 12px; }
+.campo label { display: block; font-size: 14px; color: #444; margin-bottom: 4px; }
+.campo .input { border: 1.5px solid #888; border-radius: 6px; padding: 10px; min-height: 44px; background: #fafafa; color: #333; }
+.campo .ayuda { font-size: 12px; color: #777; margin-top: 3px; }
+.btn { display: block; text-align: center; border-radius: 8px; padding: 13px; font-size: 17px; border: 2px solid #333; margin: 8px 0; background: #fff; }
+.btn.prim { background: #2b5d8a; color: #fff; border-color: #2b5d8a; font-weight: bold; }
+.btn.peligro { border-color: #a33; color: #a33; }
+.btn.chico { display: inline-block; padding: 6px 12px; font-size: 14px; margin: 0 4px 0 0; }
+.link { color: #2b5d8a; text-decoration: underline; font-size: 15px; }
+.tarjeta { border: 1.5px solid #999; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; background: #fff; }
+.tarjeta h3 { margin: 0 0 4px; font-size: 17px; }
+.fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gris { color: #666; font-size: 14px; }
+.chip { display: inline-block; border: 1.5px solid #666; border-radius: 14px; padding: 3px 10px; font-size: 13px; margin: 2px 3px 2px 0; }
+.chip.on { background: #333; color: #fff; }
+.est { font-size: 12px; font-weight: bold; padding: 3px 7px; border-radius: 4px; border: 1.5px solid; white-space: nowrap; }
+.est.ok { color: #276127; border-color: #276127; }
+.est.bajo { color: #8a5a00; border-color: #8a5a00; }
+.est.sin { color: #a33; border-color: #a33; }
+.est.info { color: #2b5d8a; border-color: #2b5d8a; }
+.aviso { border-left: 6px solid #8a5a00; background: #f7f1e3; padding: 8px 10px; margin-bottom: 10px; font-size: 14px; }
+.aviso.rojo { border-color: #a33; background: #f6e6e6; }
+table.t { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.t th, table.t td { border-bottom: 1px solid #ccc; padding: 8px 6px; text-align: left; }
+table.t th { background: #eee; }
+.num { text-align: right !important; }
+.camara { background: #444; height: 330px; border-radius: 10px; position: relative; color: #ddd; display: flex; align-items: center; justify-content: center; }
+.camara .marco { width: 240px; height: 120px; border: 3px dashed #fff; border-radius: 8px; }
+.nota { font-size: 12px; color: #2b5d8a; border: 1px dashed #2b5d8a; padding: 5px 7px; border-radius: 5px; margin: 8px 0; background: #f2f7fb; }
+.cols { display: flex; gap: 20px; }
+.cols > div { flex: 1; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; font-size: 12px; }
+.cal div { border: 1px solid #bbb; min-height: 72px; padding: 3px; background: #fff; }
+.cal .cab { min-height: 0; background: #eee; text-align: center; font-weight: bold; }
+.cal .vacio { background: #f4f4f4; }
+.cal .m { display: block; margin-top: 2px; border-radius: 3px; padding: 1px 3px; background: #e3ecf5; }
+.cal .m.conf { background: #dfeedd; }
+.cal .m.nr { background: #f6e6e6; }
+.check { font-size: 15px; margin: 6px 0; }

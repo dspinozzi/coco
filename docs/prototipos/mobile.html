@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<!--
+  Wireframes de la app Android de CoCo (prototipo de baja fidelidad, v2.0).
+  Cada <section class="pantalla"> es una pantalla; su id (M-xx) es el que usan
+  el inventario de entregables/anexo-prototipos.md y la matriz de trazabilidad.
+  Los datos son FICTICIOS (comedor, personas y productos inventados).
+  Se abre con cualquier navegador; las imágenes PNG de img/ se generan con
+  el script generar-imagenes.js.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CoCo – Wireframes app Android</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<h1 class="titulo-doc">CoCo – App Android (wireframes v2.0)</h1>
+<p class="nota-doc">Operación diaria en la cocina y el depósito: menú de hoy, confirmar, stock y escaneo.
+Barra inferior fija con las 4 tareas más frecuentes. Datos ficticios.</p>
+<div class="galeria">
+
+<!-- M-01: Ingreso. Corrección v2: se quita "fecha de nacimiento" del registro y se suma "Olvidé mi contraseña". -->
+<div><section class="pantalla cel" id="M-01"><span class="id">M-01</span>
+  <div class="estado">9:41</div>
+  <div class="cuerpo" style="padding-top:60px">
+    <div style="text-align:center;font-size:34px;font-weight:bold">CoCo</div>
+    <div style="text-align:center" class="gris">Comedores Comunitarios</div>
+    <div style="height:40px"></div>
+    <div class="campo"><label>Email</label><div class="input">ana.gomez@ejemplo.com</div></div>
+    <div class="campo"><label>Contraseña</label><div class="input">••••••••••</div></div>
+    <div class="btn prim">Ingresar</div>
+    <div style="text-align:center;margin:14px 0"><span class="link">Olvidé mi contraseña</span></div>
+    <div class="btn">Crear cuenta</div>
+    <div class="nota">Registro: nombre, apellido, email, celular (opcional) y contraseña; sin fecha de nacimiento y con link a la política de privacidad (SEG-23, SEG-24). "Ingresar con Google" se agrega al final (CU-31).</div>
+  </div>
+</section><p class="etiqueta"><b>M-01 Ingreso</b> · CU-10, CU-09, CU-11</p></div>
+
+<!-- M-02: Mis comedores. La persona puede estar en varios comedores con roles distintos (RF-05). -->
+<div><section class="pantalla cel" id="M-02"><span class="id">M-02</span>
+  <div class="estado">9:41</div>
+  <div class="barra"><span>Mis comedores</span><span style="font-size:14px">Ana ▾</span></div>
+  <div class="cuerpo">
+    <div class="gris" style="margin-bottom:10px">Elegí en qué comedor vas a trabajar</div>
+    <div class="tarjeta"><h3>Rayito de Sol</h3><div class="gris">Cocina · Stock</div></div>
+    <div class="tarjeta"><h3>Comedor San Cayetano</h3><div class="gris">Solo lectura</div></div>
+    <div style="height:20px"></div>
+    <div class="tarjeta" style="border-style:dashed">
+      <h3>Unirme a un comedor</h3>
+      <div class="campo"><label>Código de invitación</label><div class="input" style="letter-spacing:4px">K7PM-Q3XA</div></div>
+      <div class="btn prim">Unirme</div>
+    </div>
+    <div class="nota">Crear un comedor se hace desde la web (RF-04). Si la persona abre el link del mail, el código ya viene cargado.</div>
+  </div>
+</section><p class="etiqueta"><b>M-02 Mis comedores</b> · CU-13, CU-15</p></div>
+
+<!-- M-03: Menú de hoy (pantalla de inicio). Pantalla nueva: no existía en 2024. -->
+<div><section class="pantalla cel" id="M-03"><span class="id">M-03</span>
+  <div class="estado">9:41</div>
+  <div class="barra"><span>Menú de hoy<small>Rayito de Sol · martes 16/03</small></span><span style="font-size:14px">🔔 2</span></div>
+  <div class="cuerpo">
+    <div class="aviso">⚠ Falta stock de <b>Lentejas</b> para el almuerzo: hay 3 kg, la receta pide 5 kg.</div>
+    <div class="tarjeta">
+      <div class="fila"><h3>Almuerzo</h3><span class="est info">Programado</span></div>
+      <div style="font-size:19px;margin:4px 0">Guiso de lentejas</div>
+      <div class="gris">Para 80 porciones</div>
+      <div class="btn prim">Confirmar lo que se cocinó</div>
+      <div class="btn chico">Ver receta</div><div class="btn chico">Cambiar receta</div>
+    </div>
+    <div class="tarjeta">
+      <div class="fila"><h3>Merienda</h3><span class="est ok">Confirmado</span></div>
+      <div style="font-size:19px;margin:4px 0">Leche con cacao y pan</div>
+      <div class="gris">Confirmó Ana a las 17:20 · 74 porciones</div>
+    </div>
+    <div class="tarjeta">
+      <div class="fila"><h3>Vianda noche</h3><span class="est info">Programado</span></div>
+      <div style="font-size:19px;margin:4px 0">Fideos con salsa</div>
+      <div class="gris">Para 40 viandas</div>
+    </div>
+  </div>
+  <div class="nav"><div class="act"><b>🍲</b>Hoy</div><div><b>📦</b>Stock</div><div><b>📷</b>Escanear</div><div><b>☰</b>Más</div></div>
+</section><p class="etiqueta"><b>M-03 Menú de hoy</b> (inicio) · CU-03. Un turno por tarjeta, con estado en palabras.</p></div>
+
+<!-- M-04: Confirmar menú. Cantidades teóricas precargadas (receta escalada, RN-04); el cocinero corrige lo real. -->
+<div><section class="pantalla cel" id="M-04"><span class="id">M-04</span>
+  <div class="estado">9:41</div>
+  <div class="barra"><span>← Confirmar almuerzo<small>Guiso de lentejas · 16/03</small></span></div>
+  <div class="cuerpo">
+    <div class="campo"><label>¿Cuántas porciones se sirvieron?</label><div class="input" style="font-size:20px">78</div></div>
+    <div class="gris" style="margin-bottom:6px">¿Cuánto se usó de cada cosa? Ya está cargado lo que pide la receta; cambiá solo lo que fue distinto.</div>
+    <table class="t">
+      <tr><th>Producto</th><th class="num">Receta</th><th class="num">Se usó</th></tr>
+      <tr><td>Lentejas (kg)</td><td class="num">4,88</td><td class="num"><b>3</b> ✎</td></tr>
+      <tr><td>Cebolla (kg)</td><td class="num">2,93</td><td class="num">3 ✎</td></tr>
+      <tr><td>Zanahoria (kg)</td><td class="num">1,95</td><td class="num">1,95 ✎</td></tr>
+      <tr><td>Puré de tomate (u)</td><td class="num">4</td><td class="num">4 ✎</td></tr>
+    </table>
+    <div style="margin:6px 0"><span class="link">+ Agregar otro producto</span></div>
+    <div class="aviso rojo">Lentejas: se usaron 3 kg y había 3 kg. El stock queda en 0.</div>
+    <div class="campo"><label>Motivo (obligatorio: las lentejas difieren más de 20 % de la receta)</label><div class="input">No alcanzaron las lentejas</div></div>
+    <div class="btn prim">Confirmar y descontar del stock</div>
+    <div class="nota">Si se toca dos veces o se corta la conexión, no se descuenta dos veces (RN-07).</div>
+  </div>
+</section><p class="etiqueta"><b>M-04 Confirmar menú</b> · CU-04. Precarga la receta escalada a las porciones reales (RN-04); pide motivo si algo difiere más de 20 % (RN-08).</p></div>
+
+<!-- M-05: Cambiar receta del día (CU-04 FA2). Motivo obligatorio y aviso a planificadores (CU-06). -->
+<div><section class="pantalla cel" id="M-05"><span class="id">M-05</span>
+  <div class="estado">9:41</div>
+  <div class="barra"><span>← Cambiar receta<small>Almuerzo · 16/03</small></span></div>
+  <div class="cuerpo">
+    <div class="gris">Programado: <b>Guiso de lentejas</b></div>
+    <div class="campo" style="margin-top:12px"><label>¿Qué se va a cocinar?</label><div class="input">🔍 Buscar receta…</div></div>
+    <div class="tarjeta"><div class="fila"><span>Arroz con pollo</span><span class="est ok">Hay stock</span></div></div>
+    <div class="tarjeta"><div class="fila"><span>Polenta con salsa</span><span class="est ok">Hay stock</span></div></div>
+    <div class="tarjeta"><div class="fila"><span>Guiso de arroz</span><span class="est bajo">Falta zapallo</span></div></div>
+    <div class="campo"><label>Motivo del cambio (obligatorio)</label><div class="input" style="min-height:70px">No alcanzan las lentejas</div></div>
+    <div class="btn prim">Cambiar receta</div>
+    <div class="nota">Se avisa al Planificador y al Administrador (CU-06). Se guarda la receta original.</div>
+  </div>
+</section><p class="etiqueta"><b>M-05 Cambiar receta del día</b> · CU-04 FA2, CU-06</p></div>
+
+<!-- M-06: Stock. Semáforo con palabra (RNF de accesibilidad: no depender solo del color). -->
+<div><section class="pantalla cel" id="M-06"><span class="id">M-06</span>
+  <div class="estado">9:41</div>
+  <div class="barra"><span>Stock<small>Rayito de Sol</small></span><span style="font-size:14px">⇅ Ordenar</span></div>
+  <div class="cuerpo">
+    <div class="campo"><div class="input">🔍 Buscar producto…</div></div>
+    <div><span class="chip on">Todos</span><span class="chip">Bajo o sin stock (3)</span><span class="chip">Por vencer (1)</span></div>
+    <div style="height:8px"></div>
+    <div class="tarjeta"><div class="fila"><div><b>Lentejas</b><div class="gris">0 kg · mínimo 5 kg</div></div><span class="est sin">Sin stock</span></div></div>
+    <div class="tarjeta"><div class="fila"><div><b>Leche entera</b><div class="gris">12 l · mínimo 20 l</div></div><span class="est bajo">Bajo</span></div></div>
+    <div class="tarjeta"><div class="fila"><div><b>Puré de tomate</b><div class="gris">18 u · vence 20/03</div></div><span class="est bajo">Por vencer</span></div></div>
+    <div class="tarjeta"><div class="fila"><div><b>Arroz largo fino</b><div class="gris">35 kg · mínimo 10 kg</div></div><span class="est ok">OK</span></div></div>
+    <div class="tarjeta"><div class="fila"><div><b>Fideos tirabuzón</b><div class="gris">22 kg · mínimo 10 kg</div></div><span class="est ok">OK</span></div></div>
+    <div class="btn prim">+ Ingreso o egreso</div>
+  </div>
+  <div class="nav"><div><b>🍲</b>Hoy</div><div class="act"><b>📦</b>Stock</div><div><b>📷</b>Escanear</div><div><b>☰</b>Más</div></div>
+</section><p class="etiqueta"><b>M-06 Stock</b> · CU-21. Tocar un producto abre su detalle e historial (M-09).</p></div>
+
+<!-- M-07: Escanear. CameraX + ML Kit en el teléfono; la consulta a Open Food Facts la hace el servidor (I-2). -->
+<div><section class="pantalla cel" id="M-07"><span class="id">M-07</span>
+  <div class="estado">9:41</div>
+  <div class="barra"><span>Escanear producto</span><span style="font-size:14px">🔦 Luz</span></div>
+  <div class="cuerpo">
+    <div class="camara"><div class="marco"></div><div style="position:absolute;bottom:12px;font-size:14px">Apuntá al código de barras</div></div>
+    <div style="height:12px"></div>
+    <div class="tarjeta"><div class="gris">Código leído: 7790070012345</div>
+      <h3>Ya está en tu stock: Puré de tomate</h3><div class="gris">Hay 18 u</div>
+      <div class="btn prim">Registrar ingreso</div>
+    </div>
+    <div class="gris" style="text-align:center"><span class="link">Escribir el código a mano</span></div>
+  </div>
+  <div class="nav"><div><b>🍲</b>Hoy</div><div><b>📦</b>Stock</div><div class="act"><b>📷</b>Escanear</div><div><b>☰</b>Más</div></div>
+</section><p class="etiqueta"><b>M-07 Escanear</b> · CU-19. Si el código es nuevo, abre M-08 con los datos de Open Food Facts.</p></div>
+
+<!-- M-08: Alta de producto. Corrección v2: se agrega stock mínimo, unidad única (sin conversiones) y vencimiento opcional. -->
+<div><section class="pantalla cel" id="M-08"><span class="id">M-08</span>
+  <div class="estado">9:41</div>
+  <div class="barra"><span>← Producto nuevo</span></div>
+  <div class="cuerpo">
+    <div class="nota">Datos sugeridos por Open Food Facts: revisalos antes de guardar.</div>
+    <div class="campo"><label>Nombre</label><div class="input">Lentejas secas</div></div>
+    <div class="campo"><label>Marca (opcional)</label><div class="input">Marolio</div></div>
+    <div class="campo"><label>Categoría</label><div class="input">Legumbres ▾</div></div>
+    <div class="cols"><div class="campo"><label>Unidad</label><div class="input">kg ▾</div><div class="ayuda">No se cambia después</div></div>
+    <div class="campo"><label>Stock mínimo</label><div class="input">5</div><div class="ayuda">Avisa al bajar de acá</div></div></div>
+    <div class="check">☑ Tiene fecha de vencimiento</div>
+    <div class="campo"><label>Código de barras</label><div class="input">7791234000017</div></div>
+    <div class="btn prim">Guardar producto</div>
+    <div class="gris">Después de guardar se ofrece cargar el primer ingreso.</div>
+  </div>
+</section><p class="etiqueta"><b>M-08 Alta / edición de producto</b> · CU-18, CU-19</p></div>
+
+<!-- M-09: Detalle de producto con historial (saldo_resultante evita recalcular, DER v2.0). -->
+<div><section class="pantalla cel" id="M-09"><span class="id">M-09</span>
+  <div class="estado">9:41</div>
+  <div class="barra"><span>← Leche entera</span><span style="font-size:14px">✎ Editar</span></div>
+  <div class="cuerpo">
+    <div class="fila"><div style="font-size:28px"><b>12 l</b></div><span class="est bajo">Bajo (mínimo 20 l)</span></div>
+    <div class="gris">Vence: 02/04 (el más próximo)</div>
+    <div class="btn prim">+ Ingreso o egreso</div>
+    <h3 style="margin:14px 0 6px">Historial</h3>
+    <table class="t">
+      <tr><th>Fecha</th><th>Movimiento</th><th class="num">Cant.</th><th class="num">Queda</th></tr>
+      <tr><td>16/03</td><td>Consumo · Merienda</td><td class="num">−18</td><td class="num">12</td></tr>
+      <tr><td>15/03</td><td>Donación · Parroquia</td><td class="num">+20</td><td class="num">30</td></tr>
+      <tr><td>15/03</td><td>Consumo · Merienda</td><td class="num">−17</td><td class="num">10</td></tr>
+      <tr><td>14/03</td><td>Compra</td><td class="num">+24</td><td class="num">27</td></tr>
+      <tr><td>12/03</td><td>Merma · se cortó</td><td class="num">−2</td><td class="num">3</td></tr>
+    </table>
+  </div>
+</section><p class="etiqueta"><b>M-09 Detalle de producto e historial</b> · CU-21</p></div>
+
+<!-- M-10: Movimiento de stock. Donación de mercadería = ingreso sin valor (decisión de David, 15/12). -->
+<div><section class="pantalla cel" id="M-10"><span class="id">M-10</span>
+  <div class="estado">9:41</div>
+  <div class="barra"><span>← Movimiento de stock</span></div>
+  <div class="cuerpo">
+    <div class="campo"><label>Producto</label><div class="input">Leche entera (l)</div></div>
+    <div class="campo"><label>¿Qué pasó?</label>
+      <div><span class="chip">Compra</span><span class="chip on">Donación</span><span class="chip">Merma</span><span class="chip">Ajuste</span></div></div>
+    <div class="campo"><label>Cantidad que entra</label><div class="input" style="font-size:20px">20</div></div>
+    <div class="campo"><label>Vencimiento</label><div class="input">02/04/2027 📅</div><div class="ayuda">Si ya había, se guarda el más próximo</div></div>
+    <div class="campo"><label>Observación</label><div class="input">Donación de la parroquia</div><div class="ayuda">Obligatoria en merma y ajuste</div></div>
+    <div class="nota">La donación de mercadería no tiene valor en pesos: suma stock y no aparece en Gastos.</div>
+    <div class="btn prim">Guardar · queda 32 l</div>
+  </div>
+</section><p class="etiqueta"><b>M-10 Registrar movimiento</b> · CU-20 (consumos los genera M-04)</p></div>
+
+<!-- M-11: Menú "Más": acceso al resto según roles. Solo muestra lo que el rol permite (la API igual valida, SEG-07). -->
+<div><section class="pantalla cel" id="M-11"><span class="id">M-11</span>
+  <div class="estado">9:41</div>
+  <div class="barra"><span>Más<small>Rayito de Sol · Cocina, Stock</small></span></div>
+  <div class="cuerpo">
+    <div class="tarjeta">📅 Calendario de menús</div>
+    <div class="tarjeta"><div class="fila"><span>🔔 Avisos</span><span class="est sin">2 nuevos</span></div></div>
+    <div class="tarjeta">📌 Post-its</div>
+    <div class="tarjeta" style="color:#aaa">💲 Gastos (no tenés el rol)</div>
+    <div class="tarjeta">👤 Mi perfil y mis avisos</div>
+    <div class="tarjeta">🏠 Cambiar de comedor</div>
+    <div class="tarjeta">🚪 Cerrar sesión</div>
+    <div class="nota">En el prototipo final, las opciones sin permiso no se muestran; acá se ven en gris para explicar la regla.</div>
+  </div>
+  <div class="nav"><div><b>🍲</b>Hoy</div><div><b>📦</b>Stock</div><div><b>📷</b>Escanear</div><div class="act"><b>☰</b>Más</div></div>
+</section><p class="etiqueta"><b>M-11 Más</b> · navegación según roles (RF-09)</p></div>
+
+<!-- M-12: Calendario de menús (vista semana en el celular). -->
+<div><section class="pantalla cel" id="M-12"><span class="id">M-12</span>
+  <div class="estado">9:41</div>
+  <div class="barra"><span>← Calendario</span><span style="font-size:14px">‹ 15–21 mar ›</span></div>
+  <div class="cuerpo">
+    <div class="tarjeta"><b>Lun 15</b><div>Almuerzo: Arroz con pollo <span class="est ok">Confirmado</span></div><div>Merienda: Mate cocido y pan <span class="est ok">Confirmado</span></div></div>
+    <div class="tarjeta"><b>Mar 16 (hoy)</b><div>Almuerzo: Guiso de lentejas <span class="est info">Programado</span></div><div>Merienda: Leche con cacao <span class="est ok">Confirmado</span></div></div>
+    <div class="tarjeta"><b>Mié 17</b><div>Almuerzo: Polenta con salsa</div><div>Merienda: Mate cocido y pan</div></div>
+    <div class="tarjeta"><b>Jue 18</b><div>Almuerzo: Fideos con salsa</div><div class="gris">Merienda: sin programar</div></div>
+    <div class="tarjeta"><b>Vie 19</b><div>Almuerzo: Guiso de arroz</div><div>Merienda: Leche con cacao</div></div>
+    <div class="nota">Solo consulta. Programar y quitar menús se hace en la web (RF-17, RF-20).</div>
+  </div>
+</section><p class="etiqueta"><b>M-12 Calendario</b> · CU-22</p></div>
+
+<!-- M-13: Cargar gasto o donación en dinero. Pocos campos, foto del ticket opcional (SEG-13). -->
+<div><section class="pantalla cel" id="M-13"><span class="id">M-13</span>
+  <div class="estado">9:41</div>
+  <div class="barra"><span>← Cargar gasto</span></div>
+  <div class="cuerpo">
+    <div><span class="chip on">Gasto</span><span class="chip">Donación en dinero</span></div>
+    <div style="height:10px"></div>
+    <div class="campo"><label>¿Cuánto?</label><div class="input" style="font-size:22px">$ 18.500</div></div>
+    <div class="campo"><label>¿En qué?</label><div><span class="chip on">Alimentos</span><span class="chip">Gas y servicios</span><span class="chip">Limpieza e higiene</span><span class="chip">Utensilios y equipamiento</span><span class="chip">Transporte</span><span class="chip">Otros</span></div></div>
+    <div class="campo"><label>Fecha</label><div class="input">16/03/2027 📅</div></div>
+    <div class="campo"><label>Detalle (opcional)</label><div class="input">Verdulería Don José</div></div>
+    <div class="btn">📷 Sacar foto del ticket (opcional)</div>
+    <div class="btn prim">Guardar gasto</div>
+  </div>
+</section><p class="etiqueta"><b>M-13 Cargar gasto o donación</b> · CU-27. La donación pide "donante" en lugar de categoría.</p></div>
+
+</div>
+</body>
+</html>

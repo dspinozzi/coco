@@ -21,5 +21,13 @@ tabla (ver [07-diagrama-de-clases.md](07-diagrama-de-clases.md) y
 [07-der.md](07-der.md)). En la columna *Clase / Tabla* se escribe
 `Clase / tabla`; las pivotes no tienen clase. Se agregó RF-34.
 
+**Estado al cierre de la Etapa 2:** cada RF tiene sus pantallas (IDs `W-xx`
+y `M-xx` del [anexo de prototipos](anexo-prototipos.md)), su endpoint en la
+API (detalle en [07-interfaces.md](07-interfaces.md) y en el
+[contrato OpenAPI](anexos/openapi-v1.yaml)) y sus casos de prueba
+([09-casos-de-prueba.md](09-casos-de-prueba.md)). En *Endpoint API*, `{c}` es
+el comedor; una ruta sin verbo agrupa el listado y el alta/edición. RF-32 y
+RF-33 (Google y push) quedan para el final del plan.
+
 La correspondencia completa Clase ↔ Tabla (capítulo 10 de MyCoHelp) está en
 el diagrama de clases, y la de CU ↔ RF, en el catálogo de casos de uso.

@@ -1,0 +1,1250 @@
+# =============================================================================
+# CoCo – Contrato de la API REST v1 (OpenAPI 3.1) – Etapa 2 – borrador
+# =============================================================================
+# Este archivo describe, en un formato estándar que entienden muchas
+# herramientas, todos los endpoints que la app Android (y cualquier otro
+# cliente) puede usar. Es el anexo técnico de docs/entregables/07-interfaces.md.
+#
+# Para verlo "lindo": pegarlo en https://editor.swagger.io o abrirlo con la
+# extensión "OpenAPI (Swagger) Editor" de VS Code.
+#
+# Es un contrato de DISEÑO: en las etapas 3 a 6 cada endpoint se implementa y,
+# si cambia algo, se corrige acá (sube la versión 1.0.0-borrador.N).
+# =============================================================================
+openapi: 3.1.0
+info:
+  title: CoCo – API REST
+  version: 1.0.0-borrador.1
+  summary: API de CoCo (Comedores Comunitarios) para la app Android y la web.
+  description: |
+    Convenciones (detalle en 07-interfaces.md):
+    - Todo bajo `/api/v1`, JSON en UTF-8, fechas `AAAA-MM-DD`, fecha y hora ISO 8601
+      con zona horaria de Buenos Aires (`2026-12-16T13:40:00-03:00`).
+    - Cantidades y montos se envían como **texto decimal** (`"7.200"`, `"1500.00"`)
+      para no perder precisión con números de coma flotante.
+    - Autenticación con `Authorization: Bearer <token>` (Laravel Sanctum).
+    - Casi todo cuelga de un comedor: `/comedores/{comedor}/...`. Si el usuario no es
+      miembro activo del comedor, la respuesta es 404 (SEG-06).
+  license:
+    name: Uso académico
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Desarrollo en la PC de David
+  - url: http://192.168.0.10:8000/api/v1
+    description: Demo en la red local (la IP real se configura en la app)
+security:
+  - token: []
+
+tags:
+  - name: Acceso
+  - name: Comedores
+  - name: Stock
+  - name: Recetas
+  - name: Programación
+  - name: Cocina
+  - name: Avisos
+  - name: Post-its
+  - name: Gastos
+  - name: Reportes
+
+paths:
+  # ---------------------------------------------------------------- Acceso
+  /estado:
+    get:
+      tags: [Acceso]
+      summary: Comprobar que la API y la base responden (Etapa 0)
+      security: []
+      responses:
+        '200':
+          description: API viva
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estado: { type: string, examples: [ok] }
+                  base_de_datos: { type: string, examples: [ok] }
+                  hora_servidor: { type: string, format: date-time }
+  /registro:
+    post:
+      tags: [Acceso]
+      summary: Registrarse (CU-09)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegistroEntrada' }
+      responses:
+        '201': { description: Cuenta creada; se envió el mail de verificación }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /sesiones:
+    post:
+      tags: [Acceso]
+      summary: Iniciar sesión y obtener un token (CU-10)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, dispositivo]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+                dispositivo: { type: string, description: 'Nombre del celular, para listar las sesiones', examples: ['Motorola de Beto'] }
+      responses:
+        '201':
+          description: Sesión iniciada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { description: Email sin verificar o cuenta desactivada, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '429': { $ref: '#/components/responses/DemasiadosIntentos' }
+  /sesiones/actual:
+    delete:
+      tags: [Acceso]
+      summary: Cerrar sesión (revoca el token de este celular)
+      responses:
+        '204': { description: Token revocado }
+  /contrasena/olvido:
+    post:
+      tags: [Acceso]
+      summary: Pedir el link para recuperar la contraseña (CU-11)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [email], properties: { email: { type: string, format: email } } }
+      responses:
+        '202': { description: 'Siempre 202, exista o no el email (SEG-05)' }
+        '429': { $ref: '#/components/responses/DemasiadosIntentos' }
+  /yo:
+    get:
+      tags: [Acceso]
+      summary: Mis datos (CU-25)
+      responses:
+        '200': { description: Usuario actual, content: { application/json: { schema: { $ref: '#/components/schemas/Usuario' } } } }
+    patch:
+      tags: [Acceso]
+      summary: Editar mis datos (CU-25)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre: { type: string, maxLength: 80 }
+                apellido: { type: string, maxLength: 80 }
+                celular: { type: [string, 'null'], maxLength: 30 }
+                email: { type: string, format: email, description: 'Requiere verificar el email nuevo' }
+      responses:
+        '200': { description: Datos actualizados, content: { application/json: { schema: { $ref: '#/components/schemas/Usuario' } } } }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /yo/contrasena:
+    put:
+      tags: [Acceso]
+      summary: Cambiar mi contraseña (CU-25 FA1; revoca los otros tokens)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [actual, nueva, nueva_confirmation]
+              properties:
+                actual: { type: string, format: password }
+                nueva: { type: string, format: password }
+                nueva_confirmation: { type: string, format: password }
+      responses:
+        '204': { description: Contraseña cambiada }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /catalogos:
+    get:
+      tags: [Acceso]
+      summary: Catálogos fijos (roles, unidades, categorías de producto)
+      responses:
+        '200':
+          description: Catálogos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  roles: { type: array, items: { $ref: '#/components/schemas/Rol' } }
+                  unidades_medida: { type: array, items: { $ref: '#/components/schemas/UnidadMedida' } }
+                  categorias_producto: { type: array, items: { $ref: '#/components/schemas/Opcion' } }
+  /dispositivos:
+    post:
+      tags: [Acceso]
+      summary: Registrar el token de push del celular (CU-32, mejora)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [token_push], properties: { token_push: { type: string } } }
+      responses:
+        '204': { description: Registrado }
+
+  # ---------------------------------------------------------------- Comedores
+  /comedores:
+    get:
+      tags: [Comedores]
+      summary: Mis comedores, con mis roles y avisos sin leer (CU-13)
+      responses:
+        '200':
+          description: Lista
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/ComedorResumen' } } } }
+    post:
+      tags: [Comedores]
+      summary: Crear comedor (CU-12)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ComedorEntrada' }
+      responses:
+        '201': { description: Creado; quien lo crea queda como ADMIN, content: { application/json: { schema: { $ref: '#/components/schemas/Comedor' } } } }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /comedores/{comedor}:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    get:
+      tags: [Comedores]
+      summary: Datos y configuración del comedor
+      responses:
+        '200': { description: Comedor, content: { application/json: { schema: { $ref: '#/components/schemas/Comedor' } } } }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    patch:
+      tags: [Comedores]
+      summary: Configurar comedor y aviso de vencimiento (CU-17) – ADMIN
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ComedorEntrada' }
+      responses:
+        '200': { description: Actualizado, content: { application/json: { schema: { $ref: '#/components/schemas/Comedor' } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+  /comedores/{comedor}/turnos:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    get:
+      tags: [Comedores]
+      summary: Turnos de comida (CU-17)
+      responses:
+        '200': { description: Turnos, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Turno' } } } } } } }
+    post:
+      tags: [Comedores]
+      summary: Agregar turno – ADMIN
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TurnoEntrada' } } } }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { $ref: '#/components/schemas/Turno' } } } }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /comedores/{comedor}/turnos/{turno}:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { name: turno, in: path, required: true, schema: { type: integer } } ]
+    patch:
+      tags: [Comedores]
+      summary: Editar o desactivar turno – ADMIN
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/TurnoEntrada' } } } }
+      responses:
+        '200': { description: Actualizado, content: { application/json: { schema: { $ref: '#/components/schemas/Turno' } } } }
+  /comedores/{comedor}/invitaciones:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    get:
+      tags: [Comedores]
+      summary: Invitaciones pendientes – ADMIN
+      responses:
+        '200': { description: Lista, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Invitacion' } } } } } } }
+    post:
+      tags: [Comedores]
+      summary: Invitar colaborador (CU-14) – ADMIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rol]
+              properties:
+                rol: { $ref: '#/components/schemas/CodigoRol' }
+                email: { type: [string, 'null'], format: email }
+      responses:
+        '201': { description: Invitación creada, content: { application/json: { schema: { $ref: '#/components/schemas/Invitacion' } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+  /comedores/{comedor}/invitaciones/{invitacion}:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { name: invitacion, in: path, required: true, schema: { type: integer } } ]
+    delete:
+      tags: [Comedores]
+      summary: Anular invitación (CU-14 FA1) – ADMIN
+      responses:
+        '204': { description: Anulada }
+  /invitaciones/{codigo}:
+    parameters: [ { name: codigo, in: path, required: true, schema: { type: string, pattern: '^[A-HJ-NP-Z2-9]{8}$' } } ]
+    get:
+      tags: [Comedores]
+      summary: Ver a qué comedor y rol invita un código (CU-15 paso 3)
+      responses:
+        '200':
+          description: Invitación vigente
+          content:
+            application/json:
+              schema: { type: object, properties: { comedor: { type: string }, rol: { $ref: '#/components/schemas/Rol' }, vence_at: { type: string, format: date-time } } }
+        '404': { description: 'Código inexistente, vencido, usado o anulado', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '429': { $ref: '#/components/responses/DemasiadosIntentos' }
+  /invitaciones/{codigo}/aceptacion:
+    parameters: [ { name: codigo, in: path, required: true, schema: { type: string } } ]
+    post:
+      tags: [Comedores]
+      summary: Unirse al comedor (CU-15)
+      responses:
+        '201': { description: Membresía creada, content: { application/json: { schema: { $ref: '#/components/schemas/ComedorResumen' } } } }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { description: Ya es miembro activo, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /comedores/{comedor}/miembros:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    get:
+      tags: [Comedores]
+      summary: Colaboradores del comedor (CU-16) – ADMIN
+      responses:
+        '200': { description: Lista, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Miembro' } } } } } } }
+  /comedores/{comedor}/miembros/{membresia}:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { name: membresia, in: path, required: true, schema: { type: integer } } ]
+    put:
+      tags: [Comedores]
+      summary: Cambiar roles (CU-16) – ADMIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [roles], properties: { roles: { type: array, minItems: 1, items: { $ref: '#/components/schemas/CodigoRol' } } } }
+      responses:
+        '200': { description: Roles actualizados, content: { application/json: { schema: { $ref: '#/components/schemas/Miembro' } } } }
+        '422': { $ref: '#/components/responses/Validacion' }
+    delete:
+      tags: [Comedores]
+      summary: Quitar del comedor (CU-16 FA1) – ADMIN
+      responses:
+        '204': { description: Membresía dada de baja }
+        '422': { description: No se puede quitar al propietario (RN-16), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  # ---------------------------------------------------------------- Stock
+  /comedores/{comedor}/productos:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    get:
+      tags: [Stock]
+      summary: Stock del comedor (CU-21)
+      parameters:
+        - { name: buscar, in: query, schema: { type: string } }
+        - { name: categoria, in: query, schema: { type: integer } }
+        - { name: filtro, in: query, schema: { type: string, enum: [stock_bajo, por_vencer] } }
+        - { $ref: '#/components/parameters/pagina' }
+      responses:
+        '200': { description: Página de productos, content: { application/json: { schema: { $ref: '#/components/schemas/PaginaProductos' } } } }
+    post:
+      tags: [Stock]
+      summary: Alta de producto (CU-18) – STOCK, ADMIN (MENU sin stock inicial)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ProductoEntrada' } } } }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { $ref: '#/components/schemas/Producto' } } } }
+        '409': { description: Código de barras ya cargado en el comedor, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /comedores/{comedor}/productos/{producto}:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { $ref: '#/components/parameters/producto' } ]
+    get:
+      tags: [Stock]
+      summary: Detalle de producto
+      responses:
+        '200': { description: Producto, content: { application/json: { schema: { $ref: '#/components/schemas/Producto' } } } }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    patch:
+      tags: [Stock]
+      summary: Modificar producto (CU-18 FA1; no cambia el stock)
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/ProductoEntrada' } } } }
+      responses:
+        '200': { description: Actualizado, content: { application/json: { schema: { $ref: '#/components/schemas/Producto' } } } }
+    delete:
+      tags: [Stock]
+      summary: Dar de baja (baja lógica, CU-18 FA2)
+      responses:
+        '204': { description: Dado de baja }
+  /comedores/{comedor}/escaneos/{codigo_barras}:
+    parameters:
+      - { $ref: '#/components/parameters/comedor' }
+      - { name: codigo_barras, in: path, required: true, schema: { type: string, pattern: '^[0-9]{8,14}$' } }
+    get:
+      tags: [Stock]
+      summary: Buscar por código de barras – comedor y luego Open Food Facts (CU-19)
+      responses:
+        '200': { description: Resultado del escaneo, content: { application/json: { schema: { $ref: '#/components/schemas/ResultadoEscaneo' } } } }
+  /comedores/{comedor}/productos/{producto}/movimientos:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { $ref: '#/components/parameters/producto' } ]
+    get:
+      tags: [Stock]
+      summary: Historial de movimientos (CU-21)
+      parameters: [ { $ref: '#/components/parameters/pagina' } ]
+      responses:
+        '200': { description: 'Movimientos, más nuevos primero', content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Movimiento' } }, meta: { $ref: '#/components/schemas/Paginacion' } } } } } }
+    post:
+      tags: [Stock]
+      summary: Registrar ingreso, ajuste o merma (CU-20) – STOCK, ADMIN
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/MovimientoEntrada' } } } }
+      responses:
+        '201': { description: Movimiento creado con el saldo nuevo, content: { application/json: { schema: { $ref: '#/components/schemas/Movimiento' } } } }
+        '422': { description: 'Datos inválidos o salida mayor que el stock (RN-18)', content: { application/json: { schema: { $ref: '#/components/schemas/ErrorValidacion' } } } }
+
+  # ---------------------------------------------------------------- Recetas
+  /comedores/{comedor}/recetas:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    get:
+      tags: [Recetas]
+      summary: Recetas activas (CU-01)
+      parameters: [ { name: buscar, in: query, schema: { type: string } } ]
+      responses:
+        '200': { description: Lista, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Receta' } } } } } } }
+    post:
+      tags: [Recetas]
+      summary: Crear receta (CU-01) – MENU, ADMIN, COCINA
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RecetaEntrada' } } } }
+      responses:
+        '201': { description: Creada, content: { application/json: { schema: { $ref: '#/components/schemas/Receta' } } } }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /comedores/{comedor}/recetas/{receta}:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { name: receta, in: path, required: true, schema: { type: integer } } ]
+    get:
+      tags: [Recetas]
+      summary: Receta con ingredientes
+      responses:
+        '200': { description: Receta, content: { application/json: { schema: { $ref: '#/components/schemas/Receta' } } } }
+    put:
+      tags: [Recetas]
+      summary: Modificar receta (CU-01 FA1)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RecetaEntrada' } } } }
+      responses:
+        '200': { description: Actualizada, content: { application/json: { schema: { $ref: '#/components/schemas/Receta' } } } }
+    delete:
+      tags: [Recetas]
+      summary: Desactivar receta (CU-01 FA2)
+      responses:
+        '204': { description: Desactivada }
+
+  # ---------------------------------------------------------------- Programación
+  /comedores/{comedor}/programaciones/simulacion:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    post:
+      tags: [Programación]
+      summary: Vista previa sin guardar – fechas, choques y mercadería necesaria (CU-02 pasos 4 y 5)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ProgramacionEntrada' } } } }
+      responses:
+        '200': { description: Simulación, content: { application/json: { schema: { $ref: '#/components/schemas/SimulacionProgramacion' } } } }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /comedores/{comedor}/programaciones:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    post:
+      tags: [Programación]
+      summary: Programar menú (CU-02 paso 7) – MENU, ADMIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ProgramacionEntrada'
+                - type: object
+                  properties:
+                    si_hay_choque: { type: string, enum: [reemplazar, saltear], description: 'Obligatorio si la simulación informó choques' }
+      responses:
+        '201':
+          description: Programación creada
+          content:
+            application/json:
+              schema: { type: object, properties: { id: { type: integer }, dias_generados: { type: integer }, reemplazados: { type: integer }, salteados: { type: integer } } }
+        '409': { description: Hay choques y no se indicó si_hay_choque, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /comedores/{comedor}/menus:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    get:
+      tags: [Programación]
+      summary: Calendario (CU-22) – menús entre dos fechas
+      parameters:
+        - { name: desde, in: query, required: true, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: true, schema: { type: string, format: date } }
+        - { name: turno, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: Menús, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/MenuResumen' } } } } } } }
+    post:
+      tags: [Cocina]
+      summary: Cocinar sin menú programado (CU-04 FA3) – crea un menú no planificado para hoy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [receta_id, turno_id, porciones], properties: { receta_id: { type: integer }, turno_id: { type: integer }, porciones: { type: integer, minimum: 1 } } }
+      responses:
+        '201': { description: Menú creado, content: { application/json: { schema: { $ref: '#/components/schemas/MenuDelDia' } } } }
+        '409': { description: Ese turno ya tiene menú hoy, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /comedores/{comedor}/menu-del-dia:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    get:
+      tags: [Cocina]
+      summary: Menú del día con cantidades escaladas y stock (CU-03)
+      parameters:
+        - { name: fecha, in: query, description: 'Por defecto, hoy en Buenos Aires', schema: { type: string, format: date } }
+      responses:
+        '200': { description: Menús del día, content: { application/json: { schema: { type: object, properties: { fecha: { type: string, format: date }, data: { type: array, items: { $ref: '#/components/schemas/MenuDelDia' } } } } } } }
+  /comedores/{comedor}/menus/{menu}:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { $ref: '#/components/parameters/menu' } ]
+    get:
+      tags: [Cocina]
+      summary: Detalle de un menú (y su consumo si está confirmado)
+      responses:
+        '200': { description: Menú, content: { application/json: { schema: { $ref: '#/components/schemas/MenuDelDia' } } } }
+    patch:
+      tags: [Programación]
+      summary: Modificar un día (CU-02 FA2) – solo en estado programado
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { receta_id: { type: integer }, porciones_estimadas: { type: integer, minimum: 1 } } }
+      responses:
+        '200': { description: Actualizado, content: { application/json: { schema: { $ref: '#/components/schemas/MenuResumen' } } } }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+  /comedores/{comedor}/menus/{menu}/confirmacion:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { $ref: '#/components/parameters/menu' } ]
+    post:
+      tags: [Cocina]
+      summary: Confirmar menú y descontar stock (CU-04) – COCINA, MENU, ADMIN
+      description: |
+        Idempotente por `clave_idempotencia` (RN-07): si la clave ya se usó, responde 200 con el consumo
+        original y no descuenta de nuevo.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ConfirmacionEntrada' } } } }
+      responses:
+        '201': { description: Confirmado, content: { application/json: { schema: { $ref: '#/components/schemas/Consumo' } } } }
+        '200': { description: Reintento de una confirmación ya grabada, content: { application/json: { schema: { $ref: '#/components/schemas/Consumo' } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /comedores/{comedor}/menus/{menu}/cambio-receta:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { $ref: '#/components/parameters/menu' } ]
+    post:
+      tags: [Cocina]
+      summary: Cambiar la receta del día (CU-04 FA2) – avisa al equipo en el momento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [receta_id, motivo], properties: { receta_id: { type: integer }, motivo: { type: string, maxLength: 255 } } }
+      responses:
+        '200': { description: Menú con la receta nueva, content: { application/json: { schema: { $ref: '#/components/schemas/MenuDelDia' } } } }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+  /comedores/{comedor}/menus/{menu}/no-realizado:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { $ref: '#/components/parameters/menu' } ]
+    post:
+      tags: [Cocina]
+      summary: No se cocinó (CU-04 FA4, CU-08 FA1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [motivo], properties: { motivo: { type: string, maxLength: 255 } } }
+      responses:
+        '200': { description: Menú en estado no_realizado, content: { application/json: { schema: { $ref: '#/components/schemas/MenuResumen' } } } }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+  /comedores/{comedor}/cancelaciones-menus/vista-previa:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    post:
+      tags: [Programación]
+      summary: Qué días se quitarían (CU-02 FA5 paso 3)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CancelacionEntrada' } } } }
+      responses:
+        '200':
+          description: Lista de fechas a quitar
+          content:
+            application/json:
+              schema: { type: object, properties: { cantidad: { type: integer }, desde: { type: string, format: date }, hasta: { type: string, format: date }, fechas: { type: array, items: { type: string, format: date } } } }
+  /comedores/{comedor}/cancelaciones-menus:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    post:
+      tags: [Programación]
+      summary: Quitar menús de varios días (CU-02 FA5, RN-13) – MENU, ADMIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/CancelacionEntrada'
+                - type: object
+                  required: [cantidad_confirmada]
+                  properties:
+                    cantidad_confirmada: { type: integer, description: 'Lo que la persona escribió; debe coincidir con la vista previa' }
+      responses:
+        '201':
+          description: Menús quitados
+          content:
+            application/json:
+              schema: { type: object, properties: { lote: { type: string, format: uuid }, cantidad: { type: integer } } }
+        '422': { description: La cantidad escrita no coincide, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorValidacion' } } } }
+  /comedores/{comedor}/cancelaciones-menus/{lote}:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { name: lote, in: path, required: true, schema: { type: string, format: uuid } } ]
+    delete:
+      tags: [Programación]
+      summary: Deshacer un borrado masivo (CU-02 FA5 paso 6)
+      responses:
+        '200':
+          description: Menús restaurados
+          content:
+            application/json:
+              schema: { type: object, properties: { restaurados: { type: integer }, no_restaurados: { type: array, items: { type: string, format: date }, description: 'Días que ya se volvieron a programar' } } }
+
+  # ---------------------------------------------------------------- Avisos
+  /comedores/{comedor}/avisos:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    get:
+      tags: [Avisos]
+      summary: Mi bandeja de avisos (CU-23)
+      parameters:
+        - { name: solo_no_leidos, in: query, schema: { type: boolean } }
+        - { $ref: '#/components/parameters/pagina' }
+      responses:
+        '200': { description: Avisos, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Aviso' } }, meta: { $ref: '#/components/schemas/Paginacion' } } } } } }
+    post:
+      tags: [Avisos]
+      summary: Enviar aviso manual (CU-24) – todos menos LECTURA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [titulo, mensaje]
+              properties:
+                titulo: { type: string, maxLength: 120 }
+                mensaje: { type: string, maxLength: 1000 }
+                roles: { type: array, items: { $ref: '#/components/schemas/CodigoRol' }, description: 'Vacío = todos' }
+      responses:
+        '201': { description: Enviado, content: { application/json: { schema: { type: object, properties: { id: { type: integer }, destinatarios: { type: integer } } } } } }
+  /comedores/{comedor}/avisos/{aviso}/lectura:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { name: aviso, in: path, required: true, schema: { type: integer } } ]
+    put:
+      tags: [Avisos]
+      summary: Marcar como leído
+      responses:
+        '204': { description: Leído }
+  /comedores/{comedor}/avisos/lectura:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    put:
+      tags: [Avisos]
+      summary: Marcar todos como leídos (CU-23 FA1)
+      responses:
+        '204': { description: Leídos }
+  /comedores/{comedor}/preferencias-avisos:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    get:
+      tags: [Avisos]
+      summary: Mis preferencias de avisos en este comedor (CU-25)
+      responses:
+        '200': { description: Preferencias, content: { application/json: { schema: { $ref: '#/components/schemas/Preferencias' } } } }
+    put:
+      tags: [Avisos]
+      summary: Cambiar mis preferencias (CU-25)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Preferencias' } } } }
+      responses:
+        '200': { description: Guardadas, content: { application/json: { schema: { $ref: '#/components/schemas/Preferencias' } } } }
+
+  # ---------------------------------------------------------------- Post-its
+  /comedores/{comedor}/postits:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    get:
+      tags: [Post-its]
+      summary: Tablero vigente (CU-26)
+      responses:
+        '200': { description: Post-its, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Postit' } } } } } } }
+    post:
+      tags: [Post-its]
+      summary: Pegar un post-it – todos menos LECTURA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [texto]
+              properties:
+                texto: { type: string, maxLength: 300 }
+                color: { type: string, enum: [amarillo, verde, rosa, celeste], default: amarillo }
+                rol_destino: { oneOf: [ { $ref: '#/components/schemas/CodigoRol' }, { type: 'null' } ] }
+                vence_el: { type: [string, 'null'], format: date }
+      responses:
+        '201': { description: Pegado, content: { application/json: { schema: { $ref: '#/components/schemas/Postit' } } } }
+  /comedores/{comedor}/postits/{postit}:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { name: postit, in: path, required: true, schema: { type: integer } } ]
+    delete:
+      tags: [Post-its]
+      summary: Sacar del tablero (archivar; autor o ADMIN)
+      responses:
+        '204': { description: Archivado }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+
+  # ---------------------------------------------------------------- Gastos
+  /comedores/{comedor}/gastos:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    get:
+      tags: [Gastos]
+      summary: Registros de un mes (CU-29) – ADMIN, GASTOS
+      parameters:
+        - { name: anio, in: query, required: true, schema: { type: integer } }
+        - { name: mes, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 12 } }
+      responses:
+        '200': { description: Gastos y donaciones del mes, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Gasto' } } } } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+    post:
+      tags: [Gastos]
+      summary: Registrar gasto o donación en dinero (CU-27) – ADMIN, GASTOS
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/GastoEntrada'
+                - type: object
+                  properties:
+                    foto_comprobante: { type: string, format: binary, description: 'JPG, PNG o WebP, hasta 5 MB (SEG-13)' }
+      responses:
+        '201': { description: Registrado, content: { application/json: { schema: { $ref: '#/components/schemas/Gasto' } } } }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /comedores/{comedor}/gastos/{gasto}:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { name: gasto, in: path, required: true, schema: { type: integer } } ]
+    patch:
+      tags: [Gastos]
+      summary: Corregir (solo mes en curso, CU-27 FA3)
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/GastoEntrada' } } } }
+      responses:
+        '200': { description: Corregido, content: { application/json: { schema: { $ref: '#/components/schemas/Gasto' } } } }
+        '409': { description: El mes ya está cerrado, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    delete:
+      tags: [Gastos]
+      summary: Borrar (solo mes en curso)
+      responses:
+        '204': { description: Borrado }
+  /comedores/{comedor}/gastos/resumen:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    get:
+      tags: [Gastos]
+      summary: Resumen del mes (CU-29) – ADMIN, GASTOS
+      parameters:
+        - { name: anio, in: query, required: true, schema: { type: integer } }
+        - { name: mes, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 12 } }
+      responses:
+        '200': { description: Totales, content: { application/json: { schema: { $ref: '#/components/schemas/ResumenGastos' } } } }
+  /comedores/{comedor}/categorias-gasto:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    get:
+      tags: [Gastos]
+      summary: Categorías del comedor
+      responses:
+        '200': { description: Categorías, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Opcion' } } } } } } }
+    post:
+      tags: [Gastos]
+      summary: Agregar categoría (CU-28) – ADMIN
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [nombre], properties: { nombre: { type: string, maxLength: 50 } } } } } }
+      responses:
+        '201': { description: Creada, content: { application/json: { schema: { $ref: '#/components/schemas/Opcion' } } } }
+  /comedores/{comedor}/categorias-gasto/{categoria}:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { name: categoria, in: path, required: true, schema: { type: integer } } ]
+    patch:
+      tags: [Gastos]
+      summary: Renombrar o desactivar (CU-28) – ADMIN
+      requestBody: { content: { application/json: { schema: { type: object, properties: { nombre: { type: string }, activo: { type: boolean } } } } } }
+      responses:
+        '200': { description: Actualizada, content: { application/json: { schema: { $ref: '#/components/schemas/Opcion' } } } }
+
+  # ---------------------------------------------------------------- Reportes
+  /comedores/{comedor}/reportes/stock:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    get:
+      tags: [Reportes]
+      summary: Reporte de stock (CU-30); csv y xlsx solo STOCK y ADMIN
+      parameters:
+        - { name: desde, in: query, schema: { type: string, format: date } }
+        - { name: hasta, in: query, schema: { type: string, format: date } }
+        - { name: categoria, in: query, schema: { type: integer } }
+        - { name: filtro, in: query, schema: { type: string, enum: [stock_bajo, por_vencer] } }
+        - { name: formato, in: query, schema: { type: string, enum: [json, csv, xlsx], default: json } }
+      responses:
+        '200':
+          description: Reporte (formato de columnas en 07-interfaces.md)
+          content:
+            application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/FilaReporteStock' } } } } }
+            text/csv: { schema: { type: string } }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
+  /comedores/{comedor}/reportes/gastos:
+    parameters: [ { $ref: '#/components/parameters/comedor' } ]
+    get:
+      tags: [Reportes]
+      summary: Exportar gastos y donaciones de un mes (CU-29 FA1) – ADMIN, GASTOS
+      parameters:
+        - { name: anio, in: query, required: true, schema: { type: integer } }
+        - { name: mes, in: query, required: true, schema: { type: integer } }
+        - { name: formato, in: query, required: true, schema: { type: string, enum: [csv, xlsx] } }
+      responses:
+        '200':
+          description: Archivo
+          content:
+            text/csv: { schema: { type: string } }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
+
+components:
+  securitySchemes:
+    token:
+      type: http
+      scheme: bearer
+      description: Token de Laravel Sanctum obtenido en POST /sesiones
+
+  parameters:
+    comedor: { name: comedor, in: path, required: true, description: Id del comedor activo, schema: { type: integer } }
+    producto: { name: producto, in: path, required: true, schema: { type: integer } }
+    menu: { name: menu, in: path, required: true, description: Id de menus_programados, schema: { type: integer } }
+    pagina: { name: pagina, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+
+  responses:
+    Validacion:
+      description: Datos inválidos (mensajes en español)
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorValidacion' } } }
+    NoAutenticado:
+      description: Sin token, token vencido o credenciales incorrectas
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    SinPermiso:
+      description: El rol no permite la acción (SEG-07)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NoEncontrado:
+      description: No existe o no es de un comedor del usuario (SEG-06)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    EstadoInvalido:
+      description: El menú ya no está en estado programado (por ejemplo, otra persona lo confirmó)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    DemasiadosIntentos:
+      description: Límite de intentos superado; ver el encabezado Retry-After
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  schemas:
+    Decimal:
+      type: string
+      pattern: '^-?[0-9]+(\.[0-9]{1,3})?$'
+      description: Número decimal como texto, en la unidad del producto
+      examples: ['7.200']
+    Monto:
+      type: string
+      pattern: '^[0-9]+(\.[0-9]{1,2})?$'
+      examples: ['15000.00']
+    CodigoRol:
+      type: string
+      enum: [ADMIN, MENU, COCINA, STOCK, GASTOS, LECTURA]
+    EstadoMenu:
+      type: string
+      enum: [programado, confirmado, no_realizado, cancelado]
+    Error:
+      type: object
+      required: [mensaje, codigo]
+      properties:
+        mensaje: { type: string, description: 'Texto para mostrar a la persona', examples: ['Este menú ya fue confirmado por Beto a las 13:40'] }
+        codigo: { type: string, description: 'Código estable para que la app decida qué hacer', examples: [menu_ya_confirmado] }
+    ErrorValidacion:
+      type: object
+      required: [mensaje, codigo, errores]
+      properties:
+        mensaje: { type: string, examples: ['Revisá los datos marcados'] }
+        codigo: { type: string, const: datos_invalidos }
+        errores:
+          type: object
+          additionalProperties: { type: array, items: { type: string } }
+          examples: [ { porciones_reales: ['Las porciones tienen que ser mayores que 0.'] } ]
+    Paginacion:
+      type: object
+      properties:
+        pagina: { type: integer }
+        por_pagina: { type: integer }
+        total: { type: integer }
+        ultima_pagina: { type: integer }
+    Opcion:
+      type: object
+      properties: { id: { type: integer }, nombre: { type: string }, activo: { type: boolean } }
+    Rol:
+      type: object
+      properties: { codigo: { $ref: '#/components/schemas/CodigoRol' }, nombre: { type: string }, descripcion: { type: string } }
+    UnidadMedida:
+      type: object
+      properties: { id: { type: integer }, codigo: { type: string }, nombre: { type: string }, entera: { type: boolean } }
+    RegistroEntrada:
+      type: object
+      required: [nombre, apellido, email, password, password_confirmation]
+      properties:
+        nombre: { type: string, maxLength: 80 }
+        apellido: { type: string, maxLength: 80 }
+        email: { type: string, format: email }
+        celular: { type: [string, 'null'], maxLength: 30 }
+        password: { type: string, format: password, minLength: 8 }
+        password_confirmation: { type: string, format: password }
+    Usuario:
+      type: object
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+        apellido: { type: string }
+        email: { type: string, format: email }
+        celular: { type: [string, 'null'] }
+    Sesion:
+      type: object
+      properties:
+        token: { type: string, examples: ['12|Qm9sYS1kZS1lamVtcGxv…'] }
+        vence_si_no_se_usa_en_dias: { type: integer, examples: [30] }
+        usuario: { $ref: '#/components/schemas/Usuario' }
+        comedores: { type: array, items: { $ref: '#/components/schemas/ComedorResumen' } }
+    ComedorResumen:
+      type: object
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+        mis_roles: { type: array, items: { $ref: '#/components/schemas/CodigoRol' } }
+        avisos_sin_leer: { type: integer }
+    ComedorEntrada:
+      type: object
+      required: [nombre, direccion, localidad, provincia]
+      properties:
+        nombre: { type: string, maxLength: 120 }
+        direccion: { type: string, maxLength: 150 }
+        localidad: { type: string, maxLength: 80 }
+        provincia: { type: string, maxLength: 60 }
+        codigo_postal: { type: [string, 'null'], maxLength: 10 }
+        alerta_vencimiento: { type: boolean }
+        dias_aviso_vencimiento: { type: integer, minimum: 1, maximum: 30 }
+    Comedor:
+      allOf:
+        - $ref: '#/components/schemas/ComedorEntrada'
+        - type: object
+          properties:
+            id: { type: integer }
+            soy_propietario: { type: boolean }
+            mis_roles: { type: array, items: { $ref: '#/components/schemas/CodigoRol' } }
+    TurnoEntrada:
+      type: object
+      properties:
+        nombre: { type: string, maxLength: 50 }
+        hora: { type: [string, 'null'], pattern: '^[0-2][0-9]:[0-5][0-9]$' }
+        modalidad: { type: string, enum: [en_local, vianda] }
+        orden: { type: integer }
+        activo: { type: boolean }
+    Turno:
+      allOf:
+        - $ref: '#/components/schemas/TurnoEntrada'
+        - type: object
+          properties: { id: { type: integer } }
+    Invitacion:
+      type: object
+      properties:
+        id: { type: integer }
+        codigo: { type: string, examples: ['K7P2QX9M'] }
+        link: { type: string, format: uri, examples: ['https://coco.example/unirse/K7P2QX9M'] }
+        rol: { $ref: '#/components/schemas/CodigoRol' }
+        email: { type: [string, 'null'] }
+        vence_at: { type: string, format: date-time }
+    Miembro:
+      type: object
+      properties:
+        membresia_id: { type: integer }
+        usuario: { $ref: '#/components/schemas/Usuario' }
+        roles: { type: array, items: { $ref: '#/components/schemas/CodigoRol' } }
+        es_propietario: { type: boolean }
+    ProductoEntrada:
+      type: object
+      required: [nombre, categoria_id, unidad_medida_id, stock_minimo]
+      properties:
+        nombre: { type: string, maxLength: 120 }
+        marca: { type: [string, 'null'], maxLength: 80 }
+        categoria_id: { type: integer }
+        unidad_medida_id: { type: integer, description: 'No se puede cambiar si el producto ya tiene movimientos' }
+        codigo_barras: { type: [string, 'null'], maxLength: 20 }
+        stock_minimo: { $ref: '#/components/schemas/Decimal' }
+        stock_inicial: { $ref: '#/components/schemas/Decimal' }
+        fecha_vencimiento: { type: [string, 'null'], format: date }
+        origen: { type: string, enum: [manual, open_food_facts] }
+    Producto:
+      type: object
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+        marca: { type: [string, 'null'] }
+        categoria: { $ref: '#/components/schemas/Opcion' }
+        unidad: { $ref: '#/components/schemas/UnidadMedida' }
+        codigo_barras: { type: [string, 'null'] }
+        stock_actual: { $ref: '#/components/schemas/Decimal' }
+        stock_minimo: { $ref: '#/components/schemas/Decimal' }
+        fecha_vencimiento: { type: [string, 'null'], format: date }
+        indicador: { type: string, enum: [normal, bajo, sin_stock] }
+        por_vencer: { type: boolean }
+    PaginaProductos:
+      type: object
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/Producto' } }
+        meta: { $ref: '#/components/schemas/Paginacion' }
+    ResultadoEscaneo:
+      type: object
+      description: Resultado de CU-19. Si `encontrado_en` es `comedor`, viene `producto`; si es `open_food_facts`, viene `sugerencia`.
+      properties:
+        codigo_barras: { type: string }
+        encontrado_en: { type: string, enum: [comedor, open_food_facts, ninguno] }
+        producto: { oneOf: [ { $ref: '#/components/schemas/Producto' }, { type: 'null' } ] }
+        sugerencia:
+          oneOf:
+            - type: 'null'
+            - type: object
+              properties:
+                nombre: { type: [string, 'null'] }
+                marca: { type: [string, 'null'] }
+                categoria_id_sugerida: { type: [integer, 'null'] }
+                cantidad_envase: { type: [string, 'null'], examples: ['1 kg'] }
+                fuente: { type: string, const: 'Open Food Facts (ODbL)' }
+    MovimientoEntrada:
+      type: object
+      required: [tipo]
+      properties:
+        tipo: { type: string, enum: [compra, donacion, ajuste, merma] }
+        cantidad: { $ref: '#/components/schemas/Decimal', description: 'Positiva. En ajuste no se usa: se envía cantidad_contada' }
+        cantidad_contada: { $ref: '#/components/schemas/Decimal' }
+        fecha_vencimiento: { type: [string, 'null'], format: date }
+        observacion: { type: [string, 'null'], maxLength: 255, description: 'Obligatoria en ajuste y merma' }
+    Movimiento:
+      type: object
+      properties:
+        id: { type: integer }
+        tipo: { type: string, enum: [inicial, compra, donacion, consumo, ajuste, merma] }
+        cantidad: { $ref: '#/components/schemas/Decimal' }
+        saldo_resultante: { $ref: '#/components/schemas/Decimal' }
+        usuario: { type: string }
+        observacion: { type: [string, 'null'] }
+        menu: { type: [string, 'null'], description: 'Si fue un consumo: "Arroz con pollo – Almuerzo 16/12"' }
+        fecha_hora: { type: string, format: date-time }
+    RecetaEntrada:
+      type: object
+      required: [nombre, porciones_base, ingredientes]
+      properties:
+        nombre: { type: string, maxLength: 120 }
+        descripcion: { type: [string, 'null'] }
+        porciones_base: { type: integer, minimum: 1 }
+        ingredientes:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [producto_id, cantidad]
+            properties: { producto_id: { type: integer }, cantidad: { $ref: '#/components/schemas/Decimal' } }
+    Receta:
+      type: object
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+        descripcion: { type: [string, 'null'] }
+        porciones_base: { type: integer }
+        ingredientes:
+          type: array
+          items:
+            type: object
+            properties: { producto_id: { type: integer }, producto: { type: string }, unidad: { type: string }, cantidad: { $ref: '#/components/schemas/Decimal' } }
+    ProgramacionEntrada:
+      type: object
+      required: [receta_id, turno_id, porciones_estimadas, fecha_desde, fecha_hasta, dias_semana]
+      properties:
+        receta_id: { type: integer }
+        turno_id: { type: integer }
+        porciones_estimadas: { type: integer, minimum: 1 }
+        fecha_desde: { type: string, format: date }
+        fecha_hasta: { type: string, format: date }
+        dias_semana:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: { type: string, enum: [lun, mar, mie, jue, vie, sab, dom] }
+    SimulacionProgramacion:
+      type: object
+      properties:
+        fechas: { type: array, items: { type: string, format: date } }
+        choques:
+          type: array
+          items:
+            type: object
+            properties: { fecha: { type: string, format: date }, receta_actual: { type: string }, estado: { $ref: '#/components/schemas/EstadoMenu' }, se_puede_reemplazar: { type: boolean } }
+        necesidades:
+          type: array
+          items:
+            type: object
+            properties:
+              producto: { type: string }
+              unidad: { type: string }
+              necesario: { $ref: '#/components/schemas/Decimal' }
+              stock_actual: { $ref: '#/components/schemas/Decimal' }
+              semaforo: { type: string, enum: [verde, amarillo, rojo] }
+    MenuResumen:
+      type: object
+      properties:
+        id: { type: integer }
+        fecha: { type: string, format: date }
+        turno: { type: string }
+        receta: { type: string }
+        porciones_estimadas: { type: integer }
+        estado: { $ref: '#/components/schemas/EstadoMenu' }
+        sin_confirmar: { type: boolean, description: 'Fecha pasada y todavía programado' }
+        cambiado: { type: boolean }
+        no_planificado: { type: boolean }
+    MenuDelDia:
+      allOf:
+        - $ref: '#/components/schemas/MenuResumen'
+        - type: object
+          properties:
+            receta_id: { type: integer }
+            receta_original: { type: [string, 'null'] }
+            motivo_cambio: { type: [string, 'null'] }
+            ingredientes:
+              type: array
+              items:
+                type: object
+                properties:
+                  producto_id: { type: integer }
+                  producto: { type: string }
+                  unidad: { type: string }
+                  cantidad_teorica: { $ref: '#/components/schemas/Decimal' }
+                  stock_actual: { $ref: '#/components/schemas/Decimal' }
+                  semaforo: { type: string, enum: [verde, amarillo, rojo] }
+                  por_vencer: { type: boolean }
+            acciones_permitidas:
+              type: array
+              description: 'Lo que el usuario puede hacer según su rol y el estado (la app muestra solo esos botones)'
+              items: { type: string, enum: [confirmar, cambiar_receta, no_realizado, editar, quitar] }
+            consumo: { oneOf: [ { $ref: '#/components/schemas/Consumo' }, { type: 'null' } ] }
+    ConfirmacionEntrada:
+      type: object
+      required: [clave_idempotencia, porciones_reales, lineas]
+      properties:
+        clave_idempotencia: { type: string, format: uuid, description: 'UUID generado por la app antes de enviar; se reusa en los reintentos' }
+        porciones_reales: { type: integer, minimum: 1 }
+        motivo: { type: [string, 'null'], maxLength: 255, description: 'Obligatorio si hay cambio según RN-08' }
+        confirmar_sin_stock: { type: boolean, default: false, description: 'true = "Confirmar igual" de CU-04 E1' }
+        lineas:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [producto_id, cantidad_real]
+            properties: { producto_id: { type: integer }, cantidad_real: { $ref: '#/components/schemas/Decimal' } }
+    Consumo:
+      type: object
+      properties:
+        id: { type: integer }
+        menu_id: { type: integer }
+        porciones_reales: { type: integer }
+        confirmado_por: { type: string }
+        confirmado_at: { type: string, format: date-time }
+        hubo_cambio: { type: boolean }
+        lineas:
+          type: array
+          items:
+            type: object
+            properties:
+              producto: { type: string }
+              unidad: { type: string }
+              cantidad_teorica: { oneOf: [ { $ref: '#/components/schemas/Decimal' }, { type: 'null' } ] }
+              cantidad_real: { $ref: '#/components/schemas/Decimal' }
+              cantidad_descontada: { $ref: '#/components/schemas/Decimal' }
+              cantidad_sin_stock: { $ref: '#/components/schemas/Decimal' }
+              stock_resultante: { $ref: '#/components/schemas/Decimal' }
+        avisos_generados: { type: array, items: { type: string }, examples: [ [stock_bajo, sin_stock, menu_cambiado] ] }
+    CancelacionEntrada:
+      type: object
+      required: [menu_id, alcance]
+      properties:
+        menu_id: { type: integer, description: 'El menú desde el que se pidió quitar' }
+        alcance: { type: string, enum: [solo_este, toda_la_carga, receta_y_turno_futuros] }
+    Aviso:
+      type: object
+      properties:
+        id: { type: integer }
+        tipo: { type: string, enum: [stock_bajo, sin_stock, diferencia_stock, por_vencer, menu_cambiado, menu_no_realizado, menu_sin_confirmar, manual] }
+        titulo: { type: string }
+        mensaje: { type: string }
+        producto_id: { type: [integer, 'null'] }
+        menu_id: { type: [integer, 'null'] }
+        autor: { type: [string, 'null'], description: 'null = Sistema' }
+        leido: { type: boolean }
+        cerrado: { type: boolean }
+        fecha_hora: { type: string, format: date-time }
+    Preferencias:
+      type: object
+      description: Un valor por tipo de aviso automático que corresponde a mis roles
+      properties:
+        avisos:
+          type: array
+          items:
+            type: object
+            properties:
+              tipo: { type: string }
+              activo: { type: boolean }
+              bloqueado_por_comedor: { type: boolean, description: 'true si el admin apagó el aviso de vencimiento para el comedor' }
+    Postit:
+      type: object
+      properties:
+        id: { type: integer }
+        texto: { type: string }
+        color: { type: string }
+        autor: { type: string }
+        rol_destino: { oneOf: [ { $ref: '#/components/schemas/CodigoRol' }, { type: 'null' } ] }
+        vence_el: { type: [string, 'null'], format: date }
+        puedo_archivar: { type: boolean }
+        fecha_hora: { type: string, format: date-time }
+    GastoEntrada:
+      type: object
+      required: [tipo, fecha, monto]
+      properties:
+        tipo: { type: string, enum: [gasto, donacion], description: 'Solo dinero: la mercadería donada se carga en Stock' }
+        categoria_id: { type: [integer, 'null'], description: 'Obligatoria en gastos' }
+        fecha: { type: string, format: date }
+        monto: { $ref: '#/components/schemas/Monto' }
+        donante: { type: [string, 'null'], maxLength: 120 }
+        descripcion: { type: [string, 'null'], maxLength: 150 }
+    Gasto:
+      allOf:
+        - $ref: '#/components/schemas/GastoEntrada'
+        - type: object
+          properties:
+            id: { type: integer }
+            categoria: { type: [string, 'null'] }
+            tiene_comprobante: { type: boolean }
+            registrado_por: { type: string }
+            editable: { type: boolean }
+    ResumenGastos:
+      type: object
+      properties:
+        anio: { type: integer }
+        mes: { type: integer }
+        total_gastado: { $ref: '#/components/schemas/Monto' }
+        total_donado: { $ref: '#/components/schemas/Monto' }
+        por_categoria:
+          type: array
+          items:
+            type: object
+            properties: { categoria: { type: string }, total: { $ref: '#/components/schemas/Monto' }, porcentaje: { type: number } }
+    FilaReporteStock:
+      type: object
+      properties:
+        producto: { type: string }
+        categoria: { type: string }
+        unidad: { type: string }
+        stock_actual: { $ref: '#/components/schemas/Decimal' }
+        stock_minimo: { $ref: '#/components/schemas/Decimal' }
+        estado: { type: string, enum: [normal, bajo, sin_stock] }
+        vencimiento: { type: [string, 'null'], format: date }
+        ingresos_compra: { $ref: '#/components/schemas/Decimal' }
+        ingresos_donacion: { $ref: '#/components/schemas/Decimal' }
+        consumos: { $ref: '#/components/schemas/Decimal' }
+        ajustes_y_mermas: { $ref: '#/components/schemas/Decimal' }
+        diferencias_sin_stock: { $ref: '#/components/schemas/Decimal' }
