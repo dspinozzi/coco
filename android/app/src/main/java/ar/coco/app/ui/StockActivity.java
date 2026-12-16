@@ -32,6 +32,7 @@ import ar.coco.app.api.Respuesta;
 import ar.coco.app.api.modelos.Lista;
 import ar.coco.app.api.modelos.Producto;
 import ar.coco.app.api.modelos.ResultadoEscaneo;
+import ar.coco.app.util.PermisoRedLocal;
 import ar.coco.app.util.Preferencias;
 
 /**
@@ -79,6 +80,8 @@ public class StockActivity extends AppCompatActivity {
         setContentView(R.layout.activity_stock);
         Barra.preparar(this, getString(R.string.stock), false);
         Barra.conComedor(this);
+        // Por si la sesión venía abierta y no se pasó por la pantalla de ingreso.
+        PermisoRedLocal.pedirSiHaceFalta(this);
 
         cargando = findViewById(R.id.cargando);
         vacio = findViewById(R.id.vacio);

@@ -123,6 +123,7 @@ en descargar el lector (necesita internet esa vez; después funciona sin él).
 | Síntoma | Causa probable |
 |---|---|
 | "No se pudo conectar con CoCo…" | La dirección del servidor está mal, `php artisan serve` no tiene `--host=0.0.0.0`, o el firewall bloquea el puerto 8000. Probar primero la URL `/api/v1/estado` en el navegador del celular. |
+| "No se pudo conectar…" en la app, pero el navegador del celular sí llega a la PC | En Android 17 la app necesita el permiso **Dispositivos cercanos / red local**. Al abrir la app aparece el cartel: tocar **Permitir**. Si se rechazó, *Ajustes → Aplicaciones → CoCo → Permisos*. Revisar también que no haya una VPN activa en el celular. |
 | Error de compilación en Android Studio | Copiar el mensaje de la pestaña **Build** y pasármelo. La app se escribió sin poder compilarla en el entorno de Claude, así que puede haber algún detalle a corregir. |
 | La app se cierra sola | Pestaña **Logcat** de Android Studio, filtrar por `ar.coco.app`, y pasarme las líneas rojas. |
 | El escáner dice que no está disponible | Actualizar "Servicios de Google Play" desde Play Store y esperar un minuto con wifi. |

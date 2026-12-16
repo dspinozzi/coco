@@ -23,6 +23,7 @@ import ar.coco.app.api.modelos.ComedorResumen;
 import ar.coco.app.api.modelos.ErrorApi;
 import ar.coco.app.api.modelos.PedidoSesion;
 import ar.coco.app.api.modelos.Sesion;
+import ar.coco.app.util.PermisoRedLocal;
 import ar.coco.app.util.Preferencias;
 
 /**
@@ -70,6 +71,8 @@ public class IngresoActivity extends AppCompatActivity {
         textoServidor = findViewById(R.id.textoServidor);
 
         mostrarServidor();
+        // Android 17+: sin este permiso la app no llega a la PC de la demo.
+        PermisoRedLocal.pedirSiHaceFalta(this);
         botonIngresar.setOnClickListener(v -> ingresar());
         findViewById(R.id.botonServidor).setOnClickListener(v -> pedirServidor());
     }

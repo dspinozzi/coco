@@ -10,6 +10,10 @@
          pide: el lector de códigos de Google la maneja por su cuenta. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Android 17+: permiso para hablar con equipos de la red de la casa
+         (en la demo, la PC con "php artisan serve"). Ver PermisoRedLocal. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
     <!--
         networkSecurityConfig: permite http (sin "s") para la demo con
         "php artisan serve" en la PC. En un servidor real se usa https.
