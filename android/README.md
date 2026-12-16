@@ -50,7 +50,7 @@ se regeneran solos o que dependen de cada PC.
 `gradlew` (el script de Gradle para Linux/Mac y para GitHub Actions) está
 marcado como ejecutable en Git, así se puede compilar la app fuera de Windows.
 
-## Qué hace la app (Etapa 4)
+## Qué hace la app (Etapas 4 y 5)
 
 | Pantalla | Clase | Qué hace |
 |---|---|---|
@@ -63,9 +63,9 @@ marcado como ejecutable en Git, así se puede compilar la app fuera de Windows.
 | M-07 Ficha | `ui/ProductoActivity` | Stock, mínimo, vencimiento e historial. Botones Ingreso, Merma y Ajuste (roles STOCK y ADMIN). |
 | M-08 Movimiento | `ui/MovimientoActivity` | Ingreso (compra o donación, con vencimiento opcional), merma o ajuste por conteo. |
 | M-09 Alta | `ui/AltaProductoActivity` | Alta a mano o después de escanear, con los datos sugeridos por Open Food Facts. |
+| M-14 Avisos | `ui/AvisosActivity` | Bandeja con los no leídos primero (punto azul y fondo celeste). Al tocar un aviso se marca leído y abre la ficha del producto o el día del menú en Hoy. Botón **Enviar un aviso** (a todo el equipo; menos solo lectura). En ⋮: **Marcar todos como leídos** y **Mis avisos** (M-16, casillas por tipo de aviso). Se entra con la campana de arriba, que muestra cuántos hay sin leer. |
 
-El resto de las pantallas (cocina, avisos, post-its, gastos) llega en las
-Etapas 5 y 6. La estructura del código está explicada en
+El resto de las pantallas (post-its, gastos) llega en la Etapa 6. La estructura del código está explicada en
 [07-arquitectura.md](../docs/entregables/07-arquitectura.md#app-android).
 
 **Escaneo:** se usa el *Google code scanner* de ML Kit. La pantalla de la
@@ -119,6 +119,10 @@ en descargar el lector (necesita internet esa vez; después funciona sin él).
 - [ ] Escanear un producto real de la alacena que **no** esté cargado → se abre el alta con nombre y marca de Open Food Facts.
 - [ ] Guardarlo, y escanearlo de nuevo → ahora abre su ficha.
 - [ ] Ingresar con `marta@demo.coco` (rol COCINA) → ve el stock pero no aparecen los botones para cargar.
+- [ ] Campana de arriba: muestra el número de avisos sin leer. Tocarla → bandeja.
+- [ ] Tocar un aviso de stock bajo → abre la ficha del producto; al volver, ya no tiene el punto azul.
+- [ ] **Enviar un aviso** con título y mensaje → en la web, con otro usuario, aparece en la campana.
+- [ ] ⋮ → **Mis avisos** → apagar "Por vencer" y guardar.
 - [ ] Menú ⋮ → **Salir** → vuelve al ingreso.
 
 ### Si algo falla

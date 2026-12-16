@@ -54,6 +54,15 @@
     @endisset
 
     <div class="usuario">
+        @isset($comedorActual)
+            {{-- Campana con la cantidad de avisos sin leer (CU-23). --}}
+            @php($sinLeer = app(\App\Servicios\ServicioAvisos::class)->noLeidos($comedorActual, auth()->user()))
+            <a href="{{ route('comedores.avisos.index', $comedorActual) }}" aria-label="Avisos{{ $sinLeer ? ": {$sinLeer} sin leer" : '' }}"
+               @class(['campana', 'activo' => request()->routeIs('comedores.avisos.*')])>
+                <x-icono nombre="bell" />
+                @if ($sinLeer > 0)<span class="contador">{{ $sinLeer > 99 ? '99+' : $sinLeer }}</span>@endif
+            </a>
+        @endisset
         <a href="{{ route('comedores.index') }}">Mis comedores</a>
         <span>{{ auth()->user()->nombre }}</span>
         <form method="POST" action="{{ route('logout') }}">

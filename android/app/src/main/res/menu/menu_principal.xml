@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Menú de los tres puntitos de la barra superior. -->
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<!--
+    Menú de la barra superior: la campana de avisos (siempre visible) y las
+    opciones de los tres puntitos.
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/menuAvisos"
+        android:title="@string/avisos"
+        app:actionLayout="@layout/accion_campana"
+        app:showAsAction="always" />
     <item android:id="@+id/menuCambiarComedor" android:title="@string/cambiar_comedor" />
     <item android:id="@+id/menuAcercaDe" android:title="@string/acerca_de" />
     <item android:id="@+id/menuSalir" android:title="@string/salir" />

@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Membresia;
+use App\Servicios\ServicioAvisos;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -20,8 +21,8 @@ class ComedorResumenResource extends JsonResource
             'id' => $this->comedor->id,
             'nombre' => $this->comedor->nombre,
             'mis_roles' => $this->codigosDeRol(),
-            // La bandeja de avisos llega en la Etapa 6; hasta entonces, 0.
-            'avisos_sin_leer' => 0,
+            // Número de la campana en la lista de comedores (CU-23).
+            'avisos_sin_leer' => app(ServicioAvisos::class)->noLeidos($this->comedor, $this->usuario),
         ];
     }
 }

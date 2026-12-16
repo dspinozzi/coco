@@ -15,5 +15,7 @@ public class Lista<T> {
         public int por_pagina;
         public int total;
         public int ultima_pagina;
+        /** Solo en la bandeja de avisos: el número de la campana (avisos sin leer). */
+        public int no_leidos;
     }
 }

@@ -84,6 +84,8 @@ class ServicioStock
     public function darDeBaja(Producto $producto): void
     {
         $producto->forceFill(['activo' => false])->save();
+        // Un producto dado de baja no sigue avisando stock bajo.
+        ServicioAvisos::sinFallar(fn () => app(ServicioAvisos::class)->revisarStock($producto->id));
     }
 
     /**
@@ -174,6 +176,12 @@ class ServicioStock
             'stock_actual' => Cantidad::aTexto($saldoNuevo),
             'fecha_vencimiento' => $fecha,
         ])->save();
+
+        // CU-05: la alerta de stock se revisa recién cuando la transacción se
+        // grabó (afterCommit). Si la transacción falla, no se avisa nada; y si
+        // el aviso falla, el movimiento ya quedó guardado.
+        $productoId = $producto->id;
+        DB::afterCommit(fn () => ServicioAvisos::sinFallar(fn () => app(ServicioAvisos::class)->revisarStock($productoId)));
 
         return $movimiento;
     }
