@@ -42,6 +42,12 @@ class Notificacion extends Model
         return $this->belongsTo(Usuario::class, 'creada_por');
     }
 
+    /** Menú del aviso (cambio, no realizado o sin confirmar), para saber su fecha. */
+    public function menu(): BelongsTo
+    {
+        return $this->belongsTo(MenuProgramado::class, 'menu_programado_id');
+    }
+
     /** Personas a las que les llegó, con la fecha de lectura en la pivote. */
     public function destinatarios(): BelongsToMany
     {

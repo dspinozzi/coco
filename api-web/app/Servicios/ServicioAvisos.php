@@ -319,7 +319,7 @@ class ServicioAvisos
             ->where('notificaciones.comedor_id', $comedor->id)
             ->when($soloNoLeidos, fn ($q) => $q->whereNull('d.leida_at'))
             ->select('notificaciones.*', 'd.leida_at')
-            ->with('autor')
+            ->with(['autor', 'menu'])
             ->orderByRaw('CASE WHEN d.leida_at IS NULL THEN 0 ELSE 1 END')
             ->orderByRaw('COALESCE(notificaciones.actualizada_at, notificaciones.created_at) DESC')
             ->orderByDesc('notificaciones.id');

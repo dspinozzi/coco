@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Opciones de la bandeja de avisos (M-14): van en los tres puntitos. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/menuLeerTodos" android:title="@string/marcar_todos_leidos" />
+    <item android:id="@+id/menuMisAvisos" android:title="@string/mis_avisos" />
+</menu>

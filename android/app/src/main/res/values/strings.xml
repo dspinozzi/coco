@@ -105,4 +105,23 @@
     <string name="semana_anterior">Semana anterior</string>
     <string name="semana_siguiente">Semana siguiente</string>
     <string name="sin_menus_semana">No hay menús programados esta semana.</string>
+
+    <!-- Avisos (CU-23 a CU-25) -->
+    <string name="avisos">Avisos</string>
+    <string name="avisos_sin_leer">Avisos: %d sin leer</string>
+    <string name="sin_avisos">No tenés avisos.</string>
+    <string name="ver_mas">Ver más</string>
+    <string name="marcar_todos_leidos">Marcar todos como leídos</string>
+    <string name="todos_leidos">Todos los avisos quedaron como leídos.</string>
+    <string name="mis_avisos">Mis avisos</string>
+    <string name="mis_avisos_ayuda">Elegí qué avisos automáticos querés recibir. Los avisos que manda una persona te llegan siempre.</string>
+    <string name="apagado_para_el_comedor">Apagado para todo el comedor</string>
+    <string name="preferencias_guardadas">Listo, se guardaron tus avisos.</string>
+    <string name="enviar_aviso">Enviar un aviso</string>
+    <string name="enviar_aviso_ayuda">Le llega a todo el equipo del comedor.</string>
+    <string name="titulo">Título</string>
+    <string name="mensaje">Mensaje</string>
+    <string name="enviar">Enviar</string>
+    <string name="completar_titulo_y_mensaje">Escribí el título y el mensaje.</string>
+    <string name="aviso_enviado">Aviso enviado a %d personas.</string>
 </resources>

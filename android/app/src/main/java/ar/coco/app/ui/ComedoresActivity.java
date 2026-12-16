@@ -86,6 +86,7 @@ public class ComedoresActivity extends AppCompatActivity {
     public boolean onCreateOptionsMenu(android.view.Menu menu) {
         getMenuInflater().inflate(R.menu.menu_principal, menu);
         menu.findItem(R.id.menuCambiarComedor).setVisible(false); // ya estamos acá
+        menu.findItem(R.id.menuAvisos).setVisible(false); // los avisos son de un comedor: todavía no se eligió
         return true;
     }
 

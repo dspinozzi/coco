@@ -55,6 +55,7 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.StockActivity" android:exported="false" />
+        <activity android:name=".ui.AvisosActivity" android:exported="false" />
         <activity android:name=".ui.ProductoActivity" android:exported="false" />
         <activity
             android:name=".ui.MovimientoActivity"

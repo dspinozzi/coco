@@ -63,6 +63,9 @@ public class HoyActivity extends AppCompatActivity {
 
     private static final String ESTADO_FECHA = "fecha";
 
+    /** Fecha "AAAA-MM-DD" para abrir otro día (por ejemplo, desde un aviso de menú sin confirmar). */
+    static final String EXTRA_FECHA = "fecha";
+
     private Preferencias preferencias;
     private LinearLayout contenedor;
     private TextView vacio;
@@ -84,6 +87,8 @@ public class HoyActivity extends AppCompatActivity {
         }
         if (savedInstanceState != null && savedInstanceState.getString(ESTADO_FECHA) != null) {
             fecha = LocalDate.parse(savedInstanceState.getString(ESTADO_FECHA));
+        } else if (getIntent().getStringExtra(EXTRA_FECHA) != null) {
+            fecha = LocalDate.parse(getIntent().getStringExtra(EXTRA_FECHA));
         }
 
         setContentView(R.layout.activity_hoy);
@@ -115,6 +120,7 @@ public class HoyActivity extends AppCompatActivity {
         super.onResume();
         if (preferencias.hayComedor()) {
             Barra.conComedor(this);
+            invalidateOptionsMenu(); // vuelve a pedir el número de la campana
             cargar();
         }
     }
@@ -442,6 +448,7 @@ public class HoyActivity extends AppCompatActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_principal, menu);
+        Barra.campana(this, menu);
         return true;
     }
 

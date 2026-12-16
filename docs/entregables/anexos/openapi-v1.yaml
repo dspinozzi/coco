@@ -626,7 +626,18 @@ paths:
         - { name: solo_no_leidos, in: query, schema: { type: boolean } }
         - { $ref: '#/components/parameters/pagina' }
       responses:
-        '200': { description: Avisos, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Aviso' } }, meta: { $ref: '#/components/schemas/Paginacion' } } } } } }
+        '200':
+          description: Avisos (primero los no leídos)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Aviso' } }
+                  meta:
+                    allOf:
+                      - { $ref: '#/components/schemas/Paginacion' }
+                      - { type: object, properties: { no_leidos: { type: integer, description: 'Número de la campana' } } }
     post:
       tags: [Avisos]
       summary: Enviar aviso manual (CU-24) – todos menos LECTURA
@@ -1211,6 +1222,7 @@ components:
         mensaje: { type: string }
         producto_id: { type: [integer, 'null'] }
         menu_id: { type: [integer, 'null'] }
+        menu_fecha: { type: [string, 'null'], format: date, description: 'Fecha del menú, para abrir ese día en Hoy' }
         autor: { type: [string, 'null'], description: 'null = Sistema' }
         leido: { type: boolean }
         cerrado: { type: boolean }
@@ -1225,8 +1237,9 @@ components:
             type: object
             properties:
               tipo: { type: string }
+              nombre: { type: string, description: 'Solo en la respuesta: nombre para mostrar' }
               activo: { type: boolean }
-              bloqueado_por_comedor: { type: boolean, description: 'true si el admin apagó el aviso de vencimiento para el comedor' }
+              bloqueado_por_comedor: { type: boolean, description: 'Solo en la respuesta: true si el admin apagó ese aviso para todo el comedor (vencimiento o menú sin confirmar)' }
     Postit:
       type: object
       properties:

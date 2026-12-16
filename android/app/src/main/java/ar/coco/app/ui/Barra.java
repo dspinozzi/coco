@@ -1,9 +1,11 @@
 package ar.coco.app.ui;
 
 import android.content.Intent;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -16,6 +18,10 @@ import com.google.android.material.appbar.MaterialToolbar;
 
 import ar.coco.app.R;
 import ar.coco.app.api.ClienteApi;
+import ar.coco.app.api.Respuesta;
+import ar.coco.app.api.modelos.Aviso;
+import ar.coco.app.api.modelos.ErrorApi;
+import ar.coco.app.api.modelos.Lista;
 import ar.coco.app.util.Preferencias;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -23,8 +29,8 @@ import retrofit2.Response;
 
 /**
  * Lo que comparten todas las pantallas en la barra superior: el título, la
- * flecha para volver y el menú de los tres puntitos (cambiar de comedor,
- * acerca de, salir). Se junta acá para no repetirlo en cada pantalla.
+ * flecha para volver, la campana de avisos y el menú de los tres puntitos
+ * (cambiar de comedor, acerca de, salir). Se junta acá para no repetirlo en cada pantalla.
  */
 final class Barra {
 
@@ -85,11 +91,55 @@ final class Barra {
         }
     }
 
+    /**
+     * Prepara la campana de avisos (CU-23) del menú ya inflado: la hace
+     * tocable y pide al servidor cuántos avisos sin leer hay para mostrar el
+     * número. Se llama desde onCreateOptionsMenu de las pantallas principales;
+     * como cada una llama a invalidateOptionsMenu() en onResume, el número se
+     * actualiza al volver de la bandeja.
+     *
+     * Si no hay conexión, la campana queda sin número y no se muestra ningún
+     * error: no es lo importante de la pantalla.
+     */
+    static void campana(AppCompatActivity pantalla, Menu menu) {
+        MenuItem item = menu.findItem(R.id.menuAvisos);
+        if (item == null || item.getActionView() == null) return;
+        View vista = item.getActionView();
+        TextView contador = vista.findViewById(R.id.contador);
+        vista.setOnClickListener(v -> pantalla.startActivity(new Intent(pantalla, AvisosActivity.class)));
+        vista.setContentDescription(pantalla.getString(R.string.avisos));
+
+        Preferencias preferencias = new Preferencias(pantalla);
+        if (!preferencias.hayComedor()) return;
+        // solo_no_leidos=1: la página viene casi vacía; lo que interesa es meta.no_leidos.
+        ClienteApi.crear(pantalla).avisos(preferencias.comedorId(), 1, 1)
+                .enqueue(new Respuesta<Lista<Aviso>>(pantalla) {
+                    @Override
+                    protected void exito(Lista<Aviso> lista) {
+                        int cantidad = lista.meta == null ? 0 : lista.meta.no_leidos;
+                        contador.setVisibility(cantidad > 0 ? View.VISIBLE : View.GONE);
+                        contador.setText(cantidad > 99 ? "99+" : String.valueOf(cantidad));
+                        vista.setContentDescription(cantidad > 0
+                                ? pantalla.getString(R.string.avisos_sin_leer, cantidad)
+                                : pantalla.getString(R.string.avisos));
+                    }
+
+                    @Override
+                    protected void error(ErrorApi error) {
+                        // En silencio: ver arriba.
+                    }
+                });
+    }
+
     /** Atiende las opciones comunes. Devuelve true si la opción era una de ellas. */
     static boolean alElegirDelMenu(AppCompatActivity pantalla, MenuItem opcion) {
         int id = opcion.getItemId();
         if (id == android.R.id.home) {
             pantalla.finish(); // flecha ←
+            return true;
+        }
+        if (id == R.id.menuAvisos) {
+            pantalla.startActivity(new Intent(pantalla, AvisosActivity.class));
             return true;
         }
         if (id == R.id.menuCambiarComedor) {

@@ -1,5 +1,6 @@
 package ar.coco.app.api;
 
+import ar.coco.app.api.modelos.Aviso;
 import ar.coco.app.api.modelos.Catalogos;
 import ar.coco.app.api.modelos.ComedorResumen;
 import ar.coco.app.api.modelos.Consumo;
@@ -7,10 +8,12 @@ import ar.coco.app.api.modelos.Lista;
 import ar.coco.app.api.modelos.MenuDelDia;
 import ar.coco.app.api.modelos.MenuResumen;
 import ar.coco.app.api.modelos.MenusDelDia;
+import ar.coco.app.api.modelos.PedidoAviso;
 import ar.coco.app.api.modelos.PedidoCambioReceta;
 import ar.coco.app.api.modelos.PedidoConfirmacion;
 import ar.coco.app.api.modelos.PedidoMotivo;
 import ar.coco.app.api.modelos.PedidoSinProgramar;
+import ar.coco.app.api.modelos.PreferenciaAviso;
 import ar.coco.app.api.modelos.RecetaResumen;
 import ar.coco.app.api.modelos.Turno;
 import ar.coco.app.api.modelos.Movimiento;
@@ -25,6 +28,7 @@ import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
@@ -113,4 +117,25 @@ public interface ApiCoco {
     /** Calendario (CU-22): menús entre dos fechas "AAAA-MM-DD". */
     @GET("comedores/{comedor}/menus")
     Call<Lista<MenuResumen>> calendario(@Path("comedor") long comedor, @Query("desde") String desde, @Query("hasta") String hasta);
+
+    // ------------------------------------------------------------ Avisos (CU-23 a CU-25)
+
+    /** Bandeja: primero los no leídos. En meta.no_leidos viene el número de la campana. */
+    @GET("comedores/{comedor}/avisos")
+    Call<Lista<Aviso>> avisos(@Path("comedor") long comedor, @Query("solo_no_leidos") Integer soloNoLeidos, @Query("pagina") int pagina);
+
+    @PUT("comedores/{comedor}/avisos/{aviso}/lectura")
+    Call<Void> leerAviso(@Path("comedor") long comedor, @Path("aviso") long aviso);
+
+    @PUT("comedores/{comedor}/avisos/lectura")
+    Call<Void> leerTodosLosAvisos(@Path("comedor") long comedor);
+
+    @POST("comedores/{comedor}/avisos")
+    Call<PedidoAviso.Enviado> enviarAviso(@Path("comedor") long comedor, @Body PedidoAviso pedido);
+
+    @GET("comedores/{comedor}/preferencias-avisos")
+    Call<PreferenciaAviso.Lista> preferenciasAvisos(@Path("comedor") long comedor);
+
+    @PUT("comedores/{comedor}/preferencias-avisos")
+    Call<PreferenciaAviso.Lista> guardarPreferenciasAvisos(@Path("comedor") long comedor, @Body PreferenciaAviso.Lista preferencias);
 }

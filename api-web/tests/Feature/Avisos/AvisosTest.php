@@ -194,6 +194,11 @@ class AvisosTest extends TestCase
         $this->assertSame($this->marta->id, $aviso->creada_por);
         $this->assertStringContainsString('cambió el Almuerzo del martes 16/03: Arroz con pollo en lugar de Guiso de lentejas. Motivo: No alcanzan las lentejas', $aviso->mensaje);
         $this->assertSame($this->ids($this->ana, $this->carlos, $this->sergio), $this->destinatarios($aviso));
+
+        // En la bandeja de la API va la fecha del menú, para que la app abra ese día.
+        $this->actingAs($this->ana, 'sanctum')->getJson("/api/v1/comedores/{$this->comedor->id}/avisos")
+            ->assertJsonPath('data.0.menu_id', $menu->id)
+            ->assertJsonPath('data.0.menu_fecha', '2027-03-16');
     }
 
     /** Cocinar sin programar avisa al confirmar (CU-04 FA3 → CU-06). */
@@ -338,6 +343,9 @@ class AvisosTest extends TestCase
         $manual = collect($bandeja)->firstWhere('tipo', 'manual');
         $this->assertSame($this->carlos->nombreCompleto(), $manual['autor']);
         $this->assertNull(collect($bandeja)->firstWhere('tipo', 'stock_bajo')['autor']); // lo generó el sistema
+
+        // El mismo número aparece en "Mis comedores".
+        $this->getJson('/api/v1/comedores')->assertJsonPath('data.0.avisos_sin_leer', 2);
 
         $this->putJson("{$url}/{$manual['id']}/lectura")->assertNoContent();
         $this->getJson($url)->assertJsonPath('meta.no_leidos', 1)

@@ -21,6 +21,8 @@ class AvisoResource extends JsonResource
             'mensaje' => $this->mensaje,
             'producto_id' => $this->producto_id,
             'menu_id' => $this->menu_programado_id,
+            // La fecha del menú le sirve a la app para abrir ese día en "Hoy" sin otro pedido.
+            'menu_fecha' => $this->menu_programado_id ? $this->menu?->fecha?->toDateString() : null,
             'autor' => $this->autor?->nombreCompleto(), // null = el sistema
             'leido' => $this->leida_at !== null,
             'cerrado' => $this->cerrada_at !== null,

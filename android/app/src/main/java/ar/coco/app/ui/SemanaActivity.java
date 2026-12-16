@@ -66,6 +66,13 @@ public class SemanaActivity extends AppCompatActivity {
         cargar();
     }
 
+    /** Al volver (por ejemplo, de la bandeja de avisos) se actualiza el número de la campana. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        invalidateOptionsMenu();
+    }
+
     private void mover(int semanas) {
         lunes = lunes.plusWeeks(semanas);
         cargar();
@@ -130,6 +137,7 @@ public class SemanaActivity extends AppCompatActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_principal, menu);
+        Barra.campana(this, menu);
         return true;
     }
 

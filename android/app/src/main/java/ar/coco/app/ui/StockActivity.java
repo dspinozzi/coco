@@ -150,6 +150,7 @@ public class StockActivity extends AppCompatActivity {
         super.onResume();
         if (preferencias.hayComedor()) {
             Barra.conComedor(this);
+            invalidateOptionsMenu(); // vuelve a pedir el número de la campana
             cargar(1);
         }
     }
@@ -259,6 +260,7 @@ public class StockActivity extends AppCompatActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_principal, menu);
+        Barra.campana(this, menu);
         return true;
     }
 
