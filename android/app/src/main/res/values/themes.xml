@@ -17,4 +17,16 @@
 
     <style name="Theme.CoCo" parent="Base.Theme.CoCo" />
 
+    <!-- Fondo celeste suave detrás del ícono elegido en la barra de abajo. -->
+    <style name="CoCo.IndicadorNavegacion" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/coco_celeste</item>
+    </style>
+
+    <!-- Tarjetas de la pantalla Hoy: blancas, con borde fino y esquinas redondeadas, como en la web. -->
+    <style name="CoCo.Tarjeta" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/white</item>
+        <item name="strokeColor">@color/coco_borde</item>
+        <item name="cardCornerRadius">12dp</item>
+    </style>
+
 </resources>

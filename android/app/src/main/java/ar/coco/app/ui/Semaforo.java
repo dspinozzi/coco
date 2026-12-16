@@ -20,9 +20,10 @@ final class Semaforo {
 
     static void pintar(View circulo, String indicador) {
         int color;
-        if ("sin_stock".equals(indicador)) {
+        // El stock usa normal/bajo/sin_stock y el menú del día verde/amarillo/rojo.
+        if ("sin_stock".equals(indicador) || "rojo".equals(indicador)) {
             color = R.color.semaforo_sin_stock;
-        } else if ("bajo".equals(indicador)) {
+        } else if ("bajo".equals(indicador) || "amarillo".equals(indicador)) {
             color = R.color.semaforo_bajo;
         } else {
             color = R.color.semaforo_normal;

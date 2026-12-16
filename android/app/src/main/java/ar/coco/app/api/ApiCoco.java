@@ -2,7 +2,17 @@ package ar.coco.app.api;
 
 import ar.coco.app.api.modelos.Catalogos;
 import ar.coco.app.api.modelos.ComedorResumen;
+import ar.coco.app.api.modelos.Consumo;
 import ar.coco.app.api.modelos.Lista;
+import ar.coco.app.api.modelos.MenuDelDia;
+import ar.coco.app.api.modelos.MenuResumen;
+import ar.coco.app.api.modelos.MenusDelDia;
+import ar.coco.app.api.modelos.PedidoCambioReceta;
+import ar.coco.app.api.modelos.PedidoConfirmacion;
+import ar.coco.app.api.modelos.PedidoMotivo;
+import ar.coco.app.api.modelos.PedidoSinProgramar;
+import ar.coco.app.api.modelos.RecetaResumen;
+import ar.coco.app.api.modelos.Turno;
 import ar.coco.app.api.modelos.Movimiento;
 import ar.coco.app.api.modelos.PedidoMovimiento;
 import ar.coco.app.api.modelos.PedidoProducto;
@@ -69,4 +79,38 @@ public interface ApiCoco {
 
     @GET("comedores/{comedor}/escaneos/{codigo}")
     Call<ResultadoEscaneo> escanear(@Path("comedor") long comedor, @Path("codigo") String codigoBarras);
+
+    // ------------------------------------------------------------ Cocina (CU-03, CU-04)
+
+    /** Menús de una fecha (null = hoy en Buenos Aires). */
+    @GET("comedores/{comedor}/menu-del-dia")
+    Call<MenusDelDia> menuDelDia(@Path("comedor") long comedor, @Query("fecha") String fecha);
+
+    /** Un menú; con "porciones", las cantidades vienen escaladas a ese número. */
+    @GET("comedores/{comedor}/menus/{menu}")
+    Call<MenuDelDia> menu(@Path("comedor") long comedor, @Path("menu") long menu, @Query("porciones") Integer porciones);
+
+    @POST("comedores/{comedor}/menus/{menu}/confirmacion")
+    Call<Consumo> confirmar(@Path("comedor") long comedor, @Path("menu") long menu, @Body PedidoConfirmacion pedido);
+
+    @POST("comedores/{comedor}/menus/{menu}/cambio-receta")
+    Call<MenuDelDia> cambiarReceta(@Path("comedor") long comedor, @Path("menu") long menu, @Body PedidoCambioReceta pedido);
+
+    @POST("comedores/{comedor}/menus/{menu}/no-realizado")
+    Call<MenuResumen> noRealizado(@Path("comedor") long comedor, @Path("menu") long menu, @Body PedidoMotivo pedido);
+
+    @POST("comedores/{comedor}/menus")
+    Call<MenuDelDia> cocinarSinProgramar(@Path("comedor") long comedor, @Body PedidoSinProgramar pedido);
+
+    // ------------------------------------------------------------ Recetas, turnos y calendario
+
+    @GET("comedores/{comedor}/recetas")
+    Call<Lista<RecetaResumen>> recetas(@Path("comedor") long comedor);
+
+    @GET("comedores/{comedor}/turnos")
+    Call<Lista<Turno>> turnos(@Path("comedor") long comedor);
+
+    /** Calendario (CU-22): menús entre dos fechas "AAAA-MM-DD". */
+    @GET("comedores/{comedor}/menus")
+    Call<Lista<MenuResumen>> calendario(@Path("comedor") long comedor, @Query("desde") String desde, @Query("hasta") String hasta);
 }

@@ -56,6 +56,9 @@ marcado como ejecutable en Git, así se puede compilar la app fuera de Windows.
 |---|---|---|
 | M-01 Ingreso | `ui/IngresoActivity` | Email y contraseña → token (`POST /sesiones`). Botón para cambiar la dirección del servidor. Si ya hay sesión, pasa de largo. |
 | M-02 Mis comedores | `ui/ComedoresActivity` | Lista de comedores de la persona. Con uno solo, se elige automáticamente. |
+| M-03 Menú de hoy | `ui/HoyActivity` | Una tarjeta por turno con ingredientes y semáforo. Botones **Cocinar**, **Cambiar menú** y **No se cocina**; abajo, cocinar algo sin programar. Primera pantalla de COCINA y MENU. |
+| M-04 Confirmar | `ui/ConfirmarActivity` | Porciones reales (con **Recalcular**), cantidad real por ingrediente, resumen y envío idempotente (misma clave al reintentar). Si no alcanza el stock, ofrece "Confirmar igual". |
+| M-05 Semana | `ui/SemanaActivity` | Calendario de lunes a domingo, solo para consultar. |
 | M-06 Stock | `ui/StockActivity` | Lista con semáforo, búsqueda, filtros "Stock bajo" y "Por vencer", botones **Escanear** y **Nuevo producto**. |
 | M-07 Ficha | `ui/ProductoActivity` | Stock, mínimo, vencimiento e historial. Botones Ingreso, Merma y Ajuste (roles STOCK y ADMIN). |
 | M-08 Movimiento | `ui/MovimientoActivity` | Ingreso (compra o donación, con vencimiento opcional), merma o ajuste por conteo. |
@@ -128,3 +131,10 @@ en descargar el lector (necesita internet esa vez; después funciona sin él).
 | La app se cierra sola | Pestaña **Logcat** de Android Studio, filtrar por `ar.coco.app`, y pasarme las líneas rojas. |
 | El escáner dice que no está disponible | Actualizar "Servicios de Google Play" desde Play Store y esperar un minuto con wifi. |
 | Al escanear un producto conocido no sugiere datos | Open Food Facts se consulta como máximo 10 veces por minuto y espera 5 segundos; si no contesta, el alta se abre vacía. Cargar los datos a mano o probar de nuevo en un minuto. |
+
+### Navegación
+
+Las pantallas Hoy, Semana y Stock comparten una barra de navegación abajo
+(`ui/Navegacion`, `res/layout/navegacion.xml`). El ícono de la app es la tapa de
+olla del logo de CoCo (`res/drawable/ic_launcher_*.xml`), y los íconos de la barra
+son de Lucide (licencia ISC), los mismos que usa la web.

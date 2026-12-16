@@ -48,6 +48,12 @@
 
         <!-- El resto solo se abre desde la propia app (exported="false"). -->
         <activity android:name=".ui.ComedoresActivity" android:exported="false" />
+        <activity android:name=".ui.HoyActivity" android:exported="false" />
+        <activity android:name=".ui.SemanaActivity" android:exported="false" />
+        <activity
+            android:name=".ui.ConfirmarActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.StockActivity" android:exported="false" />
         <activity android:name=".ui.ProductoActivity" android:exported="false" />
         <activity

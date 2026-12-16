@@ -82,6 +82,7 @@ public class StockActivity extends AppCompatActivity {
         setContentView(R.layout.activity_stock);
         Barra.preparar(this, getString(R.string.stock), false);
         Barra.conComedor(this);
+        Navegacion.preparar(this, R.id.navStock);
         // Por si la sesión venía abierta y no se pasó por la pantalla de ingreso.
         PermisoRedLocal.pedirSiHaceFalta(this);
 

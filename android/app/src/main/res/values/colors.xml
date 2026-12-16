@@ -7,6 +7,10 @@
     <color name="coco_azul_oscuro">#FF23325F</color>
     <color name="coco_fondo">#FFF3F5FA</color>
     <color name="coco_gris">#FF5D6475</color>
+    <color name="coco_celeste">#FFE6ECF8</color>
+    <color name="coco_borde">#FFD5DBE8</color>
+    <color name="coco_verde_suave">#FFE3F4EA</color>
+    <color name="coco_amarillo_suave">#FFFFF3CD</color>
     <!-- Semáforo de stock (CU-21) -->
     <color name="semaforo_normal">#FF1F7A4D</color>
     <color name="semaforo_bajo">#FFE0A100</color>

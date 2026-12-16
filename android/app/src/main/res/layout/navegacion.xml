@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barra de navegación de abajo; se incluye con <include> (ver ui/Navegacion.java). -->
+<com.google.android.material.bottomnavigation.BottomNavigationView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/navegacion"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/white"
+    app:itemActiveIndicatorStyle="@style/CoCo.IndicadorNavegacion"
+    app:labelVisibilityMode="labeled"
+    app:menu="@menu/menu_navegacion" />

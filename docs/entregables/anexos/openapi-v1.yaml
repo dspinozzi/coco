@@ -510,6 +510,12 @@ paths:
     get:
       tags: [Cocina]
       summary: Detalle de un menú (y su consumo si está confirmado)
+      parameters:
+        - name: porciones
+          in: query
+          required: false
+          description: Si se manda, las cantidades de los ingredientes vienen escaladas a ese número de porciones (la app lo usa en "Recalcular" al confirmar).
+          schema: { type: integer, minimum: 1, maximum: 5000 }
       responses:
         '200': { description: Menú, content: { application/json: { schema: { $ref: '#/components/schemas/MenuDelDia' } } } }
     patch:
