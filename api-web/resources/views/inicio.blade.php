@@ -11,6 +11,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('app.name') }} – Comedores Comunitarios</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@400;700&display=swap" rel="stylesheet">
     <style>
@@ -38,7 +39,7 @@
 </head>
 <body>
 <main>
-    <h1>CoCo</h1>
+    <h1><x-logo style="--logo-letra:#fff;--logo-trazo:#9db6e6;--logo-relleno:transparent" /></h1>
     <p>Comedores Comunitarios</p>
     <p>
         <a href="{{ route('login') }}" style="font-weight:700">Ingresar</a>
