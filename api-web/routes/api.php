@@ -22,6 +22,7 @@
 */
 
 use App\Http\Controllers\Api\V1\AccesoController;
+use App\Http\Controllers\Api\V1\AvisoController;
 use App\Http\Controllers\Api\V1\CancelacionMenuController;
 use App\Http\Controllers\Api\V1\CatalogoController;
 use App\Http\Controllers\Api\V1\CocinaController;
@@ -120,6 +121,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('/menus/{menu}/confirmacion', [CocinaController::class, 'confirmar'])->name('menus.confirmacion');
             Route::post('/menus/{menu}/cambio-receta', [CocinaController::class, 'cambiarReceta'])->name('menus.cambio-receta');
             Route::post('/menus/{menu}/no-realizado', [CocinaController::class, 'noRealizado'])->name('menus.no-realizado');
+
+            // Avisos (CU-23, CU-24, CU-25). "lectura" va antes que {aviso} para no confundirse.
+            Route::get('/avisos', [AvisoController::class, 'index'])->name('avisos.index');
+            Route::post('/avisos', [AvisoController::class, 'store'])->name('avisos.store');
+            Route::put('/avisos/lectura', [AvisoController::class, 'leerTodos'])->name('avisos.leer-todos');
+            Route::put('/avisos/{aviso}/lectura', [AvisoController::class, 'leer'])->whereNumber('aviso')->name('avisos.leer');
+            Route::get('/preferencias-avisos', [AvisoController::class, 'preferencias'])->name('preferencias-avisos.show');
+            Route::put('/preferencias-avisos', [AvisoController::class, 'guardarPreferencias'])->name('preferencias-avisos.update');
 
             // Quitar menús y deshacer (CU-02 FA3 y FA5, RN-13)
             Route::post('/cancelaciones-menus/vista-previa', [CancelacionMenuController::class, 'vistaPrevia'])->name('cancelaciones.vista-previa');

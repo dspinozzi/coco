@@ -36,7 +36,7 @@ class ServicioCocina
     /** Hasta cuántos días atrás confirman Cocina y Planificación (S-9). */
     public const DIAS_PARA_CONFIRMAR = 7;
 
-    public function __construct(private ServicioStock $stock) {}
+    public function __construct(private ServicioStock $stock, private ServicioAvisos $avisos) {}
 
     // ------------------------------------------------------------------
     // CU-03 Menú del día
@@ -119,7 +119,19 @@ class ServicioCocina
         }
 
         try {
-            return [$this->grabarConfirmacion($menu, $usuario, $datos, $puedeConfirmarViejos), true];
+            $consumo = $this->grabarConfirmacion($menu, $usuario, $datos, $puedeConfirmarViejos);
+
+            // Avisos, ya fuera de la transacción: se cierra "sin confirmar"
+            // (CU-08 paso 5) y, si se cocinó sin programar, se avisa (CU-06).
+            ServicioAvisos::sinFallar(function () use ($consumo, $usuario) {
+                $menu = $consumo->menu()->firstOrFail();
+                $this->avisos->cerrarSinConfirmar($menu);
+                if ($menu->no_planificado) {
+                    $this->avisos->avisarCambioDeMenu($menu, $usuario);
+                }
+            });
+
+            return [$consumo, true];
         } catch (QueryException $e) {
             // Dos pedidos con la misma clave al mismo tiempo: el segundo choca
             // con la clave única y se responde con lo que grabó el primero.
@@ -243,12 +255,11 @@ class ServicioCocina
     /**
      * FA2 Cambiar la receta del día. Se guarda la receta ORIGINAL (la que
      * estaba planificada), quién cambió y por qué. Si se cambia dos veces,
-     * la original sigue siendo la del plan. El aviso al equipo (CU-06) se
-     * agrega con el módulo de avisos (entrega 3).
+     * la original sigue siendo la del plan. Después se avisa al equipo (CU-06).
      */
     public function cambiarReceta(MenuProgramado $menu, Usuario $usuario, int $recetaId, string $motivo): MenuProgramado
     {
-        return DB::transaction(function () use ($menu, $usuario, $recetaId, $motivo) {
+        $menu = DB::transaction(function () use ($menu, $usuario, $recetaId, $motivo) {
             $menu = MenuProgramado::whereKey($menu->id)->lockForUpdate()->firstOrFail();
             if ($menu->estado !== EstadoMenu::Programado || $menu->fecha->gt(today())) {
                 throw new ErrorDeNegocio('estado_invalido', 'Solo se puede cambiar un menú de hoy (o pasado) que no se confirmó.', 409);
@@ -271,12 +282,16 @@ class ServicioCocina
 
             return $menu;
         });
+
+        ServicioAvisos::sinFallar(fn () => $this->avisos->avisarCambioDeMenu($menu, $usuario));
+
+        return $menu;
     }
 
     /** FA4 "No se cocina hoy": el menú queda No realizado y el stock no cambia. */
     public function marcarNoRealizado(MenuProgramado $menu, Usuario $usuario, string $motivo, bool $puedeConfirmarViejos): MenuProgramado
     {
-        return DB::transaction(function () use ($menu, $usuario, $motivo, $puedeConfirmarViejos) {
+        $menu = DB::transaction(function () use ($menu, $usuario, $motivo, $puedeConfirmarViejos) {
             $menu = MenuProgramado::whereKey($menu->id)->lockForUpdate()->firstOrFail();
             $this->exigirConfirmable($menu, $puedeConfirmarViejos);
 
@@ -289,6 +304,14 @@ class ServicioCocina
 
             return $menu;
         });
+
+        // CU-06 (no se cocinó) y cierre del aviso de CU-08 (FA1).
+        ServicioAvisos::sinFallar(function () use ($menu, $usuario) {
+            $this->avisos->cerrarSinConfirmar($menu);
+            $this->avisos->avisarCambioDeMenu($menu, $usuario);
+        });
+
+        return $menu;
     }
 
     /**

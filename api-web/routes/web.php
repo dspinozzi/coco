@@ -13,6 +13,7 @@
 */
 
 use App\Http\Controllers\Web\AccesoController;
+use App\Http\Controllers\Web\AvisoController;
 use App\Http\Controllers\Web\CocinaController;
 use App\Http\Controllers\Web\ColaboradorController;
 use App\Http\Controllers\Web\ComedorController;
@@ -109,6 +110,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/menus/{menu}/cambiar', [CocinaController::class, 'formularioCambio'])->name('cocina.cambiar');
         Route::post('/menus/{menu}/cambiar', [CocinaController::class, 'cambiar'])->name('cocina.cambiar.store');
         Route::post('/menus/{menu}/no-realizado', [CocinaController::class, 'noRealizado'])->name('cocina.no-realizado');
+
+        // W-14 Avisos y W-15 Mis avisos (CU-23, CU-24, CU-25)
+        Route::get('/avisos', [AvisoController::class, 'index'])->name('avisos.index');
+        Route::get('/avisos/nuevo', [AvisoController::class, 'create'])->name('avisos.create');
+        Route::post('/avisos', [AvisoController::class, 'store'])->name('avisos.store');
+        Route::post('/avisos/leer-todos', [AvisoController::class, 'leerTodos'])->name('avisos.leer-todos');
+        Route::get('/avisos/{aviso}', [AvisoController::class, 'abrir'])->whereNumber('aviso')->name('avisos.abrir');
+        Route::get('/mis-avisos', [AvisoController::class, 'preferencias'])->name('avisos.preferencias');
+        Route::put('/mis-avisos', [AvisoController::class, 'guardarPreferencias'])->name('avisos.preferencias.update');
 
         // W-08 Programar, W-09 Calendario y W-10 Quitar de varios días (CU-02, CU-22)
         Route::get('/menus', [MenuController::class, 'calendario'])->name('menus.calendario');
