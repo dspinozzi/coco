@@ -1,7 +1,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.CoCo" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+    <!-- Mismo tema que de día (ver values/themes.xml). -->
+    <style name="Base.Theme.CoCo" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/coco_azul</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/coco_azul_oscuro</item>
+        <item name="android:windowBackground">@color/coco_fondo</item>
+        <!-- Íconos oscuros (hora, batería) sobre el fondo claro. Las pantallas
+             con barra azul los cambian a blancos (ver ui/Barra.java). -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 </resources>

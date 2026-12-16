@@ -13,6 +13,7 @@ use App\Models\Producto;
 use App\Models\UnidadMedida;
 use App\Servicios\ServicioStock;
 use App\Soporte\Cantidad;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -43,6 +44,31 @@ class StockController extends Controller
             'categorias' => CategoriaProducto::orderBy('nombre')->get(),
             'filtros' => $filtros,
         ]);
+    }
+
+    /**
+     * Sugerencias para el alta: mientras se escribe el nombre, muestra los
+     * productos del comedor que ya empiezan así (por nombre o marca), para no
+     * cargar dos veces el mismo. Responde JSON porque lo pide el JavaScript
+     * de la página (public/js/stock.js), con la sesión de la web.
+     */
+    public function sugerencias(Request $request, Comedor $comedor): JsonResponse
+    {
+        Gate::authorize(Permiso::VerStock->value, $comedor);
+        $buscar = $request->validate(['buscar' => ['nullable', 'string', 'max:120']])['buscar'] ?? '';
+
+        if (trim($buscar) === '') {
+            return response()->json([]);
+        }
+
+        $productos = $this->stock->consulta($comedor, ['buscar' => $buscar])->limit(8)->get();
+
+        return response()->json($productos->map(fn (Producto $p) => [
+            'nombre' => $p->nombre,
+            'marca' => $p->marca,
+            'stock' => $p->stockParaMostrar(),
+            'url' => route('comedores.stock.show', [$comedor, $p]),
+        ]));
     }
 
     public function create(Comedor $comedor): View

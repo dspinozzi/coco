@@ -1,3 +1,70 @@
 <resources>
+    <!--
+        Textos de la app. Tenerlos acá (y no escritos en el código) permite
+        cambiarlos en un solo lugar y, si algún día hiciera falta, traducirlos.
+    -->
     <string name="app_name">CoCo</string>
+    <string name="subtitulo">Comedores Comunitarios</string>
+
+    <!-- M-01 Ingreso -->
+    <string name="email">Email</string>
+    <string name="contrasena">Contraseña</string>
+    <string name="ingresar">Ingresar</string>
+    <string name="servidor">Dirección del servidor</string>
+    <string name="servidor_ayuda">En el celular: la IP de la PC, por ejemplo http://192.168.0.10:8000</string>
+    <string name="cambiar_servidor">Cambiar servidor</string>
+    <string name="sin_cuenta">¿No tenés cuenta? Registrate en la web de CoCo.</string>
+    <string name="completar_ingreso">Completá el email y la contraseña.</string>
+
+    <!-- M-02 Comedores -->
+    <string name="mis_comedores">Mis comedores</string>
+    <string name="sin_comedores">Todavía no participás de ningún comedor. Pedile un código a quien lo administra y unite desde la web.</string>
+
+    <!-- Menú -->
+    <string name="cambiar_comedor">Cambiar de comedor</string>
+    <string name="salir">Salir</string>
+    <string name="acerca_de">Acerca de</string>
+    <string name="acerca_de_texto">CoCo – Comedores Comunitarios.\n\nLos datos de productos sugeridos al escanear provienen de Open Food Facts (openfoodfacts.org), disponibles bajo la licencia Open Database License (ODbL).</string>
+
+    <!-- M-06 Stock -->
+    <string name="stock">Stock</string>
+    <string name="buscar_producto">Buscar producto</string>
+    <string name="escanear">Escanear</string>
+    <string name="nuevo_producto">Nuevo producto</string>
+    <string name="sin_productos">No hay productos para mostrar.</string>
+    <string name="todos">Todos</string>
+    <string name="stock_bajo">Stock bajo</string>
+    <string name="por_vencer">Por vencer</string>
+    <string name="buscando_codigo">Buscando el código…</string>
+
+    <!-- Producto e historial -->
+    <string name="stock_actual">Stock actual</string>
+    <string name="historial">Historial</string>
+    <string name="sin_movimientos">Todavía no tiene movimientos.</string>
+    <string name="ingreso">Ingreso</string>
+    <string name="merma">Merma</string>
+    <string name="ajuste">Ajuste</string>
+
+    <!-- M-08 Movimiento -->
+    <string name="tipo_compra">Entró: compra</string>
+    <string name="tipo_donacion">Entró: donación</string>
+    <string name="cantidad">Cantidad</string>
+    <string name="cantidad_contada">Cantidad contada (lo que hay de verdad)</string>
+    <string name="vencimiento_opcional">Vencimiento (opcional)</string>
+    <string name="observacion">Observación</string>
+    <string name="observacion_obligatoria">Motivo (obligatorio)</string>
+    <string name="guardar">Guardar</string>
+
+    <!-- M-09 Alta de producto -->
+    <string name="nombre">Nombre</string>
+    <string name="marca_opcional">Marca (opcional)</string>
+    <string name="categoria">Categoría</string>
+    <string name="unidad">Unidad</string>
+    <string name="codigo_barras">Código de barras</string>
+    <string name="stock_minimo">Stock mínimo</string>
+    <string name="stock_inicial_opcional">Stock inicial (opcional)</string>
+    <string name="datos_catalogo_coco">Datos que cargó otro comedor de CoCo con este mismo código. Revisalos antes de guardar.</string>
+    <string name="datos_open_food_facts">Datos sugeridos por Open Food Facts. Revisalos antes de guardar.</string>
+    <string name="ya_cargados">Ya cargados en el comedor (tocá uno para ver su ficha):</string>
+    <string name="sin_datos_externos">No encontramos este producto. Completá los datos.</string>
 </resources>

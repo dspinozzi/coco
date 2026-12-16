@@ -58,5 +58,8 @@
     @include('parciales.mensajes')
     @yield('contenido')
 </main>
+
+{{-- Scripts que agrega cada pantalla con @push('scripts'). --}}
+@stack('scripts')
 </body>
 </html>

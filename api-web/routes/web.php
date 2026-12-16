@@ -81,6 +81,8 @@ Route::middleware('auth')->group(function () {
         // W-06 Productos y stock
         Route::get('/stock', [StockController::class, 'index'])->name('stock.index');
         Route::get('/stock/nuevo', [StockController::class, 'create'])->name('stock.create');
+        // Para el alta: productos ya cargados que empiezan con lo escrito (JSON).
+        Route::get('/stock/sugerencias', [StockController::class, 'sugerencias'])->name('stock.sugerencias');
         Route::post('/stock', [StockController::class, 'store'])->name('stock.store');
         Route::get('/stock/{producto}', [StockController::class, 'show'])->name('stock.show');
         Route::get('/stock/{producto}/editar', [StockController::class, 'edit'])->name('stock.edit');

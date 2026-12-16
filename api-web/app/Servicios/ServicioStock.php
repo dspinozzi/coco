@@ -190,15 +190,83 @@ class ServicioStock
         return $comedor->productos()->getQuery()
             ->activos()
             ->with(['categoria', 'unidad', 'comedor'])
-            ->when($filtros['buscar'] ?? null, fn (Builder $q, string $texto) => $q->where(
-                fn (Builder $q) => $q->where('nombre', 'like', '%'.$texto.'%')
-                    ->orWhere('marca', 'like', '%'.$texto.'%')
-                    ->orWhere('codigo_barras', $texto)
-            ))
+            ->when(trim($filtros['buscar'] ?? ''), fn (Builder $q, string $texto) => $this->buscarPorComienzo($q, $texto))
             ->when($filtros['categoria'] ?? null, fn (Builder $q, $id) => $q->where('categoria_id', $id))
             ->when(($filtros['filtro'] ?? null) === 'stock_bajo', fn (Builder $q) => $q->stockBajo())
             ->when(($filtros['filtro'] ?? null) === 'por_vencer', fn (Builder $q) => $q->porVencer($comedor->dias_aviso_vencimiento))
             ->orderBy('nombre');
+    }
+
+    /**
+     * Búsqueda "mientras se escribe" (pedido de David, 16/12): trae los
+     * productos cuyo NOMBRE o MARCA empiezan con lo escrito. También cuenta
+     * el comienzo de cualquier palabra, para que "tom" encuentre
+     * "Puré de tomate". Con números busca por el comienzo del código de barras.
+     *
+     * Primero aparecen los que empiezan con el texto en el nombre, después los
+     * que coinciden por la marca o por otra palabra (cada grupo, por nombre).
+     *
+     * El texto se "escapa" para que %, _ y \ escritos por la persona se busquen
+     * como letras y no como comodines de LIKE. Mayúsculas y acentos: en MySQL y
+     * MariaDB la comparación no distingue mayúsculas ni acentos ("pure" = "Puré").
+     */
+    private function buscarPorComienzo(Builder $consulta, string $texto): void
+    {
+        $seguro = addcslashes($texto, '\\%_');
+        $empieza = $seguro.'%';
+        $palabra = '% '.$seguro.'%';
+
+        $consulta->where(fn (Builder $q) => $q
+            ->where('nombre', 'like', $empieza)
+            ->orWhere('nombre', 'like', $palabra)
+            ->orWhere('marca', 'like', $empieza)
+            ->orWhere('marca', 'like', $palabra)
+            ->orWhere('codigo_barras', 'like', $empieza)
+        );
+
+        // Se ordena antes que el orderBy('nombre') general de consulta().
+        $consulta->orderByRaw(
+            'CASE WHEN nombre LIKE ? THEN 0 WHEN marca LIKE ? THEN 1 ELSE 2 END',
+            [$empieza, $empieza]
+        );
+    }
+
+    /**
+     * Catálogo compartido (CU-19): si OTRO comedor ya cargó este código, se
+     * sugieren sus datos para el alta. Si distintos comedores lo cargaron con
+     * datos diferentes, gana la versión más repetida (y, si empatan, la más
+     * reciente): así un error de carga aislado no se propaga.
+     *
+     * Solo se comparten datos del producto (nombre, marca, categoría, unidad),
+     * nunca el stock, los movimientos ni qué comedor lo cargó.
+     *
+     * @return array{nombre: string, marca: ?string, categoria_id_sugerida: int, unidad_medida_id_sugerida: int, cantidad_envase: null, fuente: string, origen: string}|null
+     */
+    public function sugerenciaDeOtrosComedores(Comedor $comedor, string $codigo): ?array
+    {
+        $fila = Producto::query()
+            ->where('codigo_barras', $codigo)
+            ->where('comedor_id', '!=', $comedor->id)
+            ->select('nombre', 'marca', 'categoria_id', 'unidad_medida_id')
+            ->selectRaw('COUNT(*) AS veces, MAX(updated_at) AS ultima')
+            ->groupBy('nombre', 'marca', 'categoria_id', 'unidad_medida_id')
+            ->orderByDesc('veces')
+            ->orderByDesc('ultima')
+            ->first();
+
+        if ($fila === null) {
+            return null;
+        }
+
+        return [
+            'nombre' => $fila->nombre,
+            'marca' => $fila->marca,
+            'categoria_id_sugerida' => (int) $fila->categoria_id,
+            'unidad_medida_id_sugerida' => (int) $fila->unidad_medida_id,
+            'cantidad_envase' => null,
+            'fuente' => 'Catálogo de CoCo (otros comedores)',
+            'origen' => 'catalogo_coco',
+        ];
     }
 
     /** E1 de CU-18: el código de barras no se repite dentro del comedor. */

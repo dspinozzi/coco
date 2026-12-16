@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Permite "http://" (sin cifrar) para hablar con el servidor de la demo, que
+    corre en la PC de David dentro de la red de su casa. Android, por defecto,
+    solo deja usar "https://".
+
+    En un servidor real hay que usar https y borrar esta excepción
+    (ver docs/entregables/07-seguridad.md, SEG-12).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

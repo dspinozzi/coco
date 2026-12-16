@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Círculo del semáforo de stock. El color se cambia desde el código. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/semaforo_normal" />
+    <size android:width="14dp" android:height="14dp" />
+</shape>

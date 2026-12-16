@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Colores de la identidad visual de CoCo (los mismos que la web). -->
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="coco_azul">#FF2F57A2</color>
+    <color name="coco_azul_oscuro">#FF23325F</color>
+    <color name="coco_fondo">#FFF3F5FA</color>
+    <color name="coco_gris">#FF5D6475</color>
+    <!-- Semáforo de stock (CU-21) -->
+    <color name="semaforo_normal">#FF1F7A4D</color>
+    <color name="semaforo_bajo">#FFE0A100</color>
+    <color name="semaforo_sin_stock">#FFB3261E</color>
 </resources>

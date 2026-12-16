@@ -157,6 +157,33 @@ class ProductosTest extends TestCase
             ->assertJsonPath('data.0.nombre', 'Leche')->assertJsonPath('data.0.por_vencer', true);
     }
 
+    /** Búsqueda mientras se escribe: comienzo del nombre, de la marca o de otra palabra. */
+    public function test_busqueda_por_comienzo_de_nombre_o_marca(): void
+    {
+        $this->actingAs($this->carlos, 'sanctum');
+        $this->postJson($this->url(), $this->datos(['nombre' => 'Arroz largo fino', 'marca' => 'Gallo']));
+        $this->postJson($this->url(), $this->datos(['nombre' => 'Aceite de girasol', 'marca' => 'Natura']));
+        $this->postJson($this->url(), $this->datos(['nombre' => 'Puré de tomate', 'marca' => 'Arcor', 'codigo_barras' => '7790580123456']));
+        $this->postJson($this->url(), $this->datos(['nombre' => 'Fideos', 'marca' => 'Matarazzo']));
+
+        $nombres = fn (string $texto) => collect($this->getJson($this->url('?buscar='.urlencode($texto)))->assertOk()->json('data'))
+            ->pluck('nombre')->all();
+
+        // Una letra: primero los que empiezan así por el nombre, después por la marca.
+        $this->assertSame(['Aceite de girasol', 'Arroz largo fino', 'Puré de tomate'], $nombres('a'));
+        // Comienzo de otra palabra del nombre.
+        $this->assertSame(['Puré de tomate'], $nombres('tom'));
+        // Por la marca, sin importar mayúsculas.
+        $this->assertSame(['Arroz largo fino'], $nombres('GAL'));
+        // Lo que aparece en el medio de una palabra ya no cuenta ("rroz", "azzo").
+        $this->assertSame([], $nombres('rroz'));
+        $this->assertSame([], $nombres('azzo'));
+        // Comienzo del código de barras.
+        $this->assertSame(['Puré de tomate'], $nombres('77905'));
+        // Los comodines de LIKE escritos a mano no traen todo.
+        $this->assertSame([], $nombres('%'));
+    }
+
     /** CP-SEG-02: quién puede cargar productos. */
     public function test_permisos_de_stock(): void
     {
