@@ -10,6 +10,7 @@ use App\Models\Receta;
 use App\Models\Usuario;
 use App\Soporte\Cantidad;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -25,6 +26,9 @@ use Illuminate\Support\Facades\DB;
  */
 class ServicioRecetas
 {
+    /** Columnas de la receta que vienen del formulario. */
+    private const CAMPOS = ['nombre', 'descripcion', 'porciones_base'];
+
     /** Recetas del comedor para el listado, con búsqueda por comienzo de palabra. */
     public function consulta(Comedor $comedor, ?string $buscar = null, bool $incluirInactivas = false): Builder
     {
@@ -62,7 +66,8 @@ class ServicioRecetas
         $ingredientes = $this->validarIngredientes($comedor, $datos['ingredientes'] ?? []);
 
         return DB::transaction(function () use ($comedor, $usuario, $datos, $ingredientes) {
-            $receta = new Receta($datos);
+            // Arr::only: los ingredientes no son columnas de recetas (van a su tabla).
+            $receta = new Receta(Arr::only($datos, self::CAMPOS));
             $receta->comedor()->associate($comedor);
             $receta->creado_por = $usuario->id;
             $receta->save();
@@ -92,7 +97,7 @@ class ServicioRecetas
         $ingredientes = $this->validarIngredientes($receta->comedor, $datos['ingredientes'] ?? []);
 
         return DB::transaction(function () use ($receta, $datos, $ingredientes) {
-            $receta->fill($datos)->save();
+            $receta->fill(Arr::only($datos, self::CAMPOS))->save();
             $receta->ingredientes()->delete();
             $receta->ingredientes()->createMany($ingredientes);
 

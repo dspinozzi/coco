@@ -63,7 +63,10 @@ class StockController extends Controller
 
         $productos = $this->stock->consulta($comedor, ['buscar' => $buscar])->limit(8)->get();
 
+        // id y unidad los usa el buscador de ingredientes de las recetas (W-07).
         return response()->json($productos->map(fn (Producto $p) => [
+            'id' => $p->id,
+            'unidad' => $p->unidad->codigo,
             'nombre' => $p->nombre,
             'marca' => $p->marca,
             'stock' => $p->stockParaMostrar(),

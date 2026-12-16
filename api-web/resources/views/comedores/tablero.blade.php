@@ -30,8 +30,14 @@
                 <a class="boton" href="{{ route('comedores.stock.index', $comedor) }}">Ver stock</a>
             </div>
         @endcan
-        @can('gestionar_recetas', $comedor)
-            <div class="tarjeta proximamente"><h3>Recetas</h3><p>Próximamente.</p></div>
+        @can('ver_menus', $comedor)
+            <div class="tarjeta">
+                <h3>Menú y recetas</h3>
+                <p>{{ $comedor->recetas()->activas()->count() }} recetas ·
+                   {{ $comedor->menus()->vigentes()->whereBetween('fecha', [today()->toDateString(), today()->addDays(6)->toDateString()])->count() }} menús en los próximos 7 días</p>
+                <a class="boton" href="{{ route('comedores.menus.calendario', $comedor) }}">Ver calendario</a>
+                <a class="boton secundario" href="{{ route('comedores.recetas.index', $comedor) }}">Recetas</a>
+            </div>
         @endcan
         @can('gestionar_gastos', $comedor)
             <div class="tarjeta proximamente"><h3>Gastos</h3><p>Próximamente.</p></div>

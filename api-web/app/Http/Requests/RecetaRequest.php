@@ -22,9 +22,11 @@ class RecetaRequest extends FormRequest
     {
         $ingredientes = $this->input('ingredientes');
         if (is_array($ingredientes)) {
-            // La web manda filas vacías (la "plantilla" del formulario): se descartan.
-            $ingredientes = array_values(array_filter($ingredientes,
-                fn ($i) => is_array($i) && ($i['producto_id'] ?? '') !== ''));
+            // La web puede mandar filas totalmente vacías: se descartan. Si se
+            // escribió algo pero no se eligió un producto de la lista, la fila
+            // queda y la validación pide elegirlo.
+            $ingredientes = array_values(array_filter($ingredientes, fn ($i) => is_array($i)
+                && (($i['producto_id'] ?? '') !== '' || trim($i['etiqueta'] ?? '') !== '' || trim($i['cantidad'] ?? '') !== '')));
             foreach ($ingredientes as &$i) {
                 if (is_string($i['cantidad'] ?? null)) {
                     $i['cantidad'] = str_replace(',', '.', trim($i['cantidad']));
@@ -43,6 +45,15 @@ class RecetaRequest extends FormRequest
             'ingredientes' => ['required', 'array', 'min:1', 'max:60'],
             'ingredientes.*.producto_id' => ['required', 'integer'],
             'ingredientes.*.cantidad' => ['required', 'numeric', 'gt:0', 'decimal:0,3', 'max:999999'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'ingredientes.*.producto_id.required' => 'Elegí el producto de la lista.',
+            'ingredientes.*.cantidad.required' => 'Escribí la cantidad.',
+            'ingredientes.*.cantidad.gt' => 'La cantidad tiene que ser mayor que cero.',
         ];
     }
 }

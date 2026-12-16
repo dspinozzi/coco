@@ -16,6 +16,8 @@ use App\Http\Controllers\Web\AccesoController;
 use App\Http\Controllers\Web\ColaboradorController;
 use App\Http\Controllers\Web\ComedorController;
 use App\Http\Controllers\Web\ContrasenaController;
+use App\Http\Controllers\Web\MenuController;
+use App\Http\Controllers\Web\RecetaController;
 use App\Http\Controllers\Web\StockController;
 use App\Http\Controllers\Web\UnirseController;
 use Illuminate\Support\Facades\Auth;
@@ -89,5 +91,24 @@ Route::middleware('auth')->group(function () {
         Route::patch('/stock/{producto}', [StockController::class, 'update'])->name('stock.update');
         Route::delete('/stock/{producto}', [StockController::class, 'destroy'])->name('stock.destroy');
         Route::post('/stock/{producto}/movimientos', [StockController::class, 'registrarMovimiento'])->name('stock.movimientos.store');
+
+        // W-07 Recetas (CU-01)
+        Route::get('/recetas', [RecetaController::class, 'index'])->name('recetas.index');
+        Route::get('/recetas/nueva', [RecetaController::class, 'create'])->name('recetas.create');
+        Route::post('/recetas', [RecetaController::class, 'store'])->name('recetas.store');
+        Route::get('/recetas/{receta}', [RecetaController::class, 'show'])->name('recetas.show');
+        Route::get('/recetas/{receta}/editar', [RecetaController::class, 'edit'])->name('recetas.edit');
+        Route::put('/recetas/{receta}', [RecetaController::class, 'update'])->name('recetas.update');
+        Route::delete('/recetas/{receta}', [RecetaController::class, 'destroy'])->name('recetas.destroy');
+
+        // W-08 Programar, W-09 Calendario y W-10 Quitar de varios días (CU-02, CU-22)
+        Route::get('/menus', [MenuController::class, 'calendario'])->name('menus.calendario');
+        Route::get('/menus/programar', [MenuController::class, 'formulario'])->name('menus.programar');
+        Route::post('/menus/programar', [MenuController::class, 'programar'])->name('menus.programar.store');
+        Route::post('/menus/deshacer/{lote}', [MenuController::class, 'deshacer'])->whereUuid('lote')->name('menus.deshacer');
+        Route::get('/menus/{menu}', [MenuController::class, 'show'])->name('menus.show');
+        Route::patch('/menus/{menu}', [MenuController::class, 'update'])->name('menus.update');
+        Route::get('/menus/{menu}/quitar', [MenuController::class, 'confirmarQuitar'])->name('menus.quitar');
+        Route::post('/menus/{menu}/quitar', [MenuController::class, 'quitar'])->name('menus.quitar.store');
     });
 });
