@@ -34,6 +34,8 @@
                    @class(['activo' => request()->routeIs('comedores.stock.*')])>Stock</a>
             @endcan
             @can('ver_menus', $comedorActual)
+                <a href="{{ route('comedores.cocina.hoy', $comedorActual) }}"
+                   @class(['activo' => request()->routeIs('comedores.cocina.*')])>Hoy</a>
                 <a href="{{ route('comedores.menus.calendario', $comedorActual) }}"
                    @class(['activo' => request()->routeIs('comedores.menus.*')])>Menú</a>
                 <a href="{{ route('comedores.recetas.index', $comedorActual) }}"

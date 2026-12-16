@@ -20,7 +20,16 @@
 
     <div class="accesos">
         @can('ver_menus', $comedor)
-            <div class="tarjeta proximamente"><h3>Menú de hoy</h3><p>Próximamente.</p></div>
+            @php($deHoy = $comedor->menus()->vigentes()->whereDate('fecha', today())->with(['turno', 'receta'])->get()->sortBy(fn ($m) => $m->turno->orden))
+            <div class="tarjeta">
+                <h3>Menú de hoy</h3>
+                @forelse ($deHoy as $m)
+                    <p style="margin:.2rem 0"><strong>{{ $m->turno->nombre }}:</strong> {{ $m->receta->nombre }} <span class="ayuda">({{ $m->estado->nombre() }})</span></p>
+                @empty
+                    <p>No hay menú programado para hoy.</p>
+                @endforelse
+                <a class="boton" href="{{ route('comedores.cocina.hoy', $comedor) }}">Ver menú de hoy</a>
+            </div>
         @endcan
         @can('ver_stock', $comedor)
             <div class="tarjeta">

@@ -13,6 +13,7 @@
 */
 
 use App\Http\Controllers\Web\AccesoController;
+use App\Http\Controllers\Web\CocinaController;
 use App\Http\Controllers\Web\ColaboradorController;
 use App\Http\Controllers\Web\ComedorController;
 use App\Http\Controllers\Web\ContrasenaController;
@@ -100,6 +101,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/recetas/{receta}/editar', [RecetaController::class, 'edit'])->name('recetas.edit');
         Route::put('/recetas/{receta}', [RecetaController::class, 'update'])->name('recetas.update');
         Route::delete('/recetas/{receta}', [RecetaController::class, 'destroy'])->name('recetas.destroy');
+
+        // W-11 Menú de hoy y confirmación (CU-03, CU-04)
+        Route::get('/hoy', [CocinaController::class, 'hoy'])->name('cocina.hoy');
+        Route::post('/hoy/cocinar', [CocinaController::class, 'cocinarSinProgramar'])->name('cocina.sin-programar');
+        Route::match(['get', 'post'], '/menus/{menu}/confirmar', [CocinaController::class, 'confirmar'])->name('cocina.confirmar');
+        Route::get('/menus/{menu}/cambiar', [CocinaController::class, 'formularioCambio'])->name('cocina.cambiar');
+        Route::post('/menus/{menu}/cambiar', [CocinaController::class, 'cambiar'])->name('cocina.cambiar.store');
+        Route::post('/menus/{menu}/no-realizado', [CocinaController::class, 'noRealizado'])->name('cocina.no-realizado');
 
         // W-08 Programar, W-09 Calendario y W-10 Quitar de varios días (CU-02, CU-22)
         Route::get('/menus', [MenuController::class, 'calendario'])->name('menus.calendario');
