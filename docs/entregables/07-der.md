@@ -524,7 +524,7 @@ menú" (la "regla"). Agrupa los días que nacieron juntos.
 | turno_id | BIGINT UNSIGNED | FK → turnos | Turno |
 | fecha_desde | DATE | | Primer día. No anterior a hoy (RN-12) |
 | fecha_hasta | DATE | | Último día; igual a `fecha_desde` para un solo día. Mismo año |
-| dias_semana | SET('lun','mar','mie','jue','vie','sab','dom') | | Días tildados. `SET` guarda varios valores de una lista en una columna |
+| dias_semana | SET('lun','mar','mie','jue','vie','sab','dom') | | Días tildados. `SET` guarda varios valores de una lista en una columna. **En la implementación** (Etapa 5) se guarda como `VARCHAR(27)` con el mismo texto ("lun,mie,vie"), porque `SET` existe solo en MySQL/MariaDB y las pruebas automáticas corren en SQLite |
 | porciones_estimadas | SMALLINT UNSIGNED | | Comensales previstos por día |
 | dias_generados | SMALLINT UNSIGNED | | Cuántos menús creó (para mostrar "Se programaron N días") |
 | creado_por | BIGINT UNSIGNED | FK → usuarios | Planificador |

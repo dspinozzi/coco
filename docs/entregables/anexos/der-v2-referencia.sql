@@ -263,6 +263,7 @@ CREATE TABLE programaciones (
     turno_id         BIGINT UNSIGNED NOT NULL,
     fecha_desde         DATE NOT NULL,
     fecha_hasta         DATE NOT NULL,
+    -- En la migración de Laravel es VARCHAR(27) con el mismo texto (portabilidad a SQLite).
     dias_semana         SET('lun','mar','mie','jue','vie','sab','dom') NOT NULL,
     porciones_estimadas SMALLINT UNSIGNED NOT NULL,
     dias_generados      SMALLINT UNSIGNED NOT NULL DEFAULT 0,
