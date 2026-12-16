@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Barra superior de todas las pantallas (se incluye con <include>). -->
+<!--
+    Barra superior de todas las pantallas (se incluye con <include>).
+    popupTheme: el menú de los tres puntitos se abre con fondo claro y letras
+    oscuras (si no, hereda las letras blancas de la barra y no se leen).
+    La altura se agranda desde el código para pintar también la zona de la
+    hora y la batería (ver ui/Barra.java).
+-->
 <com.google.android.material.appbar.MaterialToolbar xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/barra"
@@ -7,5 +13,6 @@
     android:layout_height="?attr/actionBarSize"
     android:background="@color/coco_azul_oscuro"
     android:theme="@style/ThemeOverlay.Material3.Dark.ActionBar"
+    app:popupTheme="@style/ThemeOverlay.Material3.Light"
     app:titleTextColor="@color/white"
     app:subtitleTextColor="@color/white" />

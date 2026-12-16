@@ -2,9 +2,15 @@ package ar.coco.app.ui;
 
 import android.content.Intent;
 import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
@@ -33,11 +39,43 @@ final class Barra {
      */
     static void preparar(AppCompatActivity pantalla, String titulo, boolean conFlecha) {
         MaterialToolbar barra = pantalla.findViewById(R.id.barra);
+        pintarZonaDelSistema(pantalla, barra);
         pantalla.setSupportActionBar(barra);
         if (pantalla.getSupportActionBar() != null) {
             pantalla.getSupportActionBar().setTitle(titulo);
             pantalla.getSupportActionBar().setDisplayHomeAsUpEnabled(conFlecha);
         }
+    }
+
+    /**
+     * Desde Android 15 las apps se dibujan "de borde a borde": la zona de la
+     * hora y la batería (arriba) y la de los botones de navegación (abajo)
+     * quedan encima de la pantalla de la app. Acá se acomoda eso:
+     *  - la barra azul se estira hacia arriba para ocupar también la zona de
+     *    la hora, y su contenido baja lo necesario (relleno superior);
+     *  - el resto de la pantalla deja lugar abajo para los botones del sistema
+     *    y para el teclado;
+     *  - los íconos de arriba se ponen blancos, para que se vean sobre el azul.
+     * Los "insets" son esas medidas que informa el sistema.
+     */
+    private static void pintarZonaDelSistema(AppCompatActivity pantalla, View barra) {
+        View raiz = ((ViewGroup) pantalla.findViewById(android.R.id.content)).getChildAt(0);
+        raiz.setFitsSystemWindows(false); // las medidas las maneja este método
+        final int alturaBase = barra.getLayoutParams().height;
+
+        ViewCompat.setOnApplyWindowInsetsListener(raiz, (vista, insets) -> {
+            Insets borde = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            vista.setPadding(borde.left, 0, borde.right, borde.bottom);
+
+            ViewGroup.LayoutParams medidas = barra.getLayoutParams();
+            medidas.height = alturaBase + borde.top;
+            barra.setLayoutParams(medidas);
+            barra.setPadding(barra.getPaddingLeft(), borde.top, barra.getPaddingRight(), 0);
+            return WindowInsetsCompat.CONSUMED;
+        });
+
+        WindowCompat.getInsetsController(pantalla.getWindow(), pantalla.getWindow().getDecorView())
+                .setAppearanceLightStatusBars(false);
     }
 
     /** Pone el nombre del comedor elegido como subtítulo (para saber "dónde estoy"). */

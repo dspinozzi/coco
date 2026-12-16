@@ -5,5 +5,9 @@
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorSecondary">@color/coco_azul_oscuro</item>
         <item name="android:windowBackground">@color/coco_fondo</item>
+        <!-- Íconos oscuros (hora, batería) sobre el fondo claro. Las pantallas
+             con barra azul los cambian a blancos (ver ui/Barra.java). -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 </resources>
