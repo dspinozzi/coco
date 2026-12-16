@@ -25,7 +25,8 @@ import ar.coco.app.util.Preferencias;
  * comedores con roles distintos en cada uno; acá elige con cuál trabajar.
  *
  * La lista sale de GET /comedores. Al tocar uno se guardan su id, su nombre
- * y los roles de la persona en él, y se abre Stock.
+ * y los roles de la persona en él, y se abre Hoy (si cocina o planifica)
+ * o Stock (el resto).
  */
 public class ComedoresActivity extends AppCompatActivity {
 
@@ -75,10 +76,10 @@ public class ComedoresActivity extends AppCompatActivity {
 
     private void elegir(ComedorResumen comedor) {
         new Preferencias(this).guardarComedor(comedor.id, comedor.nombre, comedor.mis_roles);
-        Intent stock = new Intent(this, StockActivity.class);
-        // Se limpia la pila: "atrás" desde Stock sale de la app y no vuelve acá.
-        stock.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(stock);
+        Intent inicio = new Intent(this, Navegacion.pantallaInicial(new Preferencias(this)));
+        // Se limpia la pila: "atrás" desde la pantalla inicial sale de la app y no vuelve acá.
+        inicio.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(inicio);
     }
 
     @Override

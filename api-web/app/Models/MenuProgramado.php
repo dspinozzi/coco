@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -71,6 +72,17 @@ class MenuProgramado extends Model
     public function recetaOriginal(): BelongsTo
     {
         return $this->belongsTo(Receta::class, 'receta_original_id');
+    }
+
+    /** La confirmación (CU-04), si ya se confirmó. */
+    public function consumo(): HasOne
+    {
+        return $this->hasOne(Consumo::class, 'menu_programado_id');
+    }
+
+    public function cambiadoPor(): BelongsTo
+    {
+        return $this->belongsTo(Usuario::class, 'cambiado_por');
     }
 
     /** Menús no cancelados (como mucho uno por turno y día, RN-11). */

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Fila para moverse entre días o semanas: ◀ fecha ▶. La usan Hoy y Semana.
+    Las flechas son botones de ícono con descripción para lectores de pantalla.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/white"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="4dp">
+
+    <Button
+        android:id="@+id/anterior"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:text="◀"
+        android:textSize="18sp" />
+
+    <TextView
+        android:id="@+id/fecha"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:textColor="@color/coco_azul_oscuro"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <Button
+        android:id="@+id/siguiente"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:text="▶"
+        android:textSize="18sp" />
+</LinearLayout>

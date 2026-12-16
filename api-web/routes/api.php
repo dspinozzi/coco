@@ -24,6 +24,7 @@
 use App\Http\Controllers\Api\V1\AccesoController;
 use App\Http\Controllers\Api\V1\CancelacionMenuController;
 use App\Http\Controllers\Api\V1\CatalogoController;
+use App\Http\Controllers\Api\V1\CocinaController;
 use App\Http\Controllers\Api\V1\ComedorController;
 use App\Http\Controllers\Api\V1\EscaneoController;
 use App\Http\Controllers\Api\V1\EstadoController;
@@ -111,6 +112,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('/programaciones', [ProgramacionController::class, 'store'])->name('programaciones.store');
             Route::get('/menus', [MenuController::class, 'index'])->name('menus.index');
             Route::patch('/menus/{menu}', [MenuController::class, 'update'])->name('menus.update');
+
+            // Cocina: menú del día y confirmación (CU-03, CU-04)
+            Route::get('/menu-del-dia', [CocinaController::class, 'menuDelDia'])->name('menu-del-dia');
+            Route::post('/menus', [CocinaController::class, 'store'])->name('menus.store');
+            Route::get('/menus/{menu}', [CocinaController::class, 'show'])->name('menus.show');
+            Route::post('/menus/{menu}/confirmacion', [CocinaController::class, 'confirmar'])->name('menus.confirmacion');
+            Route::post('/menus/{menu}/cambio-receta', [CocinaController::class, 'cambiarReceta'])->name('menus.cambio-receta');
+            Route::post('/menus/{menu}/no-realizado', [CocinaController::class, 'noRealizado'])->name('menus.no-realizado');
 
             // Quitar menús y deshacer (CU-02 FA3 y FA5, RN-13)
             Route::post('/cancelaciones-menus/vista-previa', [CancelacionMenuController::class, 'vistaPrevia'])->name('cancelaciones.vista-previa');

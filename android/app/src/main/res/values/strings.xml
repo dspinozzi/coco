@@ -67,4 +67,42 @@
     <string name="datos_open_food_facts">Datos sugeridos por Open Food Facts. Revisalos antes de guardar.</string>
     <string name="ya_cargados">Ya cargados en el comedor (tocá uno para ver su ficha):</string>
     <string name="sin_datos_externos">No encontramos este producto. Completá los datos.</string>
+
+    <!-- Navegación de abajo -->
+    <string name="hoy">Hoy</string>
+    <string name="semana">Semana</string>
+
+    <!-- M-03 Menú de hoy (CU-03) -->
+    <string name="menu_de_hoy">Menú de hoy</string>
+    <string name="dia_anterior">Día anterior</string>
+    <string name="dia_siguiente">Día siguiente</string>
+    <string name="sin_menus_del_dia">No hay menú programado para este día.</string>
+    <string name="cocinar">Cocinar</string>
+    <string name="cambiar_menu">Cambiar menú</string>
+    <string name="no_se_cocina">No se cocina</string>
+    <string name="cocinar_sin_programar">Cocinar algo sin programar</string>
+    <string name="motivo">Motivo</string>
+    <string name="receta">Receta</string>
+    <string name="turno">Turno</string>
+    <string name="porciones">Porciones</string>
+    <string name="aceptar">Aceptar</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="motivo_obligatorio">Escribí el motivo.</string>
+
+    <!-- M-04 Confirmar (CU-04) -->
+    <string name="confirmar_menu">Confirmar lo cocinado</string>
+    <string name="porciones_reales">Porciones que se cocinaron</string>
+    <string name="recalcular">Recalcular</string>
+    <string name="cantidades_reales_ayuda">Se cargan las cantidades de la receta. Si usaste menos de algo, bajalo. Para usar más, subí las porciones y tocá Recalcular.</string>
+    <string name="revisar_y_confirmar">Revisar y confirmar</string>
+    <string name="confirmar">Confirmar</string>
+    <string name="confirmar_igual">Confirmar igual</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="corregir">Corregir</string>
+    <string name="menu_confirmado">Menú confirmado. Se descontó del stock.</string>
+
+    <!-- M-05 Semana (CU-22) -->
+    <string name="semana_anterior">Semana anterior</string>
+    <string name="semana_siguiente">Semana siguiente</string>
+    <string name="sin_menus_semana">No hay menús programados esta semana.</string>
 </resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Barra de navegación de abajo (la misma en las tres pantallas principales):
+    Hoy (menú del día), Semana (calendario) y Stock.
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/navHoy" android:icon="@drawable/ic_hoy" android:title="@string/hoy" />
+    <item android:id="@+id/navSemana" android:icon="@drawable/ic_semana" android:title="@string/semana" />
+    <item android:id="@+id/navStock" android:icon="@drawable/ic_stock" android:title="@string/stock" />
+</menu>

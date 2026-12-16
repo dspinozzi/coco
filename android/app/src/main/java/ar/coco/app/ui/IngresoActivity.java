@@ -125,9 +125,9 @@ public class IngresoActivity extends AppCompatActivity {
         });
     }
 
-    /** Abre Stock si ya hay comedor elegido; si no, la lista de comedores. */
+    /** Abre la pantalla inicial (Hoy o Stock) si ya hay comedor elegido; si no, la lista de comedores. */
     private void irAlSiguientePaso() {
-        Class<?> destino = preferencias.hayComedor() ? StockActivity.class : ComedoresActivity.class;
+        Class<?> destino = preferencias.hayComedor() ? Navegacion.pantallaInicial(preferencias) : ComedoresActivity.class;
         startActivity(new Intent(this, destino));
         finish(); // "atrás" desde la pantalla siguiente no vuelve al ingreso
     }

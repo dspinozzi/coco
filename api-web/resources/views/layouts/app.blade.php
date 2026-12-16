@@ -16,13 +16,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('titulo') – CoCo</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/coco.css') }}">
 </head>
 <body>
 <header class="barra">
-    <a class="marca" href="{{ route('comedores.index') }}">CoCo</a>
+    <a class="marca" href="{{ route('comedores.index') }}"><x-logo /></a>
 
     @isset($comedorActual)
         <span class="comedor">{{ $comedorActual->nombre }}</span>
@@ -34,6 +35,8 @@
                    @class(['activo' => request()->routeIs('comedores.stock.*')])>Stock</a>
             @endcan
             @can('ver_menus', $comedorActual)
+                <a href="{{ route('comedores.cocina.hoy', $comedorActual) }}"
+                   @class(['activo' => request()->routeIs('comedores.cocina.*')])>Hoy</a>
                 <a href="{{ route('comedores.menus.calendario', $comedorActual) }}"
                    @class(['activo' => request()->routeIs('comedores.menus.*')])>Menú</a>
                 <a href="{{ route('comedores.recetas.index', $comedorActual) }}"

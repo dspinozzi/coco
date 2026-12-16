@@ -155,3 +155,37 @@ textarea { width: 100%; font: inherit; padding: .6rem; border: 1px solid var(--b
 .fila.ingrediente { align-items: flex-start; margin-bottom: .5rem; }
 .fila.ingrediente .unidad { min-width: 3rem; padding-top: .7rem; }
 .fila.ingrediente button { margin-top: 0; }
+
+/* ---------- Tablero: tarjetas de acceso con ícono y botones alineados abajo.
+ * La tarjeta es una columna flexible y la fila .acciones lleva margin-top:auto:
+ * así los botones de todas las tarjetas de una misma fila quedan a la misma
+ * altura, aunque una tarjeta tenga más texto que otra. */
+.accesos .tarjeta { display: flex; flex-direction: column; }
+.accesos .tarjeta h3 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .6rem; }
+.accesos .tarjeta p { margin: 0 0 .4rem; }
+.accesos .tarjeta p.renglon { margin: .15rem 0; }
+.acciones { margin-top: auto; padding-top: 1rem; display: flex; gap: .5rem; flex-wrap: wrap; }
+.acciones .boton, .acciones button { margin-top: 0; flex: 1 1 100%; text-align: center; }
+/* Botones a todo el ancho de la tarjeta: si hay dos, se apilan y el último
+ * queda alineado con el botón de las tarjetas vecinas. */
+.boton.secundario { padding: calc(.55rem - 1px) calc(1.1rem - 1px); } /* el borde no agranda el botón */
+
+/* Íconos (componente <x-icono>): heredan el color del texto. */
+.icono { display: inline-flex; width: 1.2em; height: 1.2em; flex: none; }
+.icono svg { width: 100%; height: 100%; }
+/* En el título de cada módulo, el ícono va dentro de un círculo de color suave. */
+.icono.modulo { width: 2.1rem; height: 2.1rem; padding: .45rem; border-radius: 50%; background: #e6ecf8; color: var(--azul); }
+
+/* ---------- Logo (componente <x-logo>): C + tapa + C + sartén.
+ * Las "o" miden lo mismo que una "o" de la letra y apoyan en la línea base. */
+.logo-coco { --logo-letra: var(--azul-oscuro); --logo-trazo: var(--azul); --logo-relleno: #e6ecf8;
+    display: inline-flex; align-items: baseline; font-family: 'Baloo Da 2', system-ui, sans-serif;
+    font-weight: 700; color: var(--logo-letra); line-height: 1; white-space: nowrap; }
+.logo-coco .o { height: .62em; width: .62em; margin: 0 .03em; overflow: visible; align-self: baseline; transform: translateY(.04em); }
+.logo-coco .o.sarten { width: 1.12em; }
+.logo-coco .o circle, .logo-coco .o path { fill: none; stroke: var(--logo-trazo); stroke-width: 8; stroke-linecap: round; }
+.logo-coco .o .relleno { fill: var(--logo-relleno); }
+.logo-coco .o .manija { fill: var(--logo-trazo); }
+.logo-coco .o .fondo-sarten { stroke-width: 4; stroke-opacity: .45; }
+/* Sobre la barra oscura: letras blancas y trazo celeste. */
+.barra .logo-coco { --logo-letra: #fff; --logo-trazo: #9db6e6; --logo-relleno: transparent; }
