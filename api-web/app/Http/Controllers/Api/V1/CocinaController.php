@@ -38,13 +38,18 @@ class CocinaController extends Controller
         ]);
     }
 
-    /** GET /comedores/{c}/menus/{menu}: detalle, con el consumo si está confirmado. */
-    public function show(Comedor $comedor, MenuProgramado $menu): MenuDelDiaResource
+    /**
+     * GET /comedores/{c}/menus/{menu}?porciones=: detalle, con el consumo si
+     * está confirmado. Con "porciones", las cantidades se escalan a ese
+     * número (la app lo usa al cambiar las porciones cocinadas).
+     */
+    public function show(Request $request, Comedor $comedor, MenuProgramado $menu): MenuDelDiaResource
     {
         Gate::authorize(Permiso::VerMenus->value, $comedor);
+        $porciones = $request->validate(['porciones' => ['nullable', 'integer', 'min:1', 'max:5000']])['porciones'] ?? null;
 
-        return new MenuDelDiaResource($menu->load(['turno', 'receta.ingredientes.producto.unidad', 'recetaOriginal',
-            'consumo.detalles.producto.unidad', 'consumo.usuario']));
+        return (new MenuDelDiaResource($menu->load(['turno', 'receta.ingredientes.producto.unidad', 'recetaOriginal',
+            'consumo.detalles.producto.unidad', 'consumo.usuario'])))->conPorciones($porciones ? (int) $porciones : null);
     }
 
     /**
@@ -70,7 +75,7 @@ class CocinaController extends Controller
         ]);
         $menu = $this->cocina->cambiarReceta($menu, $request->user(), (int) $datos['receta_id'], $datos['motivo']);
 
-        return $this->show($comedor, $menu->refresh());
+        return $this->show($request, $comedor, $menu->refresh());
     }
 
     /** POST /comedores/{c}/menus/{menu}/no-realizado (CU-04 FA4). */
@@ -95,6 +100,6 @@ class CocinaController extends Controller
         ]);
         $menu = $this->cocina->cocinarSinProgramar($comedor, (int) $datos['receta_id'], (int) $datos['turno_id'], (int) $datos['porciones']);
 
-        return $this->show($comedor, $menu)->response()->setStatusCode(201);
+        return $this->show($request, $comedor, $menu)->response()->setStatusCode(201);
     }
 }

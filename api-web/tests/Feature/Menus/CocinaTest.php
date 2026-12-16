@@ -179,7 +179,10 @@ class CocinaTest extends TestCase
         $this->postJson($url, $pedido)->assertStatus(422)->assertJsonPath('codigo', 'ingrediente_ajeno');
         $this->assertSame(EstadoMenu::Programado, $this->menu->refresh()->estado);
 
-        // 3. Con 90 porciones la teórica de Lentejas es 5,625: 5,5 ya entra.
+        // 3. Con 90 porciones la teórica de Lentejas es 5,625 (la app le pide la cuenta al servidor).
+        $this->getJson($this->url("menus/{$this->menu->id}?porciones=90"))->assertOk()
+            ->assertJsonPath('porciones_calculadas', 90)
+            ->assertJsonPath('ingredientes.0.cantidad_teorica', '5.625');
         // 1. Bajar cantidades y quitar un ingrediente (Zanahoria = 0) no pide motivo.
         $this->postJson($url, $this->confirmacion(90, ['Lentejas' => '5.5', 'Cebolla' => '3,1', 'Zanahoria' => '0', 'Puré de tomate' => '4']))
             ->assertCreated()

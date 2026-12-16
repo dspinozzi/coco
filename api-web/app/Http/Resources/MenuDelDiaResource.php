@@ -22,6 +22,20 @@ use Illuminate\Support\Facades\Gate;
  */
 class MenuDelDiaResource extends MenuResumenResource
 {
+    /**
+     * Porciones para escalar los ingredientes. Por defecto, las previstas;
+     * la pantalla de confirmación pide otras cuando la persona cambia las
+     * porciones cocinadas (CU-04 paso 3), así la cuenta la hace el servidor.
+     */
+    public ?int $porciones = null;
+
+    public function conPorciones(?int $porciones): static
+    {
+        $this->porciones = $porciones;
+
+        return $this;
+    }
+
     public function toArray(Request $request): array
     {
         $cocina = app(ServicioCocina::class);
@@ -31,7 +45,7 @@ class MenuDelDiaResource extends MenuResumenResource
 
         $ingredientes = [];
         if ($this->estado === EstadoMenu::Programado) {
-            foreach ($cocina->ingredientesEscalados($this->receta, $this->porciones_estimadas) as $id => $linea) {
+            foreach ($cocina->ingredientesEscalados($this->receta, $this->porciones ?? $this->porciones_estimadas) as $id => $linea) {
                 $ingredientes[] = [
                     'producto_id' => $id,
                     'producto' => $linea['producto']->nombre,
@@ -50,6 +64,7 @@ class MenuDelDiaResource extends MenuResumenResource
 
         return parent::toArray($request) + [
             'porciones_base' => $this->receta->porciones_base,
+            'porciones_calculadas' => $this->porciones ?? $this->porciones_estimadas,
             'receta_original' => $this->recetaOriginal?->nombre,
             'motivo_cambio' => $this->motivo_cambio,
             'motivo_no_realizado' => $this->motivo_no_realizado,
