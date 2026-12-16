@@ -131,3 +131,27 @@ th { color: var(--gris); font-size: .95rem; }
 .entra { color: var(--verde); font-weight: 700; }
 .sale { color: var(--rojo); font-weight: 700; }
 .texto-alerta { color: #9a6b00; font-weight: 700; }
+
+/* Recetas y menús (Etapa 5) */
+.opciones { position: absolute; z-index: 5; left: 0; right: 0; margin: 0; padding: 0; list-style: none; background: #fff; border: 1px solid var(--borde); border-radius: .4rem; box-shadow: 0 4px 12px rgba(0,0,0,.12); max-height: 16rem; overflow-y: auto; }
+.opciones li { padding: .5rem .75rem; cursor: pointer; }
+.opciones li:hover, .opciones li:focus { background: #e6ecf8; outline: none; }
+textarea { width: 100%; font: inherit; padding: .6rem; border: 1px solid var(--borde); border-radius: .4rem; box-sizing: border-box; }
+.calendario { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.calendario th { text-align: center; }
+.calendario td { vertical-align: top; height: 6.5rem; border: 1px solid var(--borde); padding: .3rem; font-size: .9rem; }
+.calendario td.otro-mes { background: #f6f7f9; color: var(--gris); }
+.calendario td.hoy { outline: 3px solid var(--azul); outline-offset: -3px; }
+.calendario .dia { font-weight: 700; display: flex; justify-content: space-between; }
+.calendario .menu { display: block; margin-top: .2rem; padding: .1rem .3rem; border-radius: .3rem; text-decoration: none; color: inherit; background: #e6ecf8; }
+.calendario .menu.confirmado { background: #e3f4ea; }
+.calendario .menu.no_realizado { background: #eee; text-decoration: line-through; }
+.calendario .menu.sin_confirmar { background: #fff3cd; }
+.semaforo.verde { background: var(--verde); }
+.semaforo.amarillo { background: #e0a100; }
+.semaforo.rojo { background: var(--rojo); }
+.dias-semana { display: flex; gap: .75rem; flex-wrap: wrap; }
+/* Filas de ingredientes: alineadas arriba, así un mensaje de error debajo de un campo no corre los demás. */
+.fila.ingrediente { align-items: flex-start; margin-bottom: .5rem; }
+.fila.ingrediente .unidad { min-width: 3rem; padding-top: .7rem; }
+.fila.ingrediente button { margin-top: 0; }

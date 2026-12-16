@@ -9,6 +9,8 @@ use App\Models\Comedor;
 use App\Models\UnidadMedida;
 use App\Models\Usuario;
 use App\Servicios\ServicioComedores;
+use App\Servicios\ServicioProgramacion;
+use App\Servicios\ServicioRecetas;
 use App\Servicios\ServicioStock;
 use Database\Factories\UsuarioFactory;
 use Illuminate\Database\Seeder;
@@ -57,7 +59,63 @@ class DemoSeeder extends Seeder
             $comedores->cambiarRoles($membresia, $roles, $ana);
         }
 
-        $this->cargarStock($comedor, Usuario::where('email', 'carlos@demo.coco')->first());
+        $carlos = Usuario::where('email', 'carlos@demo.coco')->first();
+        $this->cargarStock($comedor, $carlos);
+        $this->cargarMenus($comedor, $carlos);
+    }
+
+    /**
+     * Recetas y dos semanas de menús, cargados por Carlos (MENU) con los
+     * mismos servicios de la aplicación. Como solo se puede programar hasta
+     * el 31/12 del año en curso (RN-12), si faltan menos de dos semanas para
+     * fin de año se programa hasta esa fecha.
+     */
+    private function cargarMenus(Comedor $comedor, Usuario $carlos): void
+    {
+        $recetas = app(ServicioRecetas::class);
+        $producto = fn (string $nombre) => $comedor->productos()->where('nombre', $nombre)->value('id');
+
+        $guiso = $recetas->crear($comedor, $carlos, [
+            'nombre' => 'Guiso de lentejas', 'porciones_base' => 40,
+            'descripcion' => 'Remojar las lentejas la noche anterior.',
+            'ingredientes' => [
+                ['producto_id' => $producto('Lentejas'), 'cantidad' => '2.5'],
+                ['producto_id' => $producto('Puré de tomate'), 'cantidad' => '2'],
+                ['producto_id' => $producto('Aceite de girasol'), 'cantidad' => '0.2'],
+            ],
+        ]);
+        $arroz = $recetas->crear($comedor, $carlos, [
+            'nombre' => 'Arroz con pollo', 'porciones_base' => 50,
+            'ingredientes' => [
+                ['producto_id' => $producto('Arroz largo fino'), 'cantidad' => '4'],
+                ['producto_id' => $producto('Pollo (cuartos)'), 'cantidad' => '6'],
+                ['producto_id' => $producto('Aceite de girasol'), 'cantidad' => '0.25'],
+            ],
+        ]);
+        $recetas->crear($comedor, $carlos, [
+            'nombre' => 'Fideos con tuco', 'porciones_base' => 50,
+            'ingredientes' => [
+                ['producto_id' => $producto('Fideos tirabuzón'), 'cantidad' => '5'],
+                ['producto_id' => $producto('Puré de tomate'), 'cantidad' => '4'],
+            ],
+        ]);
+
+        $programacion = app(ServicioProgramacion::class);
+        $almuerzo = $comedor->turnos()->where('nombre', 'Almuerzo')->value('id');
+        $desde = today();
+        $hasta = today()->addDays(13)->min(today()->endOfYear()->startOfDay());
+
+        foreach ([[$guiso, ['lun', 'mie', 'vie']], [$arroz, ['mar', 'jue']]] as [$receta, $dias]) {
+            // Si en esos días no cae ninguno de los tildados, no se programa nada.
+            if ($programacion->fechas($desde, $hasta, $dias) === []) {
+                continue;
+            }
+            $programacion->programar($comedor, $carlos, [
+                'receta_id' => $receta->id, 'turno_id' => $almuerzo, 'porciones_estimadas' => 60,
+                'fecha_desde' => $desde->toDateString(), 'fecha_hasta' => $hasta->toDateString(),
+                'dias_semana' => $dias,
+            ]);
+        }
     }
 
     /**

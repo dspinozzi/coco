@@ -419,9 +419,17 @@ paths:
     parameters: [ { $ref: '#/components/parameters/comedor' }, { name: receta, in: path, required: true, schema: { type: integer } } ]
     get:
       tags: [Recetas]
-      summary: Receta con ingredientes
+      summary: Receta con ingredientes y cuántos menús futuros la usan (para avisar antes de desactivar, CU-01 FA2)
       responses:
-        '200': { description: Receta, content: { application/json: { schema: { $ref: '#/components/schemas/Receta' } } } }
+        '200':
+          description: Receta
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Receta'
+                  - type: object
+                    properties: { menus_futuros: { type: integer, description: 'Menús programados de hoy en adelante' } }
     put:
       tags: [Recetas]
       summary: Modificar receta (CU-01 FA1)
@@ -566,7 +574,7 @@ paths:
           description: Lista de fechas a quitar
           content:
             application/json:
-              schema: { type: object, properties: { cantidad: { type: integer }, desde: { type: string, format: date }, hasta: { type: string, format: date }, fechas: { type: array, items: { type: string, format: date } } } }
+              schema: { type: object, properties: { cantidad: { type: integer }, desde: { type: [string, 'null'], format: date }, hasta: { type: [string, 'null'], format: date }, fechas: { type: array, items: { type: string, format: date } }, receta: { type: string }, turno: { type: string } } }
   /comedores/{comedor}/cancelaciones-menus:
     parameters: [ { $ref: '#/components/parameters/comedor' } ]
     post:
@@ -1062,11 +1070,12 @@ components:
         nombre: { type: string }
         descripcion: { type: [string, 'null'] }
         porciones_base: { type: integer }
+        activo: { type: boolean }
         ingredientes:
           type: array
           items:
             type: object
-            properties: { producto_id: { type: integer }, producto: { type: string }, unidad: { type: string }, cantidad: { $ref: '#/components/schemas/Decimal' } }
+            properties: { producto_id: { type: integer }, producto: { type: string }, marca: { type: [string, 'null'] }, unidad: { type: string }, cantidad: { $ref: '#/components/schemas/Decimal' } }
     ProgramacionEntrada:
       type: object
       required: [receta_id, turno_id, porciones_estimadas, fecha_desde, fecha_hasta, dias_semana]
@@ -1084,6 +1093,8 @@ components:
     SimulacionProgramacion:
       type: object
       properties:
+        receta: { type: string }
+        turno: { type: string }
         fechas: { type: array, items: { type: string, format: date } }
         choques:
           type: array
@@ -1095,6 +1106,7 @@ components:
           items:
             type: object
             properties:
+              producto_id: { type: integer }
               producto: { type: string }
               unidad: { type: string }
               necesario: { $ref: '#/components/schemas/Decimal' }
@@ -1105,9 +1117,12 @@ components:
       properties:
         id: { type: integer }
         fecha: { type: string, format: date }
+        turno_id: { type: integer }
         turno: { type: string }
+        receta_id: { type: integer }
         receta: { type: string }
         porciones_estimadas: { type: integer }
+        programacion_id: { type: [integer, 'null'], description: 'Los menús con el mismo valor nacieron juntos ("toda esta carga")' }
         estado: { $ref: '#/components/schemas/EstadoMenu' }
         sin_confirmar: { type: boolean, description: 'Fecha pasada y todavía programado' }
         cambiado: { type: boolean }

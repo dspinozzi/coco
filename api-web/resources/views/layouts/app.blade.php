@@ -33,6 +33,12 @@
                 <a href="{{ route('comedores.stock.index', $comedorActual) }}"
                    @class(['activo' => request()->routeIs('comedores.stock.*')])>Stock</a>
             @endcan
+            @can('ver_menus', $comedorActual)
+                <a href="{{ route('comedores.menus.calendario', $comedorActual) }}"
+                   @class(['activo' => request()->routeIs('comedores.menus.*')])>Menú</a>
+                <a href="{{ route('comedores.recetas.index', $comedorActual) }}"
+                   @class(['activo' => request()->routeIs('comedores.recetas.*')])>Recetas</a>
+            @endcan
             @can('gestionar_colaboradores', $comedorActual)
                 <a href="{{ route('comedores.colaboradores', $comedorActual) }}"
                    @class(['activo' => request()->routeIs('comedores.colaboradores')])>Colaboradores</a>

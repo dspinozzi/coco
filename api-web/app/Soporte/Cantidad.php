@@ -52,4 +52,42 @@ final class Cantidad
 
         return str_replace('.', ',', $texto);
     }
+
+    /**
+     * RN-04: escala la cantidad de un ingrediente de la receta a las porciones
+     * que se van a cocinar. Ejemplo: la receta rinde 10 porciones y lleva
+     * 2 kg de arroz; para 25 porciones hacen falta 2 × 25 / 10 = 5 kg.
+     *
+     * Toda la cuenta es con enteros (milésimas), así no aparecen 4,9999 kg.
+     *
+     * - Unidades con decimales (kg, litros): se redondea a la milésima más
+     *   cercana.
+     * - Unidades enteras (unidades, paquetes, latas): se redondea SIEMPRE
+     *   hacia arriba, porque no se puede abrir "media lata" del stock y es
+     *   mejor que sobre a que falte para cocinar.
+     *
+     * @param  int  $milesimas  cantidad de la receta, en milésimas
+     * @param  int  $porciones  porciones que se van a cocinar
+     * @param  int  $rinde  porciones que rinde la receta (porciones_base)
+     * @param  bool  $entera  true si la unidad no admite decimales
+     * @return int milésimas escaladas
+     */
+    public static function escalar(int $milesimas, int $porciones, int $rinde, bool $entera = false): int
+    {
+        if ($rinde <= 0 || $porciones < 0 || $milesimas < 0) {
+            throw new InvalidArgumentException('Porciones o cantidad inválidas para escalar.');
+        }
+
+        $numerador = $milesimas * $porciones;
+
+        if ($entera) {
+            // Redondeo hacia arriba a unidades completas (1000 milésimas).
+            $divisor = $rinde * 1000;
+
+            return intdiv($numerador + $divisor - 1, $divisor) * 1000;
+        }
+
+        // Redondeo "al más cercano": (2n + d) / 2d con división entera.
+        return intdiv($numerador * 2 + $rinde, 2 * $rinde);
+    }
 }
