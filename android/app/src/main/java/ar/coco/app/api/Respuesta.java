@@ -83,9 +83,16 @@ public abstract class Respuesta<T> implements Callback<T> {
         if (pantalla.isFinishing()) return;
         alTerminar();
 
+        // El detalle técnico queda en Logcat (filtrar por "CoCo") para poder
+        // saber la causa real: servidor apagado, dirección mal escrita,
+        // tiempo de espera agotado, respuesta que no se pudo leer, etc.
+        android.util.Log.e("CoCo", "Falló el pedido " + llamada.request().url(), problema);
+
         ErrorApi error = new ErrorApi();
         error.codigo = "sin_conexion";
-        error.mensaje = "No se pudo conectar con CoCo. Revisá el wifi y que el servidor esté prendido.";
+        error.mensaje = "No se pudo conectar con CoCo. Revisá el wifi y que el servidor esté prendido."
+                + "\n(" + llamada.request().url().host() + ":" + llamada.request().url().port()
+                + " · " + problema.getClass().getSimpleName() + ")";
         error(error);
     }
 
