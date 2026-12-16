@@ -231,6 +231,44 @@ class ServicioStock
         );
     }
 
+    /**
+     * Catálogo compartido (CU-19): si OTRO comedor ya cargó este código, se
+     * sugieren sus datos para el alta. Si distintos comedores lo cargaron con
+     * datos diferentes, gana la versión más repetida (y, si empatan, la más
+     * reciente): así un error de carga aislado no se propaga.
+     *
+     * Solo se comparten datos del producto (nombre, marca, categoría, unidad),
+     * nunca el stock, los movimientos ni qué comedor lo cargó.
+     *
+     * @return array{nombre: string, marca: ?string, categoria_id_sugerida: int, unidad_medida_id_sugerida: int, cantidad_envase: null, fuente: string, origen: string}|null
+     */
+    public function sugerenciaDeOtrosComedores(Comedor $comedor, string $codigo): ?array
+    {
+        $fila = Producto::query()
+            ->where('codigo_barras', $codigo)
+            ->where('comedor_id', '!=', $comedor->id)
+            ->select('nombre', 'marca', 'categoria_id', 'unidad_medida_id')
+            ->selectRaw('COUNT(*) AS veces, MAX(updated_at) AS ultima')
+            ->groupBy('nombre', 'marca', 'categoria_id', 'unidad_medida_id')
+            ->orderByDesc('veces')
+            ->orderByDesc('ultima')
+            ->first();
+
+        if ($fila === null) {
+            return null;
+        }
+
+        return [
+            'nombre' => $fila->nombre,
+            'marca' => $fila->marca,
+            'categoria_id_sugerida' => (int) $fila->categoria_id,
+            'unidad_medida_id_sugerida' => (int) $fila->unidad_medida_id,
+            'cantidad_envase' => null,
+            'fuente' => 'Catálogo de CoCo (otros comedores)',
+            'origen' => 'catalogo_coco',
+        ];
+    }
+
     /** E1 de CU-18: el código de barras no se repite dentro del comedor. */
     private function exigirCodigoLibre(Comedor $comedor, ?string $codigo, ?int $excepto = null): void
     {

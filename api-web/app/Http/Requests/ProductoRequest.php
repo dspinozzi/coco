@@ -47,7 +47,7 @@ class ProductoRequest extends FormRequest
             // El stock inicial solo existe en el alta; después cambia con movimientos.
             'stock_inicial' => $alta ? ['nullable', 'numeric', 'min:0', 'decimal:0,3', 'max:999999999'] : ['prohibited'],
             'fecha_vencimiento' => ['nullable', 'date'],
-            'origen' => ['sometimes', Rule::in(['manual', 'open_food_facts'])],
+            'origen' => ['sometimes', Rule::in(['manual', 'open_food_facts', 'catalogo_coco'])],
         ];
     }
 }

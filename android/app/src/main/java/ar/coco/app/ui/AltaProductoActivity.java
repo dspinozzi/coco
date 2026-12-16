@@ -41,9 +41,10 @@ import ar.coco.app.util.Preferencias;
 /**
  * M-09 Alta de producto (CU-18), a mano o después de escanear (CU-19).
  *
- * Si se llega desde el escaneo, el código ya viene escrito y, si Open Food
- * Facts conocía el producto, también el nombre, la marca y la categoría
- * sugerida. La persona SIEMPRE revisa antes de guardar: los datos externos
+ * Si se llega desde el escaneo, el código ya viene escrito y, si alguien
+ * conocía el producto, también el nombre, la marca y la categoría sugeridos:
+ * primero se busca en otros comedores de CoCo (catálogo compartido, que
+ * además sugiere la unidad) y después en Open Food Facts. La persona SIEMPRE revisa antes de guardar: los datos externos
  * pueden estar incompletos o mal (por eso el aviso arriba).
  *
  * El stock inicial (con su vencimiento) solo lo cargan STOCK y ADMIN; el rol
@@ -150,7 +151,8 @@ public class AltaProductoActivity extends AppCompatActivity {
         }
 
         sugerencia = new Gson().fromJson(json, ResultadoEscaneo.Sugerencia.class);
-        aviso.setText(R.string.datos_open_food_facts);
+        aviso.setText("catalogo_coco".equals(sugerencia.origen)
+                ? R.string.datos_catalogo_coco : R.string.datos_open_food_facts);
         nombre.setText(sugerencia.nombre);
         marca.setText(sugerencia.marca);
         if (sugerencia.cantidad_envase != null) {
@@ -226,11 +228,18 @@ public class AltaProductoActivity extends AppCompatActivity {
                 llenar(categoria, catalogos.categorias_producto);
                 llenar(unidad, catalogos.unidades_medida);
 
-                // Si Open Food Facts sugirió una categoría, se deja elegida.
+                // Si la sugerencia trae categoría o unidad, se dejan elegidas.
                 if (sugerencia != null && sugerencia.categoria_id_sugerida != null) {
                     for (int i = 0; i < catalogos.categorias_producto.size(); i++) {
                         if (catalogos.categorias_producto.get(i).id == sugerencia.categoria_id_sugerida) {
                             categoria.setSelection(i);
+                        }
+                    }
+                }
+                if (sugerencia != null && sugerencia.unidad_medida_id_sugerida != null) {
+                    for (int i = 0; i < catalogos.unidades_medida.size(); i++) {
+                        if (catalogos.unidades_medida.get(i).id == sugerencia.unidad_medida_id_sugerida) {
+                            unidad.setSelection(i);
                         }
                     }
                 }
@@ -273,8 +282,9 @@ public class AltaProductoActivity extends AppCompatActivity {
             pedido.stock_inicial = vacioEsNulo(Formato.paraApi(IngresoActivity.texto(inicial)));
             pedido.fecha_vencimiento = SelectorFecha.valor(vence);
         }
-        // Se registra de dónde salieron los datos (para el informe de uso de Open Food Facts).
-        pedido.origen = sugerencia != null ? "open_food_facts" : "manual";
+        // Se registra de dónde salieron los datos: a mano, Open Food Facts o el
+        // catálogo compartido de CoCo (lo dice la propia sugerencia).
+        pedido.origen = sugerencia != null && sugerencia.origen != null ? sugerencia.origen : "manual";
 
         ocupado(true);
         ClienteApi.crear(this).crearProducto(preferencias.comedorId(), pedido)

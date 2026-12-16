@@ -260,11 +260,27 @@ el comedor no tiene; datos de ejemplo):
     "nombre": "Arroz largo fino",
     "marca": "Marca de ejemplo",
     "categoria_id_sugerida": 1,
+    "unidad_medida_id_sugerida": null,
     "cantidad_envase": "1 kg",
-    "fuente": "Open Food Facts (ODbL)"
+    "fuente": "Open Food Facts (ODbL)",
+    "origen": "open_food_facts"
   }
 }
 ```
+
+**Catálogo compartido de CoCo.** Antes de consultar Open Food Facts, el
+servidor mira si **otro comedor** ya cargó ese código (Open Food Facts tiene
+pocos productos argentinos; así, con el uso, CoCo arma su propia base). Si lo
+encuentra, responde `encontrado_en: "catalogo_coco"` con el nombre, la marca,
+la categoría y además la unidad (`unidad_medida_id_sugerida`), con
+`fuente: "Catálogo de CoCo (otros comedores)"` y `origen: "catalogo_coco"`.
+Si varios comedores lo cargaron distinto, se sugiere la versión más repetida
+(y, si empatan, la más reciente). Solo se comparten esos datos del producto:
+nunca el stock, los movimientos ni qué comedor lo cargó. El producto creado
+queda con `productos.origen = 'catalogo_coco'`.
+
+Orden de búsqueda al escanear: productos del comedor → catálogo de CoCo →
+Open Food Facts (con su caché) → nada (`ninguno`).
 
 ---
 
@@ -291,7 +307,8 @@ User-Agent: CoCo/1.0 (correo-de-contacto-del-proyecto)
   producto (documentación oficial de Open Food Facts, consultada el
   15/12/2026). Como todas las consultas salen del servidor, el límite es
   compartido por todos los comedores. Por eso:
-  - se busca primero en los productos del comedor y en la caché
+  - se busca primero en los productos del comedor, después en el catálogo
+    compartido de CoCo (productos de otros comedores) y en la caché
     (`consultas_open_food_facts`), que vale 30 días;
   - el servidor aplica su propio límite de 10 consultas por minuto hacia Open
     Food Facts, para no llegar nunca al de ellos; si se supera, se responde

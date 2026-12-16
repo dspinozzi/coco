@@ -438,7 +438,7 @@ Lácteos, Carnes, Verduras y frutas, Panificados, Bebidas, Limpieza, Otros).
 | stock_actual | DECIMAL(12,3) | CHECK ≥ 0 | Saldo. Solo lo cambia el backend junto con un movimiento (RN-18) |
 | stock_minimo | DECIMAL(12,3) | | Umbral de la alerta de stock bajo. 0 = solo avisar sin stock |
 | fecha_vencimiento | DATE NULL | | Vencimiento más próximo conocido (RN-19, S-19) |
-| origen | ENUM('manual','open_food_facts') | | De dónde salieron los datos |
+| origen | ENUM('manual','open_food_facts','catalogo_coco') | | De dónde salieron los datos. `catalogo_coco`: los sugirió otro comedor que ya tenía el mismo código (catálogo compartido). Índice por `codigo_barras` para esa búsqueda |
 | activo | BOOLEAN | | Baja lógica |
 
 **`movimientos_stock`** — cada entrada o salida. El historial que explica el

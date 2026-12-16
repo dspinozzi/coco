@@ -976,7 +976,7 @@ components:
         stock_minimo: { $ref: '#/components/schemas/Decimal' }
         stock_inicial: { $ref: '#/components/schemas/Decimal' }
         fecha_vencimiento: { type: [string, 'null'], format: date }
-        origen: { type: string, enum: [manual, open_food_facts] }
+        origen: { type: string, enum: [manual, open_food_facts, catalogo_coco] }
     Producto:
       type: object
       properties:
@@ -999,10 +999,10 @@ components:
         meta: { $ref: '#/components/schemas/Paginacion' }
     ResultadoEscaneo:
       type: object
-      description: Resultado de CU-19. Si `encontrado_en` es `comedor`, viene `producto`; si es `open_food_facts`, viene `sugerencia`.
+      description: Resultado de CU-19. Si `encontrado_en` es `comedor`, viene `producto`; si es `catalogo_coco` (otro comedor ya cargó el código) u `open_food_facts`, viene `sugerencia`.
       properties:
         codigo_barras: { type: string }
-        encontrado_en: { type: string, enum: [comedor, open_food_facts, ninguno] }
+        encontrado_en: { type: string, enum: [comedor, catalogo_coco, open_food_facts, ninguno] }
         producto: { oneOf: [ { $ref: '#/components/schemas/Producto' }, { type: 'null' } ] }
         sugerencia:
           oneOf:
@@ -1012,8 +1012,10 @@ components:
                 nombre: { type: [string, 'null'] }
                 marca: { type: [string, 'null'] }
                 categoria_id_sugerida: { type: [integer, 'null'] }
+                unidad_medida_id_sugerida: { type: [integer, 'null'], description: 'Solo en catalogo_coco' }
                 cantidad_envase: { type: [string, 'null'], examples: ['1 kg'] }
-                fuente: { type: string, const: 'Open Food Facts (ODbL)' }
+                fuente: { type: string, enum: ['Open Food Facts (ODbL)', 'Catálogo de CoCo (otros comedores)'] }
+                origen: { type: string, enum: [open_food_facts, catalogo_coco], description: 'Se envía tal cual en el alta del producto' }
     MovimientoEntrada:
       type: object
       required: [tipo]

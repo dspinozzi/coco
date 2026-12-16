@@ -15,7 +15,11 @@ public class ResultadoEscaneo {
         public String nombre;
         public String marca;
         public Long categoria_id_sugerida;
+        /** Solo la trae el catálogo de CoCo (Open Food Facts no la informa). */
+        public Long unidad_medida_id_sugerida;
         public String cantidad_envase;
         public String fuente;
+        /** "catalogo_coco" u "open_food_facts": se devuelve tal cual en el alta. */
+        public String origen;
     }
 }

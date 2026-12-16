@@ -46,7 +46,7 @@ class ServicioOpenFoodFacts
      * Devuelve la sugerencia para el alta, o null si no se conoce el
      * producto o no se pudo consultar.
      *
-     * @return array{nombre: ?string, marca: ?string, categoria_id_sugerida: ?int, cantidad_envase: ?string, fuente: string}|null
+     * @return array{nombre: ?string, marca: ?string, categoria_id_sugerida: ?int, unidad_medida_id_sugerida: null, cantidad_envase: ?string, fuente: string, origen: string}|null
      */
     public function sugerencia(string $codigo): ?array
     {
@@ -70,8 +70,10 @@ class ServicioOpenFoodFacts
             'nombre' => $consulta->nombre,
             'marca' => $consulta->marca,
             'categoria_id_sugerida' => CategoriaProducto::where('nombre', $consulta->categoria_sugerida ?? 'Otros')->value('id'),
+            'unidad_medida_id_sugerida' => null, // Open Food Facts no la informa
             'cantidad_envase' => $consulta->respuesta['quantity'] ?? null,
             'fuente' => 'Open Food Facts (ODbL)',
+            'origen' => 'open_food_facts',
         ];
     }
 

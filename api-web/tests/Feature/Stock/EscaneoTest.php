@@ -63,8 +63,10 @@ class EscaneoTest extends TestCase
                 'nombre' => 'Arroz largo fino',
                 'marca' => 'Marca Uno',
                 'categoria_id_sugerida' => CategoriaProducto::where('nombre', 'Almacén')->value('id'),
+                'unidad_medida_id_sugerida' => null,
                 'cantidad_envase' => '1 kg',
                 'fuente' => 'Open Food Facts (ODbL)',
+                'origen' => 'open_food_facts',
             ],
         ]);
 
@@ -77,6 +79,50 @@ class EscaneoTest extends TestCase
         $this->actingAs($otro->propietario, 'sanctum');
         $this->escanear($otro)->assertOk()->assertJsonPath('sugerencia.nombre', 'Arroz largo fino');
         Http::assertSentCount(1);
+    }
+
+    /** Catálogo compartido: lo que cargó otro comedor se sugiere antes que Open Food Facts. */
+    public function test_catalogo_compartido_entre_comedores(): void
+    {
+        Http::fake(); // si se llamara a Open Food Facts, lo veríamos abajo
+        $almacen = CategoriaProducto::where('nombre', 'Almacén')->value('id');
+        $unidad = UnidadMedida::where('codigo', 'paq')->value('id');
+
+        // Dos comedores cargaron la harina igual; un tercero se equivocó en el nombre.
+        foreach (['Harina leudante', 'Harina leudante', 'Harina leudant'] as $nombre) {
+            $otro = $this->crearComedor();
+            $this->actingAs($otro->propietario, 'sanctum')->postJson("/api/v1/comedores/{$otro->id}/productos", [
+                'nombre' => $nombre, 'marca' => 'Blancaflor', 'categoria_id' => $almacen,
+                'unidad_medida_id' => $unidad, 'codigo_barras' => self::CODIGO, 'stock_minimo' => '5',
+                'stock_inicial' => '40',
+            ])->assertCreated();
+        }
+
+        $comedor = $this->crearComedor();
+        $this->actingAs($comedor->propietario, 'sanctum');
+        $this->escanear($comedor)->assertOk()->assertExactJson([
+            'codigo_barras' => self::CODIGO,
+            'encontrado_en' => 'catalogo_coco',
+            'producto' => null,
+            'sugerencia' => [
+                'nombre' => 'Harina leudante', // la versión más repetida
+                'marca' => 'Blancaflor',
+                'categoria_id_sugerida' => $almacen,
+                'unidad_medida_id_sugerida' => $unidad,
+                'cantidad_envase' => null,
+                'fuente' => 'Catálogo de CoCo (otros comedores)',
+                'origen' => 'catalogo_coco',
+            ],
+        ]);
+        Http::assertNothingSent();
+
+        // El alta registra de dónde salieron los datos.
+        $this->postJson("/api/v1/comedores/{$comedor->id}/productos", [
+            'nombre' => 'Harina leudante', 'marca' => 'Blancaflor', 'categoria_id' => $almacen,
+            'unidad_medida_id' => $unidad, 'codigo_barras' => self::CODIGO, 'stock_minimo' => '5',
+            'origen' => 'catalogo_coco',
+        ])->assertCreated();
+        $this->assertSame('catalogo_coco', $comedor->productos()->first()->origen);
     }
 
     /** CU-19 FA1: si el comedor ya lo tiene, se devuelve su producto (sin consultar afuera). */

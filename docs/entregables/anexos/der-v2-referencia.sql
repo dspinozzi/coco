@@ -174,7 +174,7 @@ CREATE TABLE productos (
     stock_actual      DECIMAL(12,3) NOT NULL DEFAULT 0,
     stock_minimo      DECIMAL(12,3) NOT NULL DEFAULT 0,
     fecha_vencimiento DATE NULL,
-    origen            ENUM('manual','open_food_facts') NOT NULL DEFAULT 'manual',
+    origen            ENUM('manual','open_food_facts','catalogo_coco') NOT NULL DEFAULT 'manual',
     activo            BOOLEAN NOT NULL DEFAULT TRUE,
     created_at        TIMESTAMP NULL,
     updated_at        TIMESTAMP NULL,
@@ -187,7 +187,8 @@ CREATE TABLE productos (
     CONSTRAINT ck_productos_stock_no_negativo CHECK (stock_actual >= 0),
     CONSTRAINT ck_productos_minimo_no_negativo CHECK (stock_minimo >= 0),
     INDEX ix_productos_listado (comedor_id, activo, nombre),
-    INDEX ix_productos_vencimiento (comedor_id, fecha_vencimiento)
+    INDEX ix_productos_vencimiento (comedor_id, fecha_vencimiento),
+    INDEX idx_productos_codigo_barras (codigo_barras)  -- catálogo compartido entre comedores
 );
 
 -- Caché de Open Food Facts (RNF-22). Global: los datos son públicos.
