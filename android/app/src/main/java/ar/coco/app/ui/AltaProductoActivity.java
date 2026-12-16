@@ -2,10 +2,15 @@ package ar.coco.app.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -24,6 +29,7 @@ import ar.coco.app.api.ClienteApi;
 import ar.coco.app.api.Respuesta;
 import ar.coco.app.api.modelos.Catalogos;
 import ar.coco.app.api.modelos.ErrorApi;
+import ar.coco.app.api.modelos.Lista;
 import ar.coco.app.api.modelos.Opcion;
 import ar.coco.app.api.modelos.PedidoProducto;
 import ar.coco.app.api.modelos.Producto;
@@ -67,6 +73,13 @@ public class AltaProductoActivity extends AppCompatActivity {
     private Spinner unidad;
     private Button botonGuardar;
     private ProgressBar cargando;
+    private LinearLayout parecidos;
+
+    /** Espera tras la última letra antes de buscar parecidos (como en Stock). */
+    private static final long ESPERA_BUSQUEDA_MS = 300;
+    private static final int MAXIMO_PARECIDOS = 5;
+    private final Handler espera = new Handler(Looper.getMainLooper());
+    private final Runnable buscarAhora = this::buscarParecidos;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,11 +103,30 @@ public class AltaProductoActivity extends AppCompatActivity {
         unidad = findViewById(R.id.unidad);
         botonGuardar = findViewById(R.id.botonGuardar);
         cargando = findViewById(R.id.cargando);
+        parecidos = findViewById(R.id.parecidos);
 
         SelectorFecha.enlazar(vence);
         conStockInicial = preferencias.tieneAlgunRol("ADMIN", "STOCK");
         campoInicial.setVisibility(conStockInicial ? View.VISIBLE : View.GONE);
         campoVence.setVisibility(conStockInicial ? View.VISIBLE : View.GONE);
+
+        // Mientras se escribe el nombre, se muestran los productos que ya existen
+        // y empiezan igual (por nombre o marca), para no cargar dos veces el mismo.
+        nombre.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                espera.removeCallbacks(buscarAhora);
+                espera.postDelayed(buscarAhora, ESPERA_BUSQUEDA_MS);
+            }
+        });
 
         precargarDesdeEscaneo();
         cargarCatalogos();
@@ -127,6 +159,62 @@ public class AltaProductoActivity extends AppCompatActivity {
             envase.setText("Envase: " + sugerencia.cantidad_envase);
             envase.setVisibility(View.VISIBLE);
         }
+    }
+
+    /**
+     * Pide al servidor los productos que empiezan con lo escrito (la misma
+     * búsqueda de la pantalla Stock) y los muestra debajo del nombre. Tocar
+     * uno abre su ficha: si ya existe, se carga un ingreso en vez de un alta.
+     */
+    private void buscarParecidos() {
+        String texto = IngresoActivity.texto(nombre);
+        if (texto.isEmpty()) {
+            parecidos.setVisibility(View.GONE);
+            return;
+        }
+        ClienteApi.crear(this).productos(preferencias.comedorId(), texto, null, 1)
+                .enqueue(new Respuesta<Lista<Producto>>(this) {
+                    @Override
+                    protected void exito(Lista<Producto> lista) {
+                        // Si mientras tanto se siguió escribiendo, esta respuesta ya no sirve.
+                        if (!texto.equals(IngresoActivity.texto(nombre))) return;
+                        mostrarParecidos(lista.data);
+                    }
+
+                    @Override
+                    protected void error(ErrorApi error) {
+                        // Es solo una ayuda: si falla, no se molesta con un aviso.
+                    }
+                });
+    }
+
+    private void mostrarParecidos(List<Producto> productos) {
+        parecidos.removeAllViews();
+        if (productos.isEmpty()) {
+            parecidos.setVisibility(View.GONE);
+            return;
+        }
+
+        TextView titulo = new TextView(this);
+        titulo.setText(R.string.ya_cargados);
+        parecidos.addView(titulo);
+
+        int margen = (int) (8 * getResources().getDisplayMetrics().density);
+        for (Producto p : productos.subList(0, Math.min(MAXIMO_PARECIDOS, productos.size()))) {
+            TextView fila = new TextView(this);
+            fila.setText("• " + p.nombre + (p.marca == null ? "" : " – " + p.marca)
+                    + "  (" + Formato.cantidad(p.stock_actual, p.unidad.codigo) + ")");
+            fila.setTextColor(getColor(R.color.coco_azul));
+            fila.setPadding(0, margen, 0, margen); // fila alta: fácil de tocar con el dedo
+            fila.setOnClickListener(v -> {
+                Intent ficha = new Intent(this, ProductoActivity.class);
+                ficha.putExtra(ProductoActivity.EXTRA_PRODUCTO_ID, p.id);
+                startActivity(ficha);
+                finish();
+            });
+            parecidos.addView(fila);
+        }
+        parecidos.setVisibility(View.VISIBLE);
     }
 
     /** Las listas de categorías y unidades vienen del servidor (GET /catalogos). */

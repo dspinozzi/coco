@@ -15,11 +15,16 @@
         @endcan
     </div>
 
-    {{-- Filtros: un formulario GET, así el filtro queda en la dirección y se puede recargar. --}}
-    <form method="GET" action="{{ route('comedores.stock.index', $comedor) }}" class="tarjeta fila" style="margin-top:1rem">
+    {{--
+        Filtros: un formulario GET, así el filtro queda en la dirección y se puede recargar.
+        data-busqueda-en-vivo: con JavaScript, la lista se actualiza mientras se
+        escribe (public/js/stock.js); sin JavaScript, sigue andando el botón Filtrar.
+    --}}
+    <form method="GET" action="{{ route('comedores.stock.index', $comedor) }}" class="tarjeta fila" style="margin-top:1rem"
+          data-busqueda-en-vivo data-resultados="resultados">
         <div>
             <label for="buscar">Buscar</label>
-            <input type="text" id="buscar" name="buscar" value="{{ $filtros['buscar'] ?? '' }}" placeholder="Nombre, marca o código">
+            <input type="text" id="buscar" name="buscar" value="{{ $filtros['buscar'] ?? '' }}" placeholder="Escribí el comienzo del nombre o la marca" autocomplete="off">
         </div>
         <div>
             <label for="categoria">Categoría</label>
@@ -41,7 +46,7 @@
         <div class="angosto"><button type="submit">Filtrar</button></div>
     </form>
 
-    <div class="tarjeta">
+    <div class="tarjeta" id="resultados" aria-live="polite">
         @if ($productos->isEmpty())
             <p>No hay productos para mostrar.</p>
         @else
@@ -72,3 +77,7 @@
         @endif
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/stock.js') }}" defer></script>
+@endpush

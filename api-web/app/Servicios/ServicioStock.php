@@ -190,15 +190,45 @@ class ServicioStock
         return $comedor->productos()->getQuery()
             ->activos()
             ->with(['categoria', 'unidad', 'comedor'])
-            ->when($filtros['buscar'] ?? null, fn (Builder $q, string $texto) => $q->where(
-                fn (Builder $q) => $q->where('nombre', 'like', '%'.$texto.'%')
-                    ->orWhere('marca', 'like', '%'.$texto.'%')
-                    ->orWhere('codigo_barras', $texto)
-            ))
+            ->when(trim($filtros['buscar'] ?? ''), fn (Builder $q, string $texto) => $this->buscarPorComienzo($q, $texto))
             ->when($filtros['categoria'] ?? null, fn (Builder $q, $id) => $q->where('categoria_id', $id))
             ->when(($filtros['filtro'] ?? null) === 'stock_bajo', fn (Builder $q) => $q->stockBajo())
             ->when(($filtros['filtro'] ?? null) === 'por_vencer', fn (Builder $q) => $q->porVencer($comedor->dias_aviso_vencimiento))
             ->orderBy('nombre');
+    }
+
+    /**
+     * Búsqueda "mientras se escribe" (pedido de David, 16/12): trae los
+     * productos cuyo NOMBRE o MARCA empiezan con lo escrito. También cuenta
+     * el comienzo de cualquier palabra, para que "tom" encuentre
+     * "Puré de tomate". Con números busca por el comienzo del código de barras.
+     *
+     * Primero aparecen los que empiezan con el texto en el nombre, después los
+     * que coinciden por la marca o por otra palabra (cada grupo, por nombre).
+     *
+     * El texto se "escapa" para que %, _ y \ escritos por la persona se busquen
+     * como letras y no como comodines de LIKE. Mayúsculas y acentos: en MySQL y
+     * MariaDB la comparación no distingue mayúsculas ni acentos ("pure" = "Puré").
+     */
+    private function buscarPorComienzo(Builder $consulta, string $texto): void
+    {
+        $seguro = addcslashes($texto, '\\%_');
+        $empieza = $seguro.'%';
+        $palabra = '% '.$seguro.'%';
+
+        $consulta->where(fn (Builder $q) => $q
+            ->where('nombre', 'like', $empieza)
+            ->orWhere('nombre', 'like', $palabra)
+            ->orWhere('marca', 'like', $empieza)
+            ->orWhere('marca', 'like', $palabra)
+            ->orWhere('codigo_barras', 'like', $empieza)
+        );
+
+        // Se ordena antes que el orderBy('nombre') general de consulta().
+        $consulta->orderByRaw(
+            'CASE WHEN nombre LIKE ? THEN 0 WHEN marca LIKE ? THEN 1 ELSE 2 END',
+            [$empieza, $empieza]
+        );
     }
 
     /** E1 de CU-18: el código de barras no se repite dentro del comedor. */

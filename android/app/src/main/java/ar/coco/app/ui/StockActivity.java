@@ -39,7 +39,9 @@ import ar.coco.app.util.Preferencias;
  * M-06 Stock (CU-21) y punto de entrada del escaneo (CU-19).
  *
  * Muestra los productos del comedor con su semáforo. Arriba se puede buscar
- * por nombre, marca o código, y filtrar "Stock bajo" o "Por vencer".
+ * mientras se escribe: el servidor trae los productos cuyo nombre o marca
+ * empiezan con lo escrito (o el código de barras). También se puede filtrar
+ * "Stock bajo" o "Por vencer".
  * Abajo hay dos botones flotantes:
  *  - Escanear: abre la cámara, lee el código y pregunta al servidor qué es.
  *  - Nuevo producto: alta manual, sin escanear.
@@ -50,7 +52,7 @@ import ar.coco.app.util.Preferencias;
 public class StockActivity extends AppCompatActivity {
 
     /** Espera antes de buscar mientras se escribe, para no pedir una vez por letra. */
-    private static final long ESPERA_BUSQUEDA_MS = 400;
+    private static final long ESPERA_BUSQUEDA_MS = 300;
 
     private Preferencias preferencias;
     private ProductoAdapter adaptador;

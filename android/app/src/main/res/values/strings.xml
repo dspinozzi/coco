@@ -64,5 +64,6 @@
     <string name="stock_minimo">Stock mínimo</string>
     <string name="stock_inicial_opcional">Stock inicial (opcional)</string>
     <string name="datos_open_food_facts">Datos sugeridos por Open Food Facts. Revisalos antes de guardar.</string>
+    <string name="ya_cargados">Ya cargados en el comedor (tocá uno para ver su ficha):</string>
     <string name="sin_datos_externos">No encontramos este producto. Completá los datos.</string>
 </resources>

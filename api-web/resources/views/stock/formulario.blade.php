@@ -20,8 +20,12 @@
             @if ($editando) @method('PATCH') @endif
 
             <label for="nombre">Nombre</label>
-            <input type="text" id="nombre" name="nombre" value="{{ old('nombre', $producto->nombre) }}" required maxlength="120" placeholder="Arroz largo fino">
+            <input type="text" id="nombre" name="nombre" value="{{ old('nombre', $producto->nombre) }}" required maxlength="120" placeholder="Arroz largo fino"
+                   autocomplete="off"
+                   @unless ($editando) data-sugerencias="{{ route('comedores.stock.sugerencias', $comedor) }}" data-destino="parecidos" @endunless>
             @include('parciales.error', ['campo' => 'nombre'])
+            {{-- Alta: acá aparecen los productos que ya existen y empiezan igual (public/js/stock.js). --}}
+            <div id="parecidos" class="ayuda" aria-live="polite"></div>
 
             <div class="fila">
                 <div>
@@ -88,3 +92,7 @@
         </form>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/stock.js') }}" defer></script>
+@endpush

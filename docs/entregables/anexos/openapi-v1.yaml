@@ -338,7 +338,10 @@ paths:
       tags: [Stock]
       summary: Stock del comedor (CU-21)
       parameters:
-        - { name: buscar, in: query, schema: { type: string } }
+        - name: buscar
+          in: query
+          description: Comienzo del nombre o de la marca (también de cualquier palabra), o comienzo del código de barras. Sin distinguir mayúsculas. Se usa mientras se escribe.
+          schema: { type: string, example: ar }
         - { name: categoria, in: query, schema: { type: integer } }
         - { name: filtro, in: query, schema: { type: string, enum: [stock_bajo, por_vencer] } }
         - { $ref: '#/components/parameters/pagina' }

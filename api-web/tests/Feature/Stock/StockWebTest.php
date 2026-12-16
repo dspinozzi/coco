@@ -56,4 +56,37 @@ class StockWebTest extends TestCase
         $this->actingAs($lectura)->get("/comedores/{$comedor->id}/stock")->assertOk()->assertDontSee('Nuevo producto');
         $this->get("/comedores/{$comedor->id}/stock/nuevo")->assertForbidden();
     }
+
+    /** Búsqueda mientras se escribe: lista filtrada y sugerencias del alta. */
+    public function test_busqueda_y_sugerencias_en_la_web(): void
+    {
+        $comedor = $this->crearComedor();
+        $this->actingAs($comedor->propietario);
+        $base = [
+            'categoria_id' => CategoriaProducto::value('id'),
+            'unidad_medida_id' => UnidadMedida::where('codigo', 'kg')->value('id'),
+            'stock_minimo' => '1',
+        ];
+        $this->post("/comedores/{$comedor->id}/stock", $base + ['nombre' => 'Arroz largo fino', 'marca' => 'Gallo']);
+        $this->post("/comedores/{$comedor->id}/stock", $base + ['nombre' => 'Lentejas', 'marca' => 'Arcor']);
+        $this->post("/comedores/{$comedor->id}/stock", $base + ['nombre' => 'Fideos']);
+
+        // La lista trae la tarjeta "resultados" que el JavaScript reemplaza.
+        $this->get("/comedores/{$comedor->id}/stock?buscar=a")->assertOk()
+            ->assertSee('id="resultados"', false)
+            ->assertSee('Arroz largo fino')->assertSee('Lentejas')->assertDontSee('<strong>Fideos</strong>', false);
+
+        // Sugerencias del alta: primero por nombre, después por marca.
+        $this->getJson("/comedores/{$comedor->id}/stock/sugerencias?buscar=a")->assertOk()
+            ->assertJsonCount(2)
+            ->assertJsonPath('0.nombre', 'Arroz largo fino')
+            ->assertJsonPath('1.nombre', 'Lentejas')
+            ->assertJsonPath('1.marca', 'Arcor');
+        $this->getJson("/comedores/{$comedor->id}/stock/sugerencias?buscar=")->assertOk()->assertJsonCount(0);
+
+        // Alguien de otro comedor no ve nada.
+        $otro = $this->crearComedor();
+        $this->actingAs($otro->propietario)
+            ->getJson("/comedores/{$comedor->id}/stock/sugerencias?buscar=a")->assertNotFound();
+    }
 }

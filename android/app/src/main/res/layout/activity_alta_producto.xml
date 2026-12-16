@@ -44,6 +44,15 @@
                     android:maxLength="120" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- Productos ya cargados que empiezan igual (se llena desde el código). -->
+            <LinearLayout
+                android:id="@+id/parecidos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="8dp"
+                android:visibility="gone" />
+
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

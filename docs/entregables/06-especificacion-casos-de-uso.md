@@ -580,8 +580,12 @@ evaluadas.
 1. El sistema lista los productos activos en tarjetas: nombre, saldo con su
    unidad, un indicador (verde normal, amarillo bajo el mínimo, rojo sin
    stock) y un reloj si vence dentro de los días de aviso.
-2. La persona puede buscar por nombre o filtrar por categoría, "stock bajo" o
-   "por vencer".
+2. La persona puede buscar o filtrar por categoría, "stock bajo" o
+   "por vencer". La búsqueda se actualiza mientras escribe: con cada letra
+   aparecen los productos cuyo nombre o marca empiezan así (también cuenta el
+   comienzo de otra palabra: "tom" trae "Puré de tomate"). En el alta de
+   producto (CU-18), la misma búsqueda muestra los productos ya cargados que
+   empiezan igual, para no darlos de alta dos veces.
 3. Toca un producto y el sistema muestra su detalle y los últimos movimientos
    (fecha, tipo, cantidad, quién, observación), con el menú que lo originó si
    fue un consumo.
