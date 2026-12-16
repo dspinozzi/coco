@@ -3,6 +3,10 @@
     roles de la persona. El menú del día, los productos por vencer y los
     avisos se agregan en las etapas siguientes
     (por eso algunas tarjetas dicen "Próximamente").
+
+    Cada tarjeta tiene título con ícono, un texto corto y, abajo de todo, la
+    fila .acciones: así los botones quedan a la misma altura en todas las
+    tarjetas de una fila, aunque los textos tengan largos distintos.
 --}}
 @extends('layouts.app')
 
@@ -22,47 +26,52 @@
         @can('ver_menus', $comedor)
             @php($deHoy = $comedor->menus()->vigentes()->whereDate('fecha', today())->with(['turno', 'receta'])->get()->sortBy(fn ($m) => $m->turno->orden))
             <div class="tarjeta">
-                <h3>Menú de hoy</h3>
+                <h3><x-icono nombre="cooking-pot" class="modulo cocina" /> Menú de hoy</h3>
                 @forelse ($deHoy as $m)
-                    <p style="margin:.2rem 0"><strong>{{ $m->turno->nombre }}:</strong> {{ $m->receta->nombre }} <span class="ayuda">({{ $m->estado->nombre() }})</span></p>
+                    <p class="renglon"><strong>{{ $m->turno->nombre }}:</strong> {{ $m->receta->nombre }} <span class="ayuda">({{ $m->estado->nombre() }})</span></p>
                 @empty
                     <p>No hay menú programado para hoy.</p>
                 @endforelse
-                <a class="boton" href="{{ route('comedores.cocina.hoy', $comedor) }}">Ver menú de hoy</a>
+                <div class="acciones"><a class="boton" href="{{ route('comedores.cocina.hoy', $comedor) }}">Ver menú de hoy</a></div>
             </div>
         @endcan
         @can('ver_stock', $comedor)
             <div class="tarjeta">
-                <h3>Stock</h3>
+                <h3><x-icono nombre="package" class="modulo stock" /> Stock</h3>
                 <p>{{ $comedor->productos()->activos()->count() }} productos ·
                    {{ $comedor->productos()->activos()->stockBajo()->count() }} bajo el mínimo</p>
-                <a class="boton" href="{{ route('comedores.stock.index', $comedor) }}">Ver stock</a>
+                <div class="acciones"><a class="boton" href="{{ route('comedores.stock.index', $comedor) }}">Ver stock</a></div>
             </div>
         @endcan
         @can('ver_menus', $comedor)
             <div class="tarjeta">
-                <h3>Menú y recetas</h3>
+                <h3><x-icono nombre="calendar-days" class="modulo menu" /> Menú y recetas</h3>
                 <p>{{ $comedor->recetas()->activas()->count() }} recetas ·
                    {{ $comedor->menus()->vigentes()->whereBetween('fecha', [today()->toDateString(), today()->addDays(6)->toDateString()])->count() }} menús en los próximos 7 días</p>
-                <a class="boton" href="{{ route('comedores.menus.calendario', $comedor) }}">Ver calendario</a>
-                <a class="boton secundario" href="{{ route('comedores.recetas.index', $comedor) }}">Recetas</a>
+                <div class="acciones">
+                    <a class="boton" href="{{ route('comedores.menus.calendario', $comedor) }}">Calendario</a>
+                    <a class="boton secundario" href="{{ route('comedores.recetas.index', $comedor) }}">Recetas</a>
+                </div>
             </div>
         @endcan
         @can('gestionar_gastos', $comedor)
-            <div class="tarjeta proximamente"><h3>Gastos</h3><p>Próximamente.</p></div>
+            <div class="tarjeta proximamente">
+                <h3><x-icono nombre="wallet" class="modulo gastos" /> Gastos</h3>
+                <p>Próximamente.</p>
+            </div>
         @endcan
         @can('gestionar_colaboradores', $comedor)
             <div class="tarjeta">
-                <h3>Colaboradores</h3>
+                <h3><x-icono nombre="users" class="modulo equipo" /> Colaboradores</h3>
                 <p>Invitá a tu equipo y elegí qué puede hacer cada persona.</p>
-                <a class="boton" href="{{ route('comedores.colaboradores', $comedor) }}">Ver colaboradores</a>
+                <div class="acciones"><a class="boton" href="{{ route('comedores.colaboradores', $comedor) }}">Ver colaboradores</a></div>
             </div>
         @endcan
         @can('configurar_comedor', $comedor)
             <div class="tarjeta">
-                <h3>Configuración</h3>
+                <h3><x-icono nombre="settings" class="modulo ajustes" /> Configuración</h3>
                 <p>Turnos de comida y avisos automáticos.</p>
-                <a class="boton" href="{{ route('comedores.configuracion', $comedor) }}">Configurar</a>
+                <div class="acciones"><a class="boton" href="{{ route('comedores.configuracion', $comedor) }}">Configurar</a></div>
             </div>
         @endcan
     </div>
