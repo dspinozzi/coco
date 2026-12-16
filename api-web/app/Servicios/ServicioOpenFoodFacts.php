@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Cliente de Open Food Facts (interfaz I-2, CU-19 pasos 4 y 5).
@@ -49,7 +50,17 @@ class ServicioOpenFoodFacts
      */
     public function sugerencia(string $codigo): ?array
     {
-        $consulta = $this->consultaGuardada($codigo) ?? $this->consultar($codigo);
+        // Regla 4: cualquier problema inesperado (un error de red raro, la
+        // tabla de caché sin crear porque faltó "php artisan migrate"…) queda
+        // registrado en storage/logs/laravel.log, pero el escaneo sigue y la
+        // persona carga los datos a mano. Open Food Facts es solo una ayuda.
+        try {
+            $consulta = $this->consultaGuardada($codigo) ?? $this->consultar($codigo);
+        } catch (Throwable $e) {
+            Log::error('Falló la consulta a Open Food Facts', ['codigo' => $codigo, 'error' => $e->getMessage()]);
+
+            return null;
+        }
 
         if ($consulta === null || ! $consulta->encontrado) {
             return null;

@@ -75,7 +75,7 @@ public abstract class Respuesta<T> implements Callback<T> {
             return;
         }
 
-        error(leerError(respuesta.errorBody()));
+        error(leerError(respuesta.errorBody(), respuesta.code()));
     }
 
     @Override
@@ -97,7 +97,7 @@ public abstract class Respuesta<T> implements Callback<T> {
     }
 
     /** Convierte el cuerpo del error ({mensaje, codigo, errores}) en un objeto. */
-    private static ErrorApi leerError(ResponseBody cuerpo) {
+    private static ErrorApi leerError(ResponseBody cuerpo, int codigoHttp) {
         ErrorApi error = null;
         try {
             if (cuerpo != null) {
@@ -109,7 +109,9 @@ public abstract class Respuesta<T> implements Callback<T> {
         if (error == null || error.mensaje == null) {
             error = new ErrorApi();
             error.codigo = "error_desconocido";
-            error.mensaje = "Ocurrió un error. Probá de nuevo.";
+            // El número ayuda a buscar la causa: 500 = error en el servidor
+            // (ver api-web/storage/logs/laravel.log), 404 = no existe, etc.
+            error.mensaje = "Ocurrió un error. Probá de nuevo. (código " + codigoHttp + ")";
         }
         return error;
     }

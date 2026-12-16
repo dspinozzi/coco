@@ -10,6 +10,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
@@ -132,6 +133,19 @@ class EscaneoTest extends TestCase
         $comedor = $this->crearComedor();
 
         $this->actingAs($comedor->propietario, 'sanctum');
+        $this->escanear($comedor)->assertOk()->assertJsonPath('encontrado_en', 'ninguno');
+    }
+
+    /** Un error inesperado (por ejemplo, falta la tabla de caché) tampoco rompe el escaneo. */
+    public function test_error_inesperado_tampoco_bloquea(): void
+    {
+        Http::fake(['world.openfoodfacts.org/*' => fn () => throw new \RuntimeException('cURL error 60: SSL certificate problem')]);
+        $comedor = $this->crearComedor();
+
+        $this->actingAs($comedor->propietario, 'sanctum');
+        $this->escanear($comedor)->assertOk()->assertJsonPath('encontrado_en', 'ninguno');
+
+        Schema::drop('consultas_open_food_facts');
         $this->escanear($comedor)->assertOk()->assertJsonPath('encontrado_en', 'ninguno');
     }
 
