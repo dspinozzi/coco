@@ -3,59 +3,71 @@
  *
  * CSS escrito a mano, sin compilar (sin Vite ni npm): así David puede abrir
  * el archivo, cambiar un color y ver el resultado al recargar la página.
- * Colores de la identidad visual: azul #2f57a2 y azul oscuro #23325f.
+ * Estilo elegido por David (16/12): minimalista, sobrio y neutro, con colores
+ * pastel. Fondo color lino, tarjetas casi blancas, acento verde salvia y un
+ * color pastel distinto para el ícono de cada módulo. Letra Nunito (se lee
+ * bien en textos largos); la redondeada Baloo Da 2 queda solo para la marca.
  * Pensado para personas con poca práctica con computadoras: letra grande,
  * botones grandes y pocos elementos por pantalla.
+ *
+ * Para cambiar un color alcanza con tocar una variable de :root.
+ * (Los nombres --azul y --azul-oscuro se mantienen por compatibilidad:
+ * hoy son el color principal y el color de títulos.)
  */
 :root {
-    --azul: #2f57a2;
-    --azul-oscuro: #23325f;
-    --fondo: #f3f5fa;
-    --borde: #d5dbe8;
-    --texto: #1d2333;
-    --gris: #5d6475;
-    --verde: #1f7a4d;
-    --rojo: #b3261e;
-    --radio: .6rem;
+    --azul: #4f6f69;          /* principal: verde salvia oscuro (botones, enlaces) */
+    --azul-oscuro: #33403d;   /* títulos y botón al pasar el mouse */
+    --suave: #e3ebe7;         /* salvia muy claro: etiquetas, opción elegida */
+    --fondo: #f5f3ee;         /* lino */
+    --superficie: #fffdf9;    /* tarjetas */
+    --borde: #e4dfd5;
+    --texto: #2b2f2e;
+    --gris: #6b6f69;
+    --verde: #3f7a57;
+    --rojo: #b3463a;
+    --radio: .9rem;
 }
 * { box-sizing: border-box; }
 body {
     margin: 0;
     background: var(--fondo);
     color: var(--texto);
-    font-family: 'Baloo Da 2', system-ui, sans-serif;
-    font-size: 1.1rem;
+    font-family: 'Nunito', system-ui, sans-serif;
+    font-size: 1.05rem;
     line-height: 1.45;
 }
 a { color: var(--azul); }
 h1, h2, h3 { color: var(--azul-oscuro); line-height: 1.2; }
-h1 { font-size: 1.9rem; margin: 0 0 1rem; }
+h1 { font-size: 1.9rem; margin: 0 0 1rem; font-weight: 800; letter-spacing: -.01em; }
 h2 { font-size: 1.4rem; margin: 1.5rem 0 .75rem; }
 
 /* ---------- Barra superior */
 .barra {
-    background: var(--azul-oscuro);
-    color: #fff;
+    background: var(--superficie);
+    color: var(--texto);
+    border-bottom: 1px solid var(--borde);
     display: flex;
     align-items: center;
     gap: 1.25rem;
     padding: .6rem 1.5rem;
     flex-wrap: wrap;
 }
-.barra a { color: #fff; text-decoration: none; }
-.barra .marca { font-weight: 700; font-size: 1.5rem; }
-.barra .comedor { opacity: .9; }
+.barra a { color: var(--texto); text-decoration: none; }
+.barra .marca { font-family: 'Baloo Da 2', system-ui, sans-serif; font-weight: 700; font-size: 1.5rem; color: var(--azul); }
+.barra .comedor { color: var(--gris); }
 .barra nav { display: flex; gap: 1rem; flex-wrap: wrap; }
 .barra nav a { padding: .2rem .5rem; border-radius: .4rem; }
-.barra nav a.activo, .barra nav a:hover { background: var(--azul); }
+.barra nav a.activo, .barra nav a:hover { background: var(--suave); color: var(--azul-oscuro); }
+.barra button.enlace { color: var(--texto); }
 .barra .usuario { margin-left: auto; display: flex; gap: .75rem; align-items: center; }
 
 /* ---------- Contenido */
 main { max-width: 64rem; margin: 0 auto; padding: 1.5rem; }
 .tarjeta {
-    background: #fff;
+    background: var(--superficie);
     border: 1px solid var(--borde);
     border-radius: var(--radio);
+    box-shadow: 0 1px 2px rgba(60,50,30,.04), 0 4px 14px rgba(60,50,30,.04);
     padding: 1.25rem 1.5rem;
     margin-bottom: 1.25rem;
 }
@@ -63,9 +75,9 @@ main { max-width: 64rem; margin: 0 auto; padding: 1.5rem; }
 .ayuda { color: var(--gris); font-size: .95rem; }
 
 /* ---------- Pantallas de acceso (una tarjeta centrada) */
-.acceso { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; background: var(--azul-oscuro); }
+.acceso { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; background: var(--fondo); }
 .acceso .tarjeta { width: 100%; max-width: 28rem; }
-.acceso .logo { text-align: center; font-size: 2.4rem; font-weight: 700; color: var(--azul); margin: 0; }
+.acceso .logo { text-align: center; font-family: 'Baloo Da 2', system-ui, sans-serif; font-size: 2.4rem; font-weight: 700; color: var(--azul); margin: 0; }
 
 /* ---------- Formularios */
 label { display: block; font-weight: 700; margin: .75rem 0 .25rem; }
@@ -76,9 +88,9 @@ input[type=number], input[type=date], select {
     font: inherit;
     border: 1px solid var(--borde);
     border-radius: .4rem;
-    background: #fff;
+    background: var(--superficie);
 }
-input:focus, select:focus, button:focus { outline: 3px solid #9db6e6; outline-offset: 1px; }
+input:focus, select:focus, button:focus { outline: 3px solid #b9cdc6; outline-offset: 1px; }
 .casilla { display: flex; gap: .5rem; align-items: center; font-weight: 400; }
 .casilla input { width: 1.2rem; height: 1.2rem; }
 .error-campo { color: var(--rojo); font-size: .95rem; margin-top: .2rem; }
@@ -92,7 +104,7 @@ input:focus, select:focus, button:focus { outline: 3px solid #9db6e6; outline-of
     font: inherit;
     font-weight: 700;
     padding: .55rem 1.1rem;
-    border-radius: .4rem;
+    border-radius: .6rem;
     border: 0;
     background: var(--azul);
     color: #fff;
@@ -101,20 +113,20 @@ input:focus, select:focus, button:focus { outline: 3px solid #9db6e6; outline-of
     margin-top: .75rem;
 }
 .boton:hover, button:hover { background: var(--azul-oscuro); }
-.boton.secundario, button.secundario { background: #fff; color: var(--azul); border: 1px solid var(--azul); }
+.boton.secundario, button.secundario { background: transparent; color: var(--azul); border: 1px solid var(--azul); }
 button.peligro { background: var(--rojo); }
 button.enlace { background: none; color: var(--azul); padding: 0; text-decoration: underline; font-weight: 400; margin: 0; }
 
 /* ---------- Mensajes */
-.aviso { padding: .75rem 1rem; border-radius: .4rem; margin-bottom: 1rem; }
-.aviso.ok { background: #e3f4ea; color: var(--verde); border: 1px solid #b6dfc6; }
-.aviso.error { background: #fbe9e7; color: var(--rojo); border: 1px solid #f3c2bd; }
+.aviso { padding: .75rem 1rem; border-radius: .6rem; margin-bottom: 1rem; }
+.aviso.ok { background: #e0ebe3; color: var(--verde); border: 1px solid #c5d9cb; }
+.aviso.error { background: #f7e4df; color: var(--rojo); border: 1px solid #ebc7be; }
 
 /* ---------- Tablas y etiquetas */
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: .55rem .5rem; border-bottom: 1px solid var(--borde); vertical-align: top; }
 th { color: var(--gris); font-size: .95rem; }
-.etiqueta { display: inline-block; background: #e6ecf8; color: var(--azul-oscuro); border-radius: 1rem; padding: 0 .6rem; font-size: .9rem; margin: 0 .2rem .2rem 0; }
+.etiqueta { display: inline-block; background: #ece7dc; color: #4b4a44; border-radius: 1rem; padding: 0 .6rem; font-size: .9rem; margin: 0 .2rem .2rem 0; }
 .codigo { font-family: ui-monospace, monospace; font-size: 1.3rem; letter-spacing: .1rem; font-weight: 700; }
 .lista-comedores { list-style: none; padding: 0; margin: 0; }
 .lista-comedores li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--borde); }
@@ -133,20 +145,20 @@ th { color: var(--gris); font-size: .95rem; }
 .texto-alerta { color: #9a6b00; font-weight: 700; }
 
 /* Recetas y menús (Etapa 5) */
-.opciones { position: absolute; z-index: 5; left: 0; right: 0; margin: 0; padding: 0; list-style: none; background: #fff; border: 1px solid var(--borde); border-radius: .4rem; box-shadow: 0 4px 12px rgba(0,0,0,.12); max-height: 16rem; overflow-y: auto; }
+.opciones { position: absolute; z-index: 5; left: 0; right: 0; margin: 0; padding: 0; list-style: none; background: var(--superficie); border: 1px solid var(--borde); border-radius: .4rem; box-shadow: 0 4px 12px rgba(0,0,0,.12); max-height: 16rem; overflow-y: auto; }
 .opciones li { padding: .5rem .75rem; cursor: pointer; }
-.opciones li:hover, .opciones li:focus { background: #e6ecf8; outline: none; }
+.opciones li:hover, .opciones li:focus { background: var(--suave); outline: none; }
 textarea { width: 100%; font: inherit; padding: .6rem; border: 1px solid var(--borde); border-radius: .4rem; box-sizing: border-box; }
 .calendario { width: 100%; table-layout: fixed; border-collapse: collapse; }
 .calendario th { text-align: center; }
 .calendario td { vertical-align: top; height: 6.5rem; border: 1px solid var(--borde); padding: .3rem; font-size: .9rem; }
-.calendario td.otro-mes { background: #f6f7f9; color: var(--gris); }
+.calendario td.otro-mes { background: #f0ede6; color: var(--gris); }
 .calendario td.hoy { outline: 3px solid var(--azul); outline-offset: -3px; }
 .calendario .dia { font-weight: 700; display: flex; justify-content: space-between; }
-.calendario .menu { display: block; margin-top: .2rem; padding: .1rem .3rem; border-radius: .3rem; text-decoration: none; color: inherit; background: #e6ecf8; }
-.calendario .menu.confirmado { background: #e3f4ea; }
-.calendario .menu.no_realizado { background: #eee; text-decoration: line-through; }
-.calendario .menu.sin_confirmar { background: #fff3cd; }
+.calendario .menu { display: block; margin-top: .2rem; padding: .1rem .3rem; border-radius: .3rem; text-decoration: none; color: inherit; background: var(--suave); }
+.calendario .menu.confirmado { background: #e0ebe3; }
+.calendario .menu.no_realizado { background: #e9e8e4; text-decoration: line-through; }
+.calendario .menu.sin_confirmar { background: #f1e8d3; }
 .semaforo.verde { background: var(--verde); }
 .semaforo.amarillo { background: #e0a100; }
 .semaforo.rojo { background: var(--rojo); }
@@ -174,4 +186,15 @@ textarea { width: 100%; font: inherit; padding: .6rem; border: 1px solid var(--b
 .icono { display: inline-flex; width: 1.2em; height: 1.2em; flex: none; }
 .icono svg { width: 100%; height: 100%; }
 /* En el título de cada módulo, el ícono va dentro de un círculo de color suave. */
-.icono.modulo { width: 2.1rem; height: 2.1rem; padding: .45rem; border-radius: 50%; background: #e6ecf8; color: var(--azul); }
+.icono.modulo { width: 2.1rem; height: 2.1rem; padding: .45rem; border-radius: 50%; background: var(--suave); color: var(--azul); }
+
+/* Un color pastel por módulo, para reconocerlo de un vistazo (fondo suave + trazo oscuro). */
+.icono.modulo.cocina  { background: #f6e3d6; color: #9a5b3a; } /* durazno */
+.icono.modulo.stock   { background: #e0ebe3; color: #3f6b54; } /* salvia */
+.icono.modulo.menu    { background: #dfe7ef; color: #3f5f80; } /* azul grisáceo */
+.icono.modulo.gastos  { background: #f1e8d3; color: #7a6230; } /* arena */
+.icono.modulo.equipo  { background: #e7e4ef; color: #5c5677; } /* lavanda gris */
+.icono.modulo.ajustes { background: #e9e8e4; color: #5e5d58; } /* piedra */
+
+/* Recuadro de resumen dentro de un formulario (programar, confirmar). */
+.tarjeta.resumen { background: var(--fondo); box-shadow: none; }

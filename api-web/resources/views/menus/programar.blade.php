@@ -74,7 +74,7 @@
                 <p class="ayuda">Solo se puede programar desde hoy hasta el 31/12 de este año.</p>
 
                 @if ($simulacion)
-                    <div class="tarjeta" style="background:#f6f8fc">
+                    <div class="tarjeta resumen">
                         <h2 style="margin-top:0">Vista previa</h2>
                         @php($cantidad = count($simulacion['fechas']))
                         <p>Se van a programar <strong>{{ $cantidad }} {{ $cantidad === 1 ? 'día' : 'días' }}</strong> de {{ $simulacion['receta'] }} ({{ $simulacion['turno'] }}):

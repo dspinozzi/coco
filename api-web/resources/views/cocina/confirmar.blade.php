@@ -59,7 +59,7 @@
             <p class="ayuda">Si se usó menos, bajá la cantidad (o poné 0 si no se usó). Para usar más, aumentá las porciones y tocá "Recalcular".</p>
 
             @if ($resumen)
-                <div class="tarjeta" style="background:#f6f8fc">
+                <div class="tarjeta resumen">
                     <h2 style="margin-top:0">Se va a descontar del stock</h2>
                     <ul>
                         @foreach ($lineas as $id => $linea)
