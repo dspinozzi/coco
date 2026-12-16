@@ -151,3 +151,7 @@ textarea { width: 100%; font: inherit; padding: .6rem; border: 1px solid var(--b
 .semaforo.amarillo { background: #e0a100; }
 .semaforo.rojo { background: var(--rojo); }
 .dias-semana { display: flex; gap: .75rem; flex-wrap: wrap; }
+/* Filas de ingredientes: alineadas arriba, así un mensaje de error debajo de un campo no corre los demás. */
+.fila.ingrediente { align-items: flex-start; margin-bottom: .5rem; }
+.fila.ingrediente .unidad { min-width: 3rem; padding-top: .7rem; }
+.fila.ingrediente button { margin-top: 0; }

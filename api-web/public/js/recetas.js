@@ -39,6 +39,8 @@
 
         function elegir(producto) {
             campo.value = producto.nombre + (producto.marca ? ' – ' + producto.marca : '');
+            elegido = campo.value;
+            ultimoPedido++; // descarta una búsqueda que todavía estaba en camino
             oculto.value = producto.id;
             unidadOculta.value = producto.unidad;
             unidad.textContent = producto.unidad;
@@ -67,10 +69,22 @@
             opciones.hidden = false;
         }
 
+        var elegido = campo.value; // texto del producto elegido (para saber si cambió)
+
         campo.addEventListener('input', function () {
             // Si cambia el texto, el producto elegido antes ya no vale.
-            oculto.value = '';
-            unidad.textContent = '';
+            if (campo.value !== elegido) {
+                oculto.value = '';
+                unidadOculta.value = '';
+                unidad.textContent = '';
+            }
+        });
+        // Enter en el buscador elige la primera opción en vez de enviar el formulario.
+        campo.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            var primera = opciones.querySelector('li[tabindex]');
+            if (!opciones.hidden && primera) primera.dispatchEvent(new MouseEvent('mousedown'));
         });
         campo.addEventListener('input', conEspera(function () {
             var texto = campo.value.trim();
@@ -87,7 +101,7 @@
                 fila.remove();
             } else {
                 // Siempre queda al menos una fila (vacía) para escribir.
-                campo.value = ''; oculto.value = ''; unidad.textContent = '';
+                campo.value = ''; elegido = ''; oculto.value = ''; unidadOculta.value = ''; unidad.textContent = '';
                 fila.querySelector('input[name$="[cantidad]"]').value = '';
             }
         });

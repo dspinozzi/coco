@@ -74,4 +74,30 @@ class MenusWebTest extends TestCase
         $this->post("{$base}/menus/deshacer/{$lote}")->assertSessionHas('estado', 'Se volvieron a programar 4 menús.');
         $this->assertSame(4, MenuProgramado::vigentes()->count());
     }
+
+    /** Si se escribe el nombre exacto sin tocar la lista, igual se reconoce el producto. */
+    public function test_ingrediente_escrito_sin_elegir_de_la_lista(): void
+    {
+        $comedor = $this->crearComedor();
+        $this->actingAs($comedor->propietario);
+        $cebolla = $comedor->productos()->forceCreate([
+            'comedor_id' => $comedor->id, 'nombre' => 'Cebolla', 'categoria_id' => CategoriaProducto::value('id'),
+            'unidad_medida_id' => UnidadMedida::where('codigo', 'kg')->value('id'), 'stock_minimo' => '0',
+        ]);
+
+        $this->post("/comedores/{$comedor->id}/recetas", [
+            'nombre' => 'Tarta', 'porciones_base' => 10,
+            'ingredientes' => [
+                ['producto_id' => '', 'etiqueta' => 'cebolla', 'cantidad' => '1'],
+                ['producto_id' => '', 'etiqueta' => 'zapallo', 'cantidad' => '2'],
+            ],
+        ])->assertSessionHasErrors(['ingredientes.1.producto_id'])
+            ->assertSessionDoesntHaveErrors(['ingredientes.0.producto_id']);
+
+        $this->post("/comedores/{$comedor->id}/recetas", [
+            'nombre' => 'Tarta', 'porciones_base' => 10,
+            'ingredientes' => [['producto_id' => '', 'etiqueta' => 'Cebolla', 'cantidad' => '1']],
+        ])->assertRedirect();
+        $this->assertSame($cebolla->id, Receta::firstOrFail()->ingredientes->first()->producto_id);
+    }
 }

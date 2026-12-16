@@ -1,5 +1,5 @@
 {{-- Una fila de ingrediente del formulario de recetas (ver recetas/formulario). --}}
-<div class="fila ingrediente" style="margin-bottom:.5rem">
+<div class="fila ingrediente">
     <div style="position:relative">
         <label>Producto</label>
         <input type="text" class="buscar-producto" name="ingredientes[{{ $n }}][etiqueta]" value="{{ $fila['etiqueta'] ?? '' }}" autocomplete="off" placeholder="Ej.: lent">
@@ -17,6 +17,6 @@
             @include('parciales.error', ['campo' => "ingredientes.$n.cantidad"])
         @endif
     </div>
-    <div class="angosto unidad" style="min-width:3rem;padding-bottom:.6rem">{{ $fila['unidad'] ?? '' }}</div>
-    <div class="angosto"><button type="button" class="secundario quitar-ingrediente" title="Quitar ingrediente" aria-label="Quitar ingrediente">✕</button></div>
+    <div class="angosto"><label aria-hidden="true">&nbsp;</label><div class="unidad">{{ $fila['unidad'] ?? '' }}</div></div>
+    <div class="angosto"><label aria-hidden="true">&nbsp;</label><button type="button" class="secundario quitar-ingrediente" title="Quitar ingrediente" aria-label="Quitar ingrediente">✕</button></div>
 </div>

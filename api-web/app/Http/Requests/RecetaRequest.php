@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Comedor;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -28,6 +29,10 @@ class RecetaRequest extends FormRequest
             $ingredientes = array_values(array_filter($ingredientes, fn ($i) => is_array($i)
                 && (($i['producto_id'] ?? '') !== '' || trim($i['etiqueta'] ?? '') !== '' || trim($i['cantidad'] ?? '') !== '')));
             foreach ($ingredientes as &$i) {
+                $i['producto_id'] ??= '';
+                if ($i['producto_id'] === '' && trim($i['etiqueta'] ?? '') !== '') {
+                    $i['producto_id'] = $this->productoPorNombre(trim($i['etiqueta'])) ?? '';
+                }
                 if (is_string($i['cantidad'] ?? null)) {
                     $i['cantidad'] = str_replace(',', '.', trim($i['cantidad']));
                 }
@@ -51,9 +56,30 @@ class RecetaRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'ingredientes.*.producto_id.required' => 'Elegí el producto de la lista.',
+            'ingredientes.*.producto_id.required' => 'No hay un producto con ese nombre: elegilo de la lista o crealo en Stock.',
             'ingredientes.*.cantidad.required' => 'Escribí la cantidad.',
             'ingredientes.*.cantidad.gt' => 'La cantidad tiene que ser mayor que cero.',
         ];
+    }
+
+    /**
+     * Si en la web se escribió el nombre completo pero no se tocó la lista
+     * (por ejemplo "Cebolla" y Enter), se busca el producto por su nombre
+     * exacto, o por "nombre – marca" como lo muestra la lista. Solo se usa si
+     * hay UNO que coincide; si hay dos o ninguno, se pide elegir de la lista.
+     */
+    private function productoPorNombre(string $texto): ?int
+    {
+        $comedor = $this->route('comedor');
+        if (! $comedor instanceof Comedor) {
+            return null;
+        }
+
+        $texto = mb_strtolower($texto);
+        $coinciden = $comedor->productos()->where('activo', true)->get(['id', 'nombre', 'marca'])
+            ->filter(fn ($p) => mb_strtolower($p->nombre) === $texto
+                || ($p->marca && mb_strtolower($p->nombre.' – '.$p->marca) === $texto));
+
+        return $coinciden->count() === 1 ? $coinciden->first()->id : null;
     }
 }
