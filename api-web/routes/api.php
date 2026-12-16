@@ -22,15 +22,19 @@
 */
 
 use App\Http\Controllers\Api\V1\AccesoController;
+use App\Http\Controllers\Api\V1\CancelacionMenuController;
 use App\Http\Controllers\Api\V1\CatalogoController;
 use App\Http\Controllers\Api\V1\ComedorController;
 use App\Http\Controllers\Api\V1\EscaneoController;
 use App\Http\Controllers\Api\V1\EstadoController;
 use App\Http\Controllers\Api\V1\InvitacionController;
+use App\Http\Controllers\Api\V1\MenuController;
 use App\Http\Controllers\Api\V1\MiembroController;
 use App\Http\Controllers\Api\V1\MovimientoController;
 use App\Http\Controllers\Api\V1\PerfilController;
 use App\Http\Controllers\Api\V1\ProductoController;
+use App\Http\Controllers\Api\V1\ProgramacionController;
+use App\Http\Controllers\Api\V1\RecetaController;
 use App\Http\Controllers\Api\V1\TurnoController;
 use Illuminate\Support\Facades\Route;
 
@@ -94,6 +98,25 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 ->where('codigoBarras', '[0-9]{8,14}')->name('escaneos.show');
             Route::get('/productos/{producto}/movimientos', [MovimientoController::class, 'index'])->name('movimientos.index');
             Route::post('/productos/{producto}/movimientos', [MovimientoController::class, 'store'])->name('movimientos.store');
+
+            // Recetas (CU-01)
+            Route::get('/recetas', [RecetaController::class, 'index'])->name('recetas.index');
+            Route::post('/recetas', [RecetaController::class, 'store'])->name('recetas.store');
+            Route::get('/recetas/{receta}', [RecetaController::class, 'show'])->name('recetas.show');
+            Route::put('/recetas/{receta}', [RecetaController::class, 'update'])->name('recetas.update');
+            Route::delete('/recetas/{receta}', [RecetaController::class, 'destroy'])->name('recetas.destroy');
+
+            // Programación de menús (CU-02) y calendario (CU-22)
+            Route::post('/programaciones/simulacion', [ProgramacionController::class, 'simulacion'])->name('programaciones.simulacion');
+            Route::post('/programaciones', [ProgramacionController::class, 'store'])->name('programaciones.store');
+            Route::get('/menus', [MenuController::class, 'index'])->name('menus.index');
+            Route::patch('/menus/{menu}', [MenuController::class, 'update'])->name('menus.update');
+
+            // Quitar menús y deshacer (CU-02 FA3 y FA5, RN-13)
+            Route::post('/cancelaciones-menus/vista-previa', [CancelacionMenuController::class, 'vistaPrevia'])->name('cancelaciones.vista-previa');
+            Route::post('/cancelaciones-menus', [CancelacionMenuController::class, 'store'])->name('cancelaciones.store');
+            Route::delete('/cancelaciones-menus/{lote}', [CancelacionMenuController::class, 'destroy'])
+                ->whereUuid('lote')->name('cancelaciones.destroy');
         });
     });
 });

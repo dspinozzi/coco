@@ -21,8 +21,8 @@ class Programacion extends Model
     protected function casts(): array
     {
         return [
-            'fecha_desde' => 'date',
-            'fecha_hasta' => 'date',
+            'fecha_desde' => 'date:Y-m-d',
+            'fecha_hasta' => 'date:Y-m-d',
             'porciones_estimadas' => 'integer',
             'dias_generados' => 'integer',
         ];

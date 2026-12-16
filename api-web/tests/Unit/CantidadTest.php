@@ -33,4 +33,19 @@ class CantidadTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         Cantidad::aMilesimas('dos kilos');
     }
+
+    /** RN-04: cantidad × porciones ÷ rinde, exacta y con el redondeo de cada unidad. */
+    public function test_escalar_a_las_porciones(): void
+    {
+        // 2 kg para 10 porciones → 25 porciones = 5 kg.
+        $this->assertSame(5000, Cantidad::escalar(2000, 25, 10));
+        // 1 kg para 3 porciones → 1 porción = 0,333 kg (milésima más cercana).
+        $this->assertSame(333, Cantidad::escalar(1000, 1, 3));
+        // 2 kg para 3 porciones → 1 porción = 0,667 kg (redondea para arriba desde ,5).
+        $this->assertSame(667, Cantidad::escalar(2000, 1, 3));
+        // Unidades enteras: 4 latas para 80 → 90 porciones = 4,5 → 5 latas.
+        $this->assertSame(5000, Cantidad::escalar(4000, 90, 80, entera: true));
+        // Exacto no se redondea de más: 4 latas para 80 → 160 porciones = 8.
+        $this->assertSame(8000, Cantidad::escalar(4000, 160, 80, entera: true));
+    }
 }
