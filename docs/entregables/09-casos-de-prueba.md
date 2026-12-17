@@ -4,7 +4,8 @@
 > versión 2.0, a partir de los casos de uso, las reglas de negocio (RN) y las
 > medidas de seguridad (SEG). Se **ejecutan** en la etapa en la que se programa
 > cada módulo (columna *Etapa*), y ahí se completan *Pasó* y *Resultado
-> obtenido*.
+> obtenido*. El resultado de la ejecución está en
+> [09-resultado-pruebas.md](09-resultado-pruebas.md).
 >
 > Planilla de ejecución (una fila por paso, para abrir en Excel):
 > [09-casos-de-prueba.csv](09-casos-de-prueba.csv). Todos los datos son

@@ -134,8 +134,10 @@ Se entrega en tres partes:
 - Mejoras que quedaron para el final: ingreso con Google (CU-31, entrega 1,
   PR 21) y notificaciones push (CU-32, entrega 2, PR 22). La configuración de Google
   y Firebase está en [docs/guias/google-y-firebase.md](../guias/google-y-firebase.md).
-- Ejecución completa de los casos de prueba, con evidencia.
-- Trazabilidad final.
+- Ejecución completa de los casos de prueba, con evidencia
+  ([09-resultado-pruebas.md](09-resultado-pruebas.md), entrega 3).
+- Trazabilidad final (columna *Estado* de
+  [10-trazabilidad.csv](10-trazabilidad.csv), generada con el resultado).
 - Manual de instalación y configuración final, probado en una máquina limpia,
   y manual de uso.
 - APK instalable y demo en la computadora y el celular de David.
