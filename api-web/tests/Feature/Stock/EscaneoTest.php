@@ -59,6 +59,8 @@ class EscaneoTest extends TestCase
             'codigo_barras' => self::CODIGO,
             'encontrado_en' => 'open_food_facts',
             'producto' => null,
+            'marca' => null,
+            'parecidos' => [],
             'sugerencia' => [
                 'nombre' => 'Arroz largo fino',
                 'marca' => 'Marca Uno',
@@ -104,6 +106,8 @@ class EscaneoTest extends TestCase
             'codigo_barras' => self::CODIGO,
             'encontrado_en' => 'catalogo_coco',
             'producto' => null,
+            'marca' => null,
+            'parecidos' => [],
             'sugerencia' => [
                 'nombre' => 'Harina leudante', // la versión más repetida
                 'marca' => 'Blancaflor',
@@ -137,10 +141,12 @@ class EscaneoTest extends TestCase
             'stock_minimo' => '12',
             'stock_inicial' => '18',
             'codigo_barras' => '7790070012345',
+            'marca' => 'Arcor',
         ])->assertCreated();
 
         $this->escanear($comedor, '7790070012345')->assertOk()
             ->assertJsonPath('encontrado_en', 'comedor')
+            ->assertJsonPath('marca', 'Arcor')
             ->assertJsonPath('producto.nombre', 'Puré de tomate')
             ->assertJsonPath('producto.stock_actual', '18.000')
             ->assertJsonPath('sugerencia', null);

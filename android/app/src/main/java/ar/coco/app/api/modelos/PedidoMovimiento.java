@@ -9,5 +9,7 @@ public class PedidoMovimiento {
     public String cantidad;
     public String cantidad_contada;
     public String fecha_vencimiento;
+    /** Marca opcional del ingreso (queda en el historial; el stock es uno solo). */
+    public String marca;
     public String observacion;
 }

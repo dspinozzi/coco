@@ -27,17 +27,24 @@
             {{-- Alta: acá aparecen los productos que ya existen y empiezan igual (public/js/stock.js). --}}
             <div id="parecidos" class="ayuda" aria-live="polite"></div>
 
-            <div class="fila">
-                <div>
-                    <label for="marca">Marca (opcional)</label>
-                    <input type="text" id="marca" name="marca" value="{{ old('marca', $producto->marca) }}" maxlength="80">
+            {{-- El nombre es genérico ("Arroz largo fino", sin marca): así todas las
+                 marcas del mismo arroz suman un solo stock y las recetas lo encuentran.
+                 En el alta se puede cargar el primer código de barras con su marca;
+                 después se agregan más desde la ficha. --}}
+            <p class="ayuda">Escribí el producto sin la marca. Las marcas van con cada código de barras.</p>
+            @unless ($editando)
+                <div class="fila">
+                    <div>
+                        <label for="codigo_barras">Código de barras (opcional)</label>
+                        <input type="text" id="codigo_barras" name="codigo_barras" value="{{ old('codigo_barras') }}" inputmode="numeric" maxlength="14">
+                        @include('parciales.error', ['campo' => 'codigo_barras'])
+                    </div>
+                    <div>
+                        <label for="marca">Marca de ese código (opcional)</label>
+                        <input type="text" id="marca" name="marca" value="{{ old('marca') }}" maxlength="80">
+                    </div>
                 </div>
-                <div>
-                    <label for="codigo_barras">Código de barras (opcional)</label>
-                    <input type="text" id="codigo_barras" name="codigo_barras" value="{{ old('codigo_barras', $producto->codigo_barras) }}" inputmode="numeric" maxlength="14">
-                    @include('parciales.error', ['campo' => 'codigo_barras'])
-                </div>
-            </div>
+            @endunless
 
             <div class="fila">
                 <div>

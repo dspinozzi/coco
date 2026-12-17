@@ -49,7 +49,6 @@ class MenuDelDiaResource extends MenuResumenResource
                 $ingredientes[] = [
                     'producto_id' => $id,
                     'producto' => $linea['producto']->nombre,
-                    'marca' => $linea['producto']->marca,
                     'unidad' => $linea['producto']->unidad->codigo,
                     'unidad_entera' => $linea['producto']->unidad->entera,
                     'cantidad_receta' => Cantidad::aTexto(Cantidad::aMilesimas(

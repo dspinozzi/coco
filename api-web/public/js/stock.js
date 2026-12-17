@@ -79,7 +79,8 @@
                 // símbolos raros no pueda insertar código en la página.
                 var enlace = document.createElement('a');
                 enlace.href = producto.url;
-                enlace.textContent = producto.nombre + (producto.marca ? ' – ' + producto.marca : '');
+                // Las marcas van aparte: es el mismo producto aunque cambie la marca.
+                enlace.textContent = producto.nombre + (producto.marcas ? ' (' + producto.marcas + ')' : '');
                 var item = document.createElement('li');
                 item.appendChild(enlace);
                 item.appendChild(document.createTextNode(' · ' + producto.stock));

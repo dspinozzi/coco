@@ -5,6 +5,8 @@
       - Merma: lo que se perdió (vencido, roto…), con el motivo.
     Abajo, el historial del más nuevo al más viejo. Los movimientos no se
     editan ni se borran: un error se corrige con un ajuste (RN-18).
+    Además: los códigos de barras (marcas) del producto, agregar o quitar
+    uno, y "Unir con otro producto" para los duplicados (solo ADMIN).
 --}}
 @extends('layouts.app')
 
@@ -21,8 +23,7 @@
                 @unless ($producto->activo) <span class="etiqueta">Dado de baja</span> @endunless
             </h1>
             <p class="ayuda" style="margin:.25rem 0 0">
-                {{ $producto->marca ? $producto->marca.' · ' : '' }}{{ $producto->categoria->nombre }}
-                {{ $producto->codigo_barras ? ' · Código '.$producto->codigo_barras : '' }}
+                {{ $producto->categoria->nombre }}{{ $producto->marcas() ? ' · '.$producto->marcas() : '' }}
             </p>
         </div>
         @can('gestionar_productos', $comedor)
@@ -73,8 +74,21 @@
                             </div>
                         </div>
 
-                        <label for="fecha_vencimiento">Vencimiento (opcional, solo ingresos)</label>
-                        <input type="date" id="fecha_vencimiento" name="fecha_vencimiento" value="{{ old('fecha_vencimiento') }}" style="max-width:14rem">
+                        <div class="fila">
+                            <div>
+                                <label for="fecha_vencimiento">Vencimiento (opcional, solo ingresos)</label>
+                                <input type="date" id="fecha_vencimiento" name="fecha_vencimiento" value="{{ old('fecha_vencimiento') }}">
+                            </div>
+                            <div>
+                                <label for="marca_ingreso">Marca (opcional, solo ingresos)</label>
+                                <input type="text" id="marca_ingreso" name="marca" value="{{ old('marca') }}" maxlength="80" list="marcas-conocidas">
+                                <datalist id="marcas-conocidas">
+                                    @foreach ($producto->codigos->pluck('marca')->filter()->unique() as $marca)
+                                        <option value="{{ $marca }}">
+                                    @endforeach
+                                </datalist>
+                            </div>
+                        </div>
 
                         <label for="observacion">Observación</label>
                         <input type="text" id="observacion" name="observacion" value="{{ old('observacion') }}" maxlength="255"
@@ -108,6 +122,7 @@
                         <td>{{ \App\Soporte\Cantidad::paraMostrar($movimiento->saldo_resultante) }} {{ $codigo }}</td>
                         <td>{{ $movimiento->usuario->nombreCompleto() }}</td>
                         <td>
+                            @if ($movimiento->marca) <span class="etiqueta">{{ $movimiento->marca }}</span> @endif
                             {{ $movimiento->observacion }}
                             @if ($movimiento->fecha_vencimiento)
                                 <span class="ayuda">(vence {{ $movimiento->fecha_vencimiento->format('d/m/Y') }})</span>
@@ -119,6 +134,75 @@
             </table>
             {{ $movimientos->links('parciales.paginado') }}
         @endif
+    </div>
+
+    <div class="columnas">
+        <div class="tarjeta">
+            <h2 style="margin-top:0">Marcas y códigos de barras</h2>
+            <p class="ayuda">Cada código es una marca o presentación de este mismo producto. Al escanearlo, CoCo abre este producto.</p>
+            @forelse ($producto->codigos as $codigoBarras)
+                <div class="fila" style="align-items:center;border-bottom:1px solid var(--borde);padding:.35rem 0">
+                    <div>
+                        <strong>{{ $codigoBarras->marca ?? 'Sin marca' }}</strong>
+                        <span class="ayuda">· {{ $codigoBarras->codigo_barras }}{{ $codigoBarras->descripcion ? ' · '.$codigoBarras->descripcion : '' }}</span>
+                    </div>
+                    @can('gestionar_productos', $comedor)
+                        <form method="POST" action="{{ route('comedores.stock.codigos.destroy', [$comedor, $producto, $codigoBarras]) }}" class="angosto"
+                              onsubmit="return confirm('¿Quitar el código {{ $codigoBarras->codigo_barras }}? El stock no cambia.')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="enlace">Quitar</button>
+                        </form>
+                    @endcan
+                </div>
+            @empty
+                <p class="ayuda">Todavía no tiene códigos de barras.</p>
+            @endforelse
+
+            @can('alta_producto', $comedor)
+                @if ($producto->activo)
+                    <form method="POST" action="{{ route('comedores.stock.codigos.store', [$comedor, $producto]) }}">
+                        @csrf
+                        <div class="fila">
+                            <div>
+                                <label for="nuevo_codigo">Agregar código</label>
+                                <input type="text" id="nuevo_codigo" name="codigo_barras" value="{{ old('codigo_barras') }}" inputmode="numeric" maxlength="14" required>
+                                @include('parciales.error', ['campo' => 'codigo_barras'])
+                            </div>
+                            <div>
+                                <label for="nueva_marca">Marca (opcional)</label>
+                                <input type="text" id="nueva_marca" name="marca_codigo" value="{{ old('marca_codigo') }}" maxlength="80">
+                            </div>
+                        </div>
+                        <button type="submit" class="secundario">Agregar código</button>
+                    </form>
+                @endif
+            @endcan
+        </div>
+
+        @can('unir_productos', $comedor)
+            @if ($producto->activo && $similares->isNotEmpty())
+                <div class="tarjeta">
+                    <h2 style="margin-top:0">Unir con otro producto</h2>
+                    <p class="ayuda">
+                        Si {{ $producto->nombre }} está cargado dos veces (por ejemplo, con dos marcas), elegí el otro.
+                        El stock, los códigos y las recetas pasan a ese producto y este se da de baja. No se puede deshacer.
+                    </p>
+                    <form method="POST" action="{{ route('comedores.stock.union', [$comedor, $producto]) }}"
+                          onsubmit="return confirm('¿Unir {{ $producto->nombre }} con el producto elegido? No se puede deshacer.')">
+                        @csrf
+                        <label for="destino_id">Queda como</label>
+                        <select id="destino_id" name="destino_id" required>
+                            @foreach ($similares as $similar)
+                                <option value="{{ $similar->id }}">{{ $similar->nombre }} ({{ $similar->stockParaMostrar() }})</option>
+                            @endforeach
+                        </select>
+                        @include('parciales.error', ['campo' => 'destino_id'])
+                        <button type="submit" class="secundario">Unir productos</button>
+                    </form>
+                </div>
+            @endif
+        @endcan
     </div>
 
     @can('gestionar_productos', $comedor)

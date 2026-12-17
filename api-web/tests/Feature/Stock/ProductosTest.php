@@ -109,8 +109,12 @@ class ProductosTest extends TestCase
         $conMovimientos = $this->postJson($this->url(), $this->datos(['nombre' => 'Fideos', 'stock_inicial' => '5']))->json('id');
         $gramos = UnidadMedida::where('codigo', 'g')->value('id');
 
-        $this->patchJson($this->url("/{$sinMovimientos}"), ['unidad_medida_id' => $gramos, 'marca' => 'Gallo'])
-            ->assertOk()->assertJsonPath('unidad.codigo', 'g')->assertJsonPath('marca', 'Gallo');
+        $this->patchJson($this->url("/{$sinMovimientos}"), ['unidad_medida_id' => $gramos])
+            ->assertOk()->assertJsonPath('unidad.codigo', 'g');
+
+        // El producto es genérico: la marca va en sus códigos, no se edita acá.
+        $this->patchJson($this->url("/{$sinMovimientos}"), ['marca' => 'Gallo'])
+            ->assertStatus(422)->assertJsonValidationErrors('marca', 'errores');
 
         $this->patchJson($this->url("/{$conMovimientos}"), ['unidad_medida_id' => $gramos])
             ->assertStatus(422)->assertJsonPath('codigo', 'unidad_con_movimientos');
@@ -161,10 +165,11 @@ class ProductosTest extends TestCase
     public function test_busqueda_por_comienzo_de_nombre_o_marca(): void
     {
         $this->actingAs($this->carlos, 'sanctum');
-        $this->postJson($this->url(), $this->datos(['nombre' => 'Arroz largo fino', 'marca' => 'Gallo']));
-        $this->postJson($this->url(), $this->datos(['nombre' => 'Aceite de girasol', 'marca' => 'Natura']));
+        // La marca es de cada código de barras (producto genérico).
+        $this->postJson($this->url(), $this->datos(['nombre' => 'Arroz largo fino', 'marca' => 'Gallo', 'codigo_barras' => '7790070318992']));
+        $this->postJson($this->url(), $this->datos(['nombre' => 'Aceite de girasol', 'marca' => 'Natura', 'codigo_barras' => '7791866001234']));
         $this->postJson($this->url(), $this->datos(['nombre' => 'Puré de tomate', 'marca' => 'Arcor', 'codigo_barras' => '7790580123456']));
-        $this->postJson($this->url(), $this->datos(['nombre' => 'Fideos', 'marca' => 'Matarazzo']));
+        $this->postJson($this->url(), $this->datos(['nombre' => 'Fideos', 'marca' => 'Matarazzo', 'codigo_barras' => '7790070400000']));
 
         $nombres = fn (string $texto) => collect($this->getJson($this->url('?buscar='.urlencode($texto)))->assertOk()->json('data'))
             ->pluck('nombre')->all();

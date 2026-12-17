@@ -7,13 +7,17 @@ use App\Excepciones\ErrorDeNegocio;
 use App\Models\Comedor;
 use App\Models\MovimientoStock;
 use App\Models\Producto;
+use App\Models\ProductoCodigo;
+use App\Models\RecetaIngrediente;
 use App\Models\Usuario;
 use App\Soporte\Cantidad;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Reglas de negocio del stock (CU-18, CU-20, CU-21).
@@ -28,27 +32,180 @@ class ServicioStock
     /**
      * CU-18 Alta de producto. Si viene stock inicial, se registra como
      * movimiento "inicial" para que el historial cuente toda la historia.
+     *
+     * El producto es genérico. Si viene un código de barras (por ejemplo,
+     * después de escanear), se guarda como su primer código, con la marca.
+     * Sin código, la marca va al movimiento inicial (si hay stock).
      */
     public function crearProducto(Comedor $comedor, Usuario $usuario, array $datos): Producto
     {
-        $this->exigirCodigoLibre($comedor, $datos['codigo_barras'] ?? null);
+        $codigo = $datos['codigo_barras'] ?? null;
+        $this->exigirCodigoLibre($comedor, $codigo);
         $inicial = Cantidad::aMilesimas($datos['stock_inicial'] ?? '0');
 
-        return DB::transaction(function () use ($comedor, $usuario, $datos, $inicial) {
-            // Arr::except: "stock_inicial" no es una columna (se convierte en movimiento).
-            $producto = new Producto(Arr::except($datos, ['stock_inicial']));
+        return DB::transaction(function () use ($comedor, $usuario, $datos, $inicial, $codigo) {
+            // Arr::only: solo las columnas del producto (stock_inicial se
+            // convierte en movimiento; código y marca van a sus tablas).
+            $producto = new Producto(Arr::only($datos, ['categoria_id', 'unidad_medida_id', 'nombre', 'stock_minimo', 'origen']));
             // La fecha se guarda recién con el movimiento inicial (RN-19: sin stock no hay vencimiento).
             $producto->fecha_vencimiento = null;
             $producto->comedor()->associate($comedor);
             $producto->save();
 
+            if ($codigo) {
+                $this->guardarCodigo($producto, $codigo, $datos['marca'] ?? null, $datos['descripcion'] ?? null, $datos['origen'] ?? 'manual');
+            }
+
             if ($inicial > 0) {
                 $this->registrar($producto, TipoMovimiento::Inicial, $inicial, $usuario,
-                    $datos['fecha_vencimiento'] ?? null, null);
+                    $datos['fecha_vencimiento'] ?? null, null, marca: $datos['marca'] ?? null);
             }
 
             return $producto->refresh();
         });
+    }
+
+    /**
+     * CU-19 paso nuevo "¿Qué producto es?": un código que el comedor no
+     * conocía se asocia a un producto que ya existe (otra marca del mismo
+     * arroz). Desde ahí, escanear ese código abre directamente ese producto.
+     */
+    public function asociarCodigo(Producto $producto, string $codigo, ?string $marca, ?string $descripcion, string $origen = 'manual'): ProductoCodigo
+    {
+        if (! $producto->activo) {
+            throw new ErrorDeNegocio('producto_inactivo', 'El producto está dado de baja.', 422);
+        }
+        $this->exigirCodigoLibre($producto->comedor, $codigo);
+
+        return $this->guardarCodigo($producto, $codigo, $marca, $descripcion, $origen);
+    }
+
+    /** Quita un código del producto (por ejemplo, si se asoció por error). El stock no cambia. */
+    public function quitarCodigo(ProductoCodigo $codigo): void
+    {
+        $codigo->delete();
+    }
+
+    private function guardarCodigo(Producto $producto, string $codigo, ?string $marca, ?string $descripcion, string $origen): ProductoCodigo
+    {
+        return ProductoCodigo::create([
+            'comedor_id' => $producto->comedor_id,
+            'producto_id' => $producto->id,
+            'codigo_barras' => $codigo,
+            'marca' => $marca !== null && trim($marca) !== '' ? trim($marca) : null,
+            'descripcion' => $descripcion !== null && trim($descripcion) !== '' ? mb_substr(trim($descripcion), 0, 150) : null,
+            'origen' => $origen,
+        ]);
+    }
+
+    /**
+     * Unir productos (pedido de David, 17/12): para los duplicados que ya se
+     * cargaron, por ejemplo "Arroz" y "Arroz Gallo". Todo pasa del producto
+     * $origen al $destino y el origen queda dado de baja:
+     *  - el stock: un ajuste que lo deja en 0 en el origen y otro que lo suma
+     *    en el destino (así los dos historiales cuentan qué pasó);
+     *  - el vencimiento más próximo de los dos;
+     *  - los códigos de barras (marcas);
+     *  - las recetas: donde estaba el origen pasa a estar el destino; si la
+     *    receta ya tenía los dos, se suman las cantidades.
+     * El historial viejo del origen se conserva (queda en el producto dado de baja).
+     *
+     * Solo con la misma unidad: sumar kilos con unidades no tendría sentido.
+     */
+    public function unirProductos(Producto $origen, Producto $destino, Usuario $usuario): Producto
+    {
+        if ($origen->id === $destino->id) {
+            throw new ErrorDeNegocio('mismo_producto', 'Elegí otro producto para unir.', 422, 'producto_id');
+        }
+        if (! $origen->activo || ! $destino->activo) {
+            throw new ErrorDeNegocio('producto_inactivo', 'Los dos productos tienen que estar activos.', 422, 'producto_id');
+        }
+        if ((int) $origen->unidad_medida_id !== (int) $destino->unidad_medida_id) {
+            throw new ErrorDeNegocio('unidades_distintas',
+                "No se pueden unir: {$origen->nombre} está en {$origen->unidad->nombre} y {$destino->nombre} en {$destino->unidad->nombre}.",
+                422, 'producto_id');
+        }
+
+        DB::transaction(function () use ($origen, $destino, $usuario) {
+            // Se bloquean los dos en orden de id para que dos uniones cruzadas no se traben.
+            $bloqueados = Producto::whereKey([$origen->id, $destino->id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $origen = $bloqueados[$origen->id];
+            $destino = $bloqueados[$destino->id];
+
+            $saldo = Cantidad::aMilesimas($origen->stock_actual);
+            if ($saldo > 0) {
+                $vence = $origen->fecha_vencimiento;
+                $this->registrar($origen, TipoMovimiento::Ajuste, -$saldo, $usuario, null, "Unido con {$destino->nombre}");
+                $this->registrar($destino, TipoMovimiento::Ajuste, $saldo, $usuario, $vence, "Viene de {$origen->nombre} (productos unidos)");
+            }
+
+            ProductoCodigo::where('producto_id', $origen->id)->update(['producto_id' => $destino->id]);
+
+            // Recetas: si ya tenían el destino se suman las cantidades; si no, se cambia el producto.
+            foreach (RecetaIngrediente::where('producto_id', $origen->id)->get() as $ingrediente) {
+                $existente = RecetaIngrediente::where('receta_id', $ingrediente->receta_id)
+                    ->where('producto_id', $destino->id)->first();
+                if ($existente) {
+                    $existente->update(['cantidad' => Cantidad::aTexto(
+                        Cantidad::aMilesimas($existente->cantidad) + Cantidad::aMilesimas($ingrediente->cantidad))]);
+                    $ingrediente->delete();
+                } else {
+                    $ingrediente->update(['producto_id' => $destino->id]);
+                }
+            }
+
+            $origen->forceFill(['activo' => false])->save();
+        });
+
+        ServicioAvisos::sinFallar(fn () => app(ServicioAvisos::class)->revisarStock($origen->id));
+
+        return $destino->refresh();
+    }
+
+    /**
+     * Productos del comedor que se parecen a un nombre (el que sugiere Open
+     * Food Facts o el catálogo para un código nuevo). Sirve para preguntar
+     * "¿Qué producto es?" antes de crear uno nuevo.
+     *
+     * Se toman las palabras de 3 letras o más del nombre sugerido ("Arroz
+     * largo fino Gallo Oro" → arroz, largo, fino, gallo, oro) y se buscan
+     * productos cuyo nombre tenga alguna como comienzo de palabra. Primero van
+     * los que coinciden en más palabras; a igualdad, los que coinciden en la
+     * primera (suele ser lo importante: "Arroz").
+     *
+     * @return Collection<int, Producto>
+     */
+    public function parecidos(Comedor $comedor, ?string $nombre, int $limite = 5): Collection
+    {
+        $palabras = collect(preg_split('/[^\pL\pN]+/u', mb_strtolower($nombre ?? '')))
+            ->filter(fn ($p) => mb_strlen($p) >= 3)->unique()->values();
+        if ($palabras->isEmpty()) {
+            return new Collection;
+        }
+
+        $candidatos = $comedor->productos()->getQuery()->activos()->with(['unidad', 'codigos'])
+            ->where(function (Builder $q) use ($palabras) {
+                foreach ($palabras as $palabra) {
+                    $seguro = addcslashes($palabra, '\\%_');
+                    $q->orWhere('nombre', 'like', $seguro.'%')->orWhere('nombre', 'like', '% '.$seguro.'%');
+                }
+            })->limit(50)->get();
+
+        $puntaje = function (Producto $p) use ($palabras) {
+            $delNombre = collect(preg_split('/[^\pL\pN]+/u', Str::ascii(mb_strtolower($p->nombre))));
+            $puntos = 0;
+            foreach ($palabras as $i => $palabra) {
+                $palabra = Str::ascii($palabra);
+                if ($delNombre->contains(fn ($w) => str_starts_with($w, $palabra))) {
+                    $puntos += $i === 0 ? 3 : 2; // la primera palabra pesa un poco más
+                }
+            }
+
+            return $puntos;
+        };
+
+        return $candidatos->sortBy([fn ($a, $b) => $puntaje($b) <=> $puntaje($a), fn ($a, $b) => strcmp($a->nombre, $b->nombre)])
+            ->take($limite)->values();
     }
 
     /**
@@ -58,11 +215,8 @@ class ServicioStock
      */
     public function actualizarProducto(Producto $producto, array $datos): Producto
     {
-        unset($datos['stock_inicial']);
-
-        if (array_key_exists('codigo_barras', $datos) && $datos['codigo_barras'] !== $producto->codigo_barras) {
-            $this->exigirCodigoLibre($producto->comedor, $datos['codigo_barras'], $producto->id);
-        }
+        // Los códigos se manejan aparte (asociarCodigo / quitarCodigo).
+        $datos = Arr::only($datos, ['categoria_id', 'unidad_medida_id', 'nombre', 'stock_minimo']);
 
         if (isset($datos['unidad_medida_id'])
             && (int) $datos['unidad_medida_id'] !== (int) $producto->unidad_medida_id
@@ -91,7 +245,7 @@ class ServicioStock
     /**
      * CU-20 Registrar ingreso, ajuste o merma a mano.
      *
-     * @param  array{cantidad?: string, cantidad_contada?: string, fecha_vencimiento?: ?string, observacion?: ?string}  $datos
+     * @param  array{cantidad?: string, cantidad_contada?: string, fecha_vencimiento?: ?string, marca?: ?string, observacion?: ?string}  $datos
      */
     public function registrarMovimiento(Producto $producto, Usuario $usuario, TipoMovimiento $tipo, array $datos): MovimientoStock
     {
@@ -118,8 +272,11 @@ class ServicioStock
                     'Lo que contaste coincide con el stock: no hay nada que ajustar.', 422, 'cantidad_contada');
             }
 
+            // La marca solo tiene sentido en un ingreso (qué se compró o donó).
+            $marca = in_array($tipo, [TipoMovimiento::Compra, TipoMovimiento::Donacion]) ? ($datos['marca'] ?? null) : null;
+
             return $this->registrar($producto, $tipo, $diferencia, $usuario,
-                $datos['fecha_vencimiento'] ?? null, $datos['observacion'] ?? null);
+                $datos['fecha_vencimiento'] ?? null, $datos['observacion'] ?? null, marca: $marca);
         });
     }
 
@@ -137,6 +294,7 @@ class ServicioStock
         CarbonInterface|string|null $vencimiento,
         ?string $observacion,
         ?int $consumoDetalleId = null,
+        ?string $marca = null,
     ): MovimientoStock {
         $saldoAnterior = Cantidad::aMilesimas($producto->stock_actual);
         $saldoNuevo = $saldoAnterior + $diferencia;
@@ -157,6 +315,7 @@ class ServicioStock
             'cantidad' => Cantidad::aTexto($diferencia),
             'saldo_resultante' => Cantidad::aTexto($saldoNuevo),
             'fecha_vencimiento' => $vencimiento,
+            'marca' => $marca !== null && trim($marca) !== '' ? trim($marca) : null,
             'consumo_detalle_id' => $consumoDetalleId,
             'usuario_id' => $usuario->id,
             'observacion' => $observacion,
@@ -197,7 +356,7 @@ class ServicioStock
     {
         return $comedor->productos()->getQuery()
             ->activos()
-            ->with(['categoria', 'unidad', 'comedor'])
+            ->with(['categoria', 'unidad', 'comedor', 'codigos'])
             ->when(trim($filtros['buscar'] ?? ''), fn (Builder $q, string $texto) => $this->buscarPorComienzo($q, $texto))
             ->when($filtros['categoria'] ?? null, fn (Builder $q, $id) => $q->where('categoria_id', $id))
             ->when(($filtros['filtro'] ?? null) === 'stock_bajo', fn (Builder $q) => $q->stockBajo())
@@ -207,12 +366,13 @@ class ServicioStock
 
     /**
      * Búsqueda "mientras se escribe" (pedido de David, 16/12): trae los
-     * productos cuyo NOMBRE o MARCA empiezan con lo escrito. También cuenta
-     * el comienzo de cualquier palabra, para que "tom" encuentre
-     * "Puré de tomate". Con números busca por el comienzo del código de barras.
+     * productos cuyo NOMBRE empieza con lo escrito, o alguna de sus MARCAS
+     * (las de sus códigos). También cuenta el comienzo de cualquier palabra,
+     * para que "tom" encuentre "Puré de tomate". Con números busca por el
+     * comienzo de un código de barras.
      *
      * Primero aparecen los que empiezan con el texto en el nombre, después los
-     * que coinciden por la marca o por otra palabra (cada grupo, por nombre).
+     * que coinciden por otra palabra o por la marca (cada grupo, por nombre).
      *
      * El texto se "escapa" para que %, _ y \ escritos por la persona se busquen
      * como letras y no como comodines de LIKE. Mayúsculas y acentos: en MySQL y
@@ -227,16 +387,14 @@ class ServicioStock
         $consulta->where(fn (Builder $q) => $q
             ->where('nombre', 'like', $empieza)
             ->orWhere('nombre', 'like', $palabra)
-            ->orWhere('marca', 'like', $empieza)
-            ->orWhere('marca', 'like', $palabra)
-            ->orWhere('codigo_barras', 'like', $empieza)
+            ->orWhereHas('codigos', fn (Builder $c) => $c
+                ->where('marca', 'like', $empieza)
+                ->orWhere('marca', 'like', $palabra)
+                ->orWhere('codigo_barras', 'like', $empieza))
         );
 
         // Se ordena antes que el orderBy('nombre') general de consulta().
-        $consulta->orderByRaw(
-            'CASE WHEN nombre LIKE ? THEN 0 WHEN marca LIKE ? THEN 1 ELSE 2 END',
-            [$empieza, $empieza]
-        );
+        $consulta->orderByRaw('CASE WHEN nombre LIKE ? THEN 0 ELSE 1 END', [$empieza]);
     }
 
     /**
@@ -252,12 +410,13 @@ class ServicioStock
      */
     public function sugerenciaDeOtrosComedores(Comedor $comedor, string $codigo): ?array
     {
-        $fila = Producto::query()
-            ->where('codigo_barras', $codigo)
-            ->where('comedor_id', '!=', $comedor->id)
-            ->select('nombre', 'marca', 'categoria_id', 'unidad_medida_id')
-            ->selectRaw('COUNT(*) AS veces, MAX(updated_at) AS ultima')
-            ->groupBy('nombre', 'marca', 'categoria_id', 'unidad_medida_id')
+        $fila = ProductoCodigo::query()
+            ->join('productos', 'productos.id', '=', 'producto_codigos.producto_id')
+            ->where('producto_codigos.codigo_barras', $codigo)
+            ->where('producto_codigos.comedor_id', '!=', $comedor->id)
+            ->select('productos.nombre', 'producto_codigos.marca', 'productos.categoria_id', 'productos.unidad_medida_id')
+            ->selectRaw('COUNT(*) AS veces, MAX(producto_codigos.updated_at) AS ultima')
+            ->groupBy('productos.nombre', 'producto_codigos.marca', 'productos.categoria_id', 'productos.unidad_medida_id')
             ->orderByDesc('veces')
             ->orderByDesc('ultima')
             ->first();
@@ -277,20 +436,19 @@ class ServicioStock
         ];
     }
 
-    /** E1 de CU-18: el código de barras no se repite dentro del comedor. */
-    private function exigirCodigoLibre(Comedor $comedor, ?string $codigo, ?int $excepto = null): void
+    /** E1 de CU-18: un código de barras es de un solo producto dentro del comedor. */
+    private function exigirCodigoLibre(Comedor $comedor, ?string $codigo): void
     {
         if ($codigo === null || $codigo === '') {
             return;
         }
 
-        $otro = $comedor->productos()->where('codigo_barras', $codigo)
-            ->when($excepto, fn ($q) => $q->whereKeyNot($excepto))
-            ->first();
+        $otro = ProductoCodigo::where('comedor_id', $comedor->id)->where('codigo_barras', $codigo)
+            ->with('producto')->first();
 
         if ($otro) {
             throw new ErrorDeNegocio('codigo_repetido',
-                "Ese código ya es de {$otro->nombre}. ¿Querés registrar un ingreso?", 409, 'codigo_barras');
+                "Ese código ya es de {$otro->producto->nombre}. ¿Querés registrar un ingreso?", 409, 'codigo_barras');
         }
     }
 }

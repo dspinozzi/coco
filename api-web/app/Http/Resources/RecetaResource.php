@@ -26,7 +26,6 @@ class RecetaResource extends JsonResource
             'ingredientes' => $this->ingredientes->map(fn ($i) => [
                 'producto_id' => $i->producto_id,
                 'producto' => $i->producto->nombre,
-                'marca' => $i->producto->marca,
                 'unidad' => $i->producto->unidad->codigo,
                 'cantidad' => $i->cantidad,
             ])->values(),

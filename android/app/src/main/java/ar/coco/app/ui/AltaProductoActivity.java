@@ -204,7 +204,7 @@ public class AltaProductoActivity extends AppCompatActivity {
         int margen = (int) (8 * getResources().getDisplayMetrics().density);
         for (Producto p : productos.subList(0, Math.min(MAXIMO_PARECIDOS, productos.size()))) {
             TextView fila = new TextView(this);
-            fila.setText("• " + p.nombre + (p.marca == null ? "" : " – " + p.marca)
+            fila.setText("• " + p.nombre + (p.marcas == null ? "" : " (" + p.marcas + ")")
                     + "  (" + Formato.cantidad(p.stock_actual, p.unidad.codigo) + ")");
             fila.setTextColor(getColor(R.color.coco_azul));
             fila.setPadding(0, margen, 0, margen); // fila alta: fácil de tocar con el dedo
@@ -277,6 +277,8 @@ public class AltaProductoActivity extends AppCompatActivity {
         pedido.categoria_id = ((Opcion) categoria.getSelectedItem()).id;
         pedido.unidad_medida_id = ((UnidadMedida) unidad.getSelectedItem()).id;
         pedido.codigo_barras = vacioEsNulo(IngresoActivity.texto(codigo));
+        // El nombre que trae el envase queda como descripción del código (el del producto es genérico).
+        if (sugerencia != null && pedido.codigo_barras != null) pedido.descripcion = sugerencia.nombre;
         pedido.stock_minimo = Formato.paraApi(IngresoActivity.texto(minimo));
         if (conStockInicial) {
             pedido.stock_inicial = vacioEsNulo(Formato.paraApi(IngresoActivity.texto(inicial)));

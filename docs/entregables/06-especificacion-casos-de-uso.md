@@ -440,10 +440,12 @@ elegidas.
 
 **Flujo principal (alta)**
 
-1. El sistema muestra: nombre, marca (opcional), categoría (Almacén, Lácteos,
-   Carnes, Verduras, Limpieza…), unidad de medida (kg, g, l, ml, unidad,
-   paquete), stock mínimo, stock inicial, fecha de vencimiento (opcional) y
-   código de barras (opcional, con botón de cámara en la app).
+1. El sistema muestra: nombre **genérico, sin marca** ("Arroz largo fino"),
+   categoría (Almacén, Lácteos, Carnes, Verduras, Limpieza…), unidad de medida
+   (kg, g, l, ml, unidad, paquete), stock mínimo, stock inicial, fecha de
+   vencimiento (opcional) y código de barras con su marca (opcionales, con
+   botón de cámara en la app). Mientras se escribe el nombre, muestra los
+   productos que ya empiezan así, para no cargar dos veces el mismo (RN-21).
 2. La persona completa y presiona "Guardar".
 3. El sistema valida, crea el producto y, si el stock inicial es mayor que 0,
    registra un movimiento de tipo *inicial* (RN-18).
@@ -458,6 +460,17 @@ elegidas.
   activas, el sistema las lista y pide confirmación. El producto queda
   inactivo (baja lógica) y deja de ofrecerse.
 - **FA3 Escanear.** En el paso 1 toca la cámara y sigue en CU-19.
+- **FA4 Agregar o quitar un código.** En la ficha, "Marcas y códigos de
+  barras" lista los códigos del producto. Se puede agregar uno (código y
+  marca) o quitar uno asociado por error; el stock no cambia.
+- **FA5 Unir productos duplicados (solo Administrador).** En la ficha de un
+  producto cargado dos veces, elige "Unir con otro producto" y el que queda.
+  Solo si tienen la misma unidad. En una transacción: el stock pasa con dos
+  ajustes (uno deja en 0 el duplicado y otro suma en el que queda), queda el
+  vencimiento más próximo, pasan los códigos y, en las recetas, el duplicado
+  se reemplaza por el que queda (si la receta tenía los dos, se suman las
+  cantidades). El duplicado queda dado de baja con su historial. No se
+  deshace.
 
 **Excepciones**
 
@@ -468,8 +481,9 @@ elegidas.
 **Poscondiciones:** el producto existe con su stock y su umbral; si hubo stock
 inicial, existe su primer movimiento.
 
-**RF:** RF-11 · **RN:** RN-18, RN-19 · **Tablas:** `productos`,
-`unidades_medida`, `categorias_producto`, `movimientos_stock`
+**RF:** RF-11 · **RN:** RN-18, RN-19, RN-21 · **Tablas:** `productos`,
+`producto_codigos`, `unidades_medida`, `categorias_producto`,
+`movimientos_stock`, `receta_ingredientes` (FA5)
 
 ### CU-19 Escanear producto
 
@@ -486,24 +500,38 @@ Facts **a través del servidor** para autocompletar el alta.
 1. La app abre la cámara con el texto "Colocá el código de barras frente a la
    cámara".
 2. La app (ML Kit) lee el código y lo envía al servidor.
-3. El servidor busca el código entre los productos del comedor. No lo
-   encuentra.
-4. El servidor busca el código en su caché de consultas. Si no está o tiene
-   más de 30 días, consulta Open Food Facts y guarda la respuesta (RNF-22).
-5. El sistema muestra el alta de producto (CU-18) con nombre, marca y
-   categoría sugerida ya completos y la leyenda "Datos de Open Food Facts".
-6. La persona completa unidad, stock mínimo y stock inicial, y sigue en CU-18
-   paso 2.
+3. El servidor busca el código entre los códigos de los productos del
+   comedor. No lo encuentra.
+4. El servidor busca el código en el catálogo compartido (otros comedores) y,
+   si no está, en su caché de consultas. Si no está o tiene más de 30 días,
+   consulta Open Food Facts y guarda la respuesta (RNF-22).
+5. El sistema pregunta **"¿Qué producto es?"**: muestra lo que dice el envase
+   y los productos del comedor con nombre parecido (RN-21).
+6. La persona indica que es un producto nuevo. El sistema muestra el alta
+   (CU-18) con nombre, marca y categoría sugerida ya completos y la leyenda
+   "Datos de Open Food Facts". La persona deja el nombre genérico ("Arroz
+   largo fino") y completa unidad, stock mínimo y stock inicial, y sigue en
+   CU-18 paso 2. El código queda como primer código del producto, con su
+   marca.
 
 **Flujos alternativos**
 
 - **FA1 El producto ya existe en el comedor.** En el paso 3 lo encuentra: el
   sistema muestra el producto con su stock y ofrece "Registrar ingreso"
-  (CU-20) con el producto elegido. Es el camino más común en el día a día.
-- **FA2 Open Food Facts no lo conoce.** El sistema muestra el alta con solo
-  el código cargado: "No encontramos este producto. Completá los datos".
+  (CU-20) con el producto elegido y la marca de ese código ya escrita. Es el
+  camino más común en el día a día.
+- **FA2 Open Food Facts no lo conoce.** El paso 5 muestra solo el código
+  ("No encontramos productos parecidos") con "Buscar otro producto…". Si es
+  nuevo, el alta se abre con solo el código cargado: "No encontramos este
+  producto. Completá los datos".
 - **FA3 Escribir el código a mano.** Si la cámara no lee, la persona toca
   "Escribir código".
+- **FA4 Es otra marca de un producto que ya existe.** En el paso 5 la persona
+  toca el producto (por ejemplo, "Arroz largo fino"), o lo busca con "Buscar
+  otro producto…" si se llama distinto. El sistema asocia el código a ese
+  producto, con la marca y el nombre del envase, y abre "Registrar ingreso"
+  (CU-20) con la marca ya escrita. Desde ahí, ese código abre ese producto
+  (FA1). No se crea un producto nuevo y el stock sigue siendo uno solo.
 
 **Excepciones**
 
@@ -514,8 +542,8 @@ Facts **a través del servidor** para autocompletar el alta.
 
 **Poscondiciones:** igual que CU-18 o CU-20. La consulta queda en caché.
 
-**RF:** RF-12 · **RNF:** RNF-22 · **Tablas:** `productos`,
-`consultas_open_food_facts`
+**RF:** RF-12 · **RNF:** RNF-22 · **RN:** RN-21 · **Tablas:** `productos`,
+`producto_codigos`, `consultas_open_food_facts`
 
 ### CU-20 Registrar movimiento de stock
 
@@ -529,7 +557,8 @@ la cocina: compra, donación, ajuste de inventario o merma (vencido o roto).
 **Flujo principal (ingreso)**
 
 1. El sistema muestra: tipo (Compra o Donación), cantidad en la unidad del
-   producto, fecha de vencimiento (opcional) y observación (opcional, por
+   producto, fecha de vencimiento (opcional), marca (opcional; si se llegó
+   escaneando, viene escrita la del código, RN-21) y observación (opcional, por
    ejemplo "donación de la parroquia").
 2. La persona completa y presiona "Guardar".
 3. El sistema, en una transacción, crea el movimiento con cantidad positiva y
@@ -1390,6 +1419,7 @@ responde: se reintenta; el aviso sigue en la bandeja.
 | RN-18 | El stock de un producto solo cambia junto con un movimiento, en la misma transacción, y nunca queda negativo. Los movimientos no se editan ni se borran: un error se corrige con otro movimiento (ajuste). | CU-04, CU-18, CU-20 |
 | RN-19 | El vencimiento es opcional y no se controla por lote. El producto guarda la fecha más próxima conocida; un ingreso con una fecha anterior la reemplaza, y cuando el stock llega a 0 la fecha se borra [S-19]. | CU-07, CU-18, CU-20 |
 | RN-20 | En la confirmación, la cantidad real de cada ingrediente puede ser **igual o menor** que la teórica, nunca mayor. Para usar más se aumentan las porciones y la teórica se recalcula (RN-04). Solo se modifica antes de confirmar; después, RN-06. Decisión de David (15/12). | CU-04 |
+| RN-21 | El producto es **genérico** (lo que se cocina: "Arroz largo fino") y tiene un solo stock. Cada marca o presentación es un **código de barras** del producto; un código es de un solo producto en el comedor. Un código nuevo se asocia a un producto existente o crea uno nuevo ("¿Qué producto es?"). La marca de cada ingreso queda en el historial. Decisión de David (17/12). | CU-18, CU-19, CU-20 |
 
 ## Supuestos
 

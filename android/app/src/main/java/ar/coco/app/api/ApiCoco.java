@@ -10,6 +10,7 @@ import ar.coco.app.api.modelos.MenuResumen;
 import ar.coco.app.api.modelos.MenusDelDia;
 import ar.coco.app.api.modelos.PedidoAviso;
 import ar.coco.app.api.modelos.PedidoCambioReceta;
+import ar.coco.app.api.modelos.PedidoCodigo;
 import ar.coco.app.api.modelos.PedidoConfirmacion;
 import ar.coco.app.api.modelos.PedidoMotivo;
 import ar.coco.app.api.modelos.PedidoSinProgramar;
@@ -80,6 +81,10 @@ public interface ApiCoco {
             @Path("comedor") long comedor,
             @Path("producto") long producto,
             @Body PedidoMovimiento pedido);
+
+    /** El código escaneado es otra marca de un producto que ya existe. */
+    @POST("comedores/{comedor}/productos/{producto}/codigos")
+    Call<Producto.Codigo> asociarCodigo(@Path("comedor") long comedor, @Path("producto") long producto, @Body PedidoCodigo pedido);
 
     @GET("comedores/{comedor}/escaneos/{codigo}")
     Call<ResultadoEscaneo> escanear(@Path("comedor") long comedor, @Path("codigo") String codigoBarras);

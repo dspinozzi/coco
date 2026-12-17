@@ -58,7 +58,7 @@
                         <td><span class="semaforo {{ $producto->indicador() }}" title="{{ ['normal' => 'Normal', 'bajo' => 'Bajo el mínimo', 'sin_stock' => 'Sin stock'][$producto->indicador()] }}"></span></td>
                         <td>
                             <a href="{{ route('comedores.stock.show', [$comedor, $producto]) }}"><strong>{{ $producto->nombre }}</strong></a>
-                            @if ($producto->marca) <br><span class="ayuda">{{ $producto->marca }}</span> @endif
+                            @if ($producto->marcas()) <br><span class="ayuda">{{ $producto->marcas() }}</span> @endif
                         </td>
                         <td>{{ $producto->categoria->nombre }}</td>
                         <td><strong>{{ $producto->stockParaMostrar() }}</strong></td>

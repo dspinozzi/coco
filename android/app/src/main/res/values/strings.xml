@@ -58,6 +58,7 @@
     <!-- M-09 Alta de producto -->
     <string name="nombre">Nombre</string>
     <string name="marca_opcional">Marca (opcional)</string>
+    <string name="nombre_sin_marca">Sin la marca: "Arroz largo fino". Las marcas van con cada código.</string>
     <string name="categoria">Categoría</string>
     <string name="unidad">Unidad</string>
     <string name="codigo_barras">Código de barras</string>
@@ -124,4 +125,15 @@
     <string name="enviar">Enviar</string>
     <string name="completar_titulo_y_mensaje">Escribí el título y el mensaje.</string>
     <string name="aviso_enviado">Aviso enviado a %d personas.</string>
+
+    <!-- ¿Qué producto es? (código nuevo al escanear) -->
+    <string name="que_producto_es">¿Qué producto es?</string>
+    <string name="es_otra_marca_de">Si es otra marca de un producto que ya tenés, tocalo:</string>
+    <string name="elegi_el_producto">Tocá el producto:</string>
+    <string name="sin_parecidos">No encontramos productos parecidos. Si se llama distinto, buscalo.</string>
+    <string name="sin_resultados">No hay productos con ese nombre.</string>
+    <string name="buscar_otro_producto">Buscar otro producto…</string>
+    <string name="es_producto_nuevo">Es un producto nuevo</string>
+    <string name="buscar">Buscar</string>
+    <string name="codigo_asociado">Listo: ese código ahora es de %s.</string>
 </resources>

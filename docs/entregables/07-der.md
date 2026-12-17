@@ -14,6 +14,7 @@ salvo donde se indica).
 | 1.0 | sep-2024 | Borrador de 5 tablas (Usuarios con PK email, Comedor, Menú, Producto, Notificación) |
 | v1 (Claude Doc) | 15/12/2026 | 24 tablas en 6 módulos, con las decisiones de David |
 | **2.0** | 15/12/2026 | 25 tablas. Ajustes que salieron de especificar los 32 CU y de recorrer el flujo crítico "en papel" ([07-validacion-flujo-critico.md](07-validacion-flujo-critico.md)) |
+| 2.1 | 17/12/2026 | 26 tablas. Productos genéricos con varios códigos de barras (cambio 18) |
 
 ### Qué cambió de la v1 a la v2.0 y por qué
 
@@ -36,6 +37,7 @@ salvo donde se indica).
 | 15 | `notificaciones.mensaje` pasa de 500 a 1000 caracteres | El aviso diario de vencimientos lista varios productos (CU-07) |
 | 16 | La tabla `servicios` pasa a llamarse **`turnos`** (y `servicio_id`, `turno_id`) | Decisión de David (15/12): en las pantallas, la API y los CU se dice "turno"; además "servicio" se confundía con los servicios de negocio de Laravel (`app/Servicios`) |
 | 17 | `usuarios.intentos_fallidos` y `bloqueado_at`; `comedores.alerta_menu_sin_confirmar` y `hora_avisos`; las invitaciones vencen a las 24 horas | Decisiones de David (15/12): bloqueo de la cuenta a los 5 intentos con desbloqueo por mail (CU-10 E3) y centro de avisos del Administrador (CU-17) |
+| 18 | Tabla nueva **`producto_codigos`**; salen `productos.codigo_barras` y `productos.marca`; se agrega `movimientos_stock.marca` | Decisión de David (17/12): el mismo arroz de dos marcas quedaba como dos productos y la receta usaba uno solo, así que al cocinar faltaba "arroz" aunque hubiera del otro. Ahora el producto es genérico (lo que se cocina, con un solo stock) y cada marca o presentación es un código de barras. Al escanear un código nuevo se pregunta "¿Qué producto es?" (CU-19). La marca de cada ingreso queda en el historial |
 
 ## Convenciones
 
@@ -88,6 +90,7 @@ erDiagram
     categorias_producto ||--o{ productos : clasifica
     unidades_medida ||--o{ productos : "se mide en"
     productos ||--o{ movimientos_stock : "se mueve"
+    productos ||--o{ producto_codigos : "se reconoce por"
     consultas_open_food_facts |o..o{ productos : "autocompleta"
 
     comedores ||--o{ recetas : tiene
@@ -183,17 +186,25 @@ erDiagram
         bigint comedor_id FK
         smallint categoria_id FK
         tinyint unidad_medida_id FK
-        varchar codigo_barras "UQ con comedor_id"
+        varchar nombre "generico, sin marca"
         decimal stock_actual "CHECK mayor o igual a 0"
         decimal stock_minimo
         date fecha_vencimiento
         bool activo
+    }
+    producto_codigos {
+        bigint id PK
+        bigint comedor_id FK
+        bigint producto_id FK
+        varchar codigo_barras "UQ con comedor_id"
+        varchar marca
     }
     movimientos_stock {
         bigint id PK
         bigint producto_id FK
         enum tipo "inicial compra donacion consumo ajuste merma"
         decimal cantidad "positiva entra, negativa sale"
+        varchar marca "solo ingresos"
         bigint consumo_detalle_id FK
         bigint usuario_id FK
     }
@@ -425,6 +436,9 @@ Lácteos, Carnes, Verduras y frutas, Panificados, Bebidas, Limpieza, Otros).
 | nombre | VARCHAR(50) | UQ | Nombre |
 
 **`productos`** — el maestro de materiales de cada comedor, con su saldo.
+Desde la v2.1 es **genérico**: "Arroz largo fino", sin marca. Las marcas y
+presentaciones son sus códigos de barras (`producto_codigos`), así todas suman
+un solo stock y las recetas siempre encuentran el producto.
 
 | Campo | Tipo | Clave | Descripción |
 |---|---|---|---|
@@ -432,14 +446,25 @@ Lácteos, Carnes, Verduras y frutas, Panificados, Bebidas, Limpieza, Otros).
 | comedor_id | BIGINT UNSIGNED | FK → comedores | Cada comedor tiene sus productos (S3 de la v1) |
 | categoria_id | SMALLINT UNSIGNED | FK → categorias_producto | Tipo de producto |
 | unidad_medida_id | TINYINT UNSIGNED | FK → unidades_medida | Única unidad del producto; stock, recetas y consumos se expresan en ella |
-| codigo_barras | VARCHAR(20) NULL | UQ (comedor_id, codigo_barras) | EAN leído con la cámara. Varios NULL no chocan |
-| nombre | VARCHAR(120) | | Descripción (Open Food Facts la sugiere) |
-| marca | VARCHAR(80) NULL | | Marca |
+| nombre | VARCHAR(120) | | Nombre genérico, sin la marca ("Arroz largo fino") |
 | stock_actual | DECIMAL(12,3) | CHECK ≥ 0 | Saldo. Solo lo cambia el backend junto con un movimiento (RN-18) |
 | stock_minimo | DECIMAL(12,3) | | Umbral de la alerta de stock bajo. 0 = solo avisar sin stock |
 | fecha_vencimiento | DATE NULL | | Vencimiento más próximo conocido (RN-19, S-19) |
-| origen | ENUM('manual','open_food_facts','catalogo_coco') | | De dónde salieron los datos. `catalogo_coco`: los sugirió otro comedor que ya tenía el mismo código (catálogo compartido). Índice por `codigo_barras` para esa búsqueda |
-| activo | BOOLEAN | | Baja lógica |
+| origen | ENUM('manual','open_food_facts','catalogo_coco') | | De dónde salieron los datos del alta. `catalogo_coco`: los sugirió otro comedor que ya tenía el mismo código (catálogo compartido) |
+| activo | BOOLEAN | | Baja lógica. También queda inactivo el producto que se unió a otro (duplicados) |
+
+**`producto_codigos`** — los códigos de barras de cada producto (nueva en
+v2.1). Cada uno es una marca o presentación: "Gallo 1 kg", "Molinos Ala 500 g".
+
+| Campo | Tipo | Clave | Descripción |
+|---|---|---|---|
+| id | BIGINT UNSIGNED | PK | Identificador |
+| comedor_id | BIGINT UNSIGNED | FK → comedores | Repetido del producto para poder defender la clave única en la base |
+| producto_id | BIGINT UNSIGNED | FK → productos | Producto genérico al que corresponde |
+| codigo_barras | VARCHAR(20) | UQ (comedor_id, codigo_barras) | EAN leído con la cámara. Un código es de un solo producto en cada comedor. Índice por `codigo_barras` solo, para el catálogo compartido entre comedores |
+| marca | VARCHAR(80) NULL | | Marca de esa presentación |
+| descripcion | VARCHAR(150) NULL | | Nombre del envase según Open Food Facts o el catálogo ("Arroz Gallo Oro 1 kg") |
+| origen | ENUM('manual','open_food_facts','catalogo_coco') | | De dónde salieron los datos del código |
 
 **`movimientos_stock`** — cada entrada o salida. El historial que explica el
 saldo: nunca se edita ni se borra, cada corrección es otro movimiento.
@@ -453,6 +478,7 @@ saldo: nunca se edita ni se borra, cada corrección es otro movimiento.
 | cantidad | DECIMAL(12,3) | | Positiva si entra, negativa si sale, en la unidad del producto. Nunca 0 |
 | saldo_resultante | DECIMAL(12,3) | | Stock después del movimiento. Permite auditar y mostrar el historial sin recalcular |
 | fecha_vencimiento | DATE NULL | | Vencimiento informado en un ingreso |
+| marca | VARCHAR(80) NULL | | Marca de lo que entró (solo `inicial`, `compra` y `donacion`). Es informativa: el stock es uno solo |
 | consumo_detalle_id | BIGINT UNSIGNED NULL | FK → consumo_detalles, UQ | Línea de consumo que lo originó (solo en `consumo`). Por esta FK se llega a la **receta** que bajó el stock: `consumo_detalles` → `consumos` → `menus_programados.receta_id` (la realmente cocinada; `receta_original_id`, la programada), con fecha, turno y porciones. No se repite `receta_id` acá para no duplicar el dato (pedido de David, 15/12) |
 | usuario_id | BIGINT UNSIGNED | FK → usuarios | Quién lo registró |
 | observacion | VARCHAR(255) NULL | | "Donación de la parroquia". Obligatoria en `ajuste` y `merma` (la valida el backend) |

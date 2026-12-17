@@ -93,6 +93,9 @@ Route::middleware('auth')->group(function () {
         Route::patch('/stock/{producto}', [StockController::class, 'update'])->name('stock.update');
         Route::delete('/stock/{producto}', [StockController::class, 'destroy'])->name('stock.destroy');
         Route::post('/stock/{producto}/movimientos', [StockController::class, 'registrarMovimiento'])->name('stock.movimientos.store');
+        Route::post('/stock/{producto}/codigos', [StockController::class, 'agregarCodigo'])->name('stock.codigos.store');
+        Route::delete('/stock/{producto}/codigos/{codigo}', [StockController::class, 'quitarCodigo'])->name('stock.codigos.destroy');
+        Route::post('/stock/{producto}/union', [StockController::class, 'unir'])->name('stock.union');
 
         // W-07 Recetas (CU-01)
         Route::get('/recetas', [RecetaController::class, 'index'])->name('recetas.index');

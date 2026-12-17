@@ -17,7 +17,7 @@
     // Filas a mostrar: lo que se había escrito (si volvió con error) o lo guardado.
     $filas = old('ingredientes', $receta->ingredientes?->map(fn ($i) => [
         'producto_id' => $i->producto_id,
-        'etiqueta' => $i->producto->nombre.($i->producto->marca ? ' – '.$i->producto->marca : ''),
+        'etiqueta' => $i->producto->nombre,
         'unidad' => $i->producto->unidad->codigo,
         'cantidad' => \App\Soporte\Cantidad::paraMostrar($i->cantidad),
     ])->all() ?? []);

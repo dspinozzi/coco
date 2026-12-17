@@ -10,6 +10,7 @@ use App\Http\Requests\ProductoRequest;
 use App\Models\CategoriaProducto;
 use App\Models\Comedor;
 use App\Models\Producto;
+use App\Models\ProductoCodigo;
 use App\Models\UnidadMedida;
 use App\Servicios\ServicioStock;
 use App\Soporte\Cantidad;
@@ -49,7 +50,8 @@ class StockController extends Controller
     /**
      * Sugerencias para el alta: mientras se escribe el nombre, muestra los
      * productos del comedor que ya empiezan así (por nombre o marca), para no
-     * cargar dos veces el mismo. Responde JSON porque lo pide el JavaScript
+     * cargar dos veces el mismo (el producto es genérico: otra marca del
+     * mismo arroz no es un producto nuevo). Responde JSON porque lo pide el JavaScript
      * de la página (public/js/stock.js), con la sesión de la web.
      */
     public function sugerencias(Request $request, Comedor $comedor): JsonResponse
@@ -68,7 +70,7 @@ class StockController extends Controller
             'id' => $p->id,
             'unidad' => $p->unidad->codigo,
             'nombre' => $p->nombre,
-            'marca' => $p->marca,
+            'marcas' => $p->marcas() ?: null,
             'stock' => $p->stockParaMostrar(),
             'url' => route('comedores.stock.show', [$comedor, $p]),
         ]));
@@ -100,7 +102,8 @@ class StockController extends Controller
 
         return view('stock.producto', [
             'comedor' => $comedor,
-            'producto' => $producto->load(['categoria', 'unidad', 'comedor']),
+            'producto' => $producto->load(['categoria', 'unidad', 'comedor', 'codigos']),
+            'similares' => $this->paraUnir($comedor, $producto),
             'movimientos' => $producto->movimientos()->with('usuario')->latest('created_at')->latest('id')->paginate(30),
             'tipos' => TipoMovimiento::manuales(),
         ]);
@@ -136,6 +139,53 @@ class StockController extends Controller
         $this->stock->registrarMovimiento($producto, $request->user(), $request->tipo(), $request->validated());
 
         return back()->with('estado', "Stock de {$producto->nombre}: {$producto->refresh()->load('unidad')->stockParaMostrar()}.");
+    }
+
+    /**
+     * Opciones de "Unir con otro producto": los activos con la misma unidad,
+     * primero los de nombre parecido (lo más probable es que el duplicado
+     * de "Arroz largo fino" se llame "Arroz…").
+     */
+    private function paraUnir(Comedor $comedor, Producto $producto)
+    {
+        $todos = $comedor->productos()->activos()->whereKeyNot($producto->id)
+            ->where('unidad_medida_id', $producto->unidad_medida_id)->with('unidad')->orderBy('nombre')->get();
+        $parecidos = $this->stock->parecidos($comedor, $producto->nombre, 50)->pluck('id');
+
+        return $todos->sortBy(fn (Producto $p) => [$parecidos->search($p->id) === false ? 1 : 0, (int) $parecidos->search($p->id)])->values();
+    }
+
+    /** Agregar un código de barras (otra marca) desde la ficha. */
+    public function agregarCodigo(Request $request, Comedor $comedor, Producto $producto): RedirectResponse
+    {
+        Gate::authorize(Permiso::AltaProducto->value, $comedor);
+        $datos = $request->validate([
+            'codigo_barras' => ['required', 'regex:/^[0-9]{8,14}$/'],
+            'marca_codigo' => ['nullable', 'string', 'max:80'],
+        ], ['codigo_barras.regex' => 'El código tiene que tener entre 8 y 14 números.']);
+        $this->stock->asociarCodigo($producto, $datos['codigo_barras'], $datos['marca_codigo'] ?? null, null);
+
+        return back()->with('estado', 'Se agregó el código.');
+    }
+
+    public function quitarCodigo(Comedor $comedor, Producto $producto, ProductoCodigo $codigo): RedirectResponse
+    {
+        Gate::authorize(Permiso::GestionarProductos->value, $comedor);
+        abort_if($codigo->producto_id !== $producto->id, 404);
+        $this->stock->quitarCodigo($codigo);
+
+        return back()->with('estado', "Se quitó el código {$codigo->codigo_barras}.");
+    }
+
+    /** Unir un duplicado con otro producto (solo ADMIN). Lleva a la ficha del que queda. */
+    public function unir(Request $request, Comedor $comedor, Producto $producto): RedirectResponse
+    {
+        Gate::authorize(Permiso::UnirProductos->value, $comedor);
+        $destino = $comedor->productos()->findOrFail($request->validate(['destino_id' => ['required', 'integer']])['destino_id']);
+        $this->stock->unirProductos($producto, $destino, $request->user());
+
+        return redirect()->route('comedores.stock.show', [$comedor, $destino])
+            ->with('estado', "{$producto->nombre} se unió con {$destino->nombre}.");
     }
 
     private function datosFormulario(Comedor $comedor, Producto $producto): array

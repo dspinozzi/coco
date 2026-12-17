@@ -21,7 +21,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
-import com.google.gson.Gson;
 import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
@@ -216,9 +215,9 @@ public class StockActivity extends AppCompatActivity {
 
     /**
      * Pregunta al servidor qué es el código (GET /escaneos/{codigo}):
-     *  - "comedor": el producto ya existe → se abre su ficha (para cargar un ingreso).
-     *  - "open_food_facts": no existe, pero hay datos sugeridos → alta precargada.
-     *  - "ninguno": no se sabe qué es → alta con solo el código.
+     *  - "comedor": el código ya es de un producto → se abre su ficha (para cargar un ingreso).
+     *  - si no: se pregunta "¿Qué producto es?" (QueProductoEs): puede ser
+     *    otra marca de un producto que ya existe, o un producto nuevo.
      */
     private void buscarCodigo(String codigo) {
         if (codigo == null || !codigo.matches("[0-9]{8,14}")) {
@@ -232,16 +231,14 @@ public class StockActivity extends AppCompatActivity {
                     @Override
                     protected void exito(ResultadoEscaneo resultado) {
                         if ("comedor".equals(resultado.encontrado_en) && resultado.producto != null) {
-                            abrirProducto(resultado.producto);
+                            // Se pasa la marca del código: el ingreso la trae escrita.
+                            Intent ficha = new Intent(StockActivity.this, ProductoActivity.class);
+                            ficha.putExtra(ProductoActivity.EXTRA_PRODUCTO_ID, resultado.producto.id);
+                            ficha.putExtra(ProductoActivity.EXTRA_MARCA, resultado.marca);
+                            startActivity(ficha);
                         } else if (puedeDarDeAlta()) {
-                            Intent alta = new Intent(StockActivity.this, AltaProductoActivity.class);
-                            alta.putExtra(AltaProductoActivity.EXTRA_CODIGO, codigo);
-                            if (resultado.sugerencia != null) {
-                                // Un objeto no viaja entre pantallas: se pasa como texto JSON.
-                                alta.putExtra(AltaProductoActivity.EXTRA_SUGERENCIA,
-                                        new Gson().toJson(resultado.sugerencia));
-                            }
-                            startActivity(alta);
+                            // Código nuevo: antes de crear un producto, "¿Qué producto es?".
+                            QueProductoEs.preguntar(StockActivity.this, resultado);
                         } else {
                             Toast.makeText(StockActivity.this,
                                     "Ese producto no está en el stock del comedor.", Toast.LENGTH_LONG).show();
