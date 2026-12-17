@@ -505,8 +505,69 @@ y `comedores`), así el resto de la app no cambia.
 
 Una cuenta bloqueada (423) o dada de baja (403) no entra tampoco con Google.
 
-### 5.2 Notificaciones push (CU-32)
+### 5.2 Notificaciones push (CU-32, Etapa 7)
 
-Se detalla en su entrega. Lo previsto: la app registra su token en
-`POST /api/v1/dispositivos` y el servidor envía con la API HTTP v1 de Firebase
-Cloud Messaging, con una cuenta de servicio guardada fuera del repositorio.
+Se usa la **API HTTP v1 de Firebase Cloud Messaging** (la API "legacy" con
+clave de servidor ya no existe).
+
+**Configuración.** Dos archivos de la consola de Firebase, en
+`api-web/storage/app/firebase/` (carpeta que git ignora). Pasos en
+[docs/guias/google-y-firebase.md](../guias/google-y-firebase.md).
+
+| Archivo | Qué es | Quién lo usa |
+|---|---|---|
+| `cuenta-de-servicio.json` | Clave privada de una cuenta de servicio de Google. **Secreta** | El servidor, para mandar mensajes |
+| `google-services.json` | Datos públicos de la app Android en Firebase (proyecto, app, clave de API) | El servidor se los pasa a la app en `GET /estado` |
+
+Si falta alguno, `GET /estado` devuelve `"firebase": null`, la app no se
+anota y el servidor no manda nada. La app **no** trae `google-services.json`
+adentro ni usa el plugin de Gradle de Google: se conecta a Firebase con los
+datos que le da el servidor (`FirebaseApp.initializeApp`). Así el proyecto
+compila sin Firebase y cada instalación usa su propio proyecto.
+
+**Registro del celular.** Al abrir la app o iniciar sesión:
+
+```http
+POST /api/v1/dispositivos
+Authorization: Bearer <token de la app>
+
+{ "token_push": "fMEP0vJqS0K...:APA91bH..." }
+```
+
+Responde 204. La fila queda atada al token de Sanctum de esa sesión (SEG-33).
+Si Firebase cambia el token, la app lo vuelve a mandar.
+
+**Envío.** Al repartir un aviso, `ServicioAvisos` encola un trabajo
+`EnviarPush` por cada celular (después de que se grabó la transacción). Cada
+trabajo:
+
+1. Obtiene un *access token* de Google: firma un JWT con la clave de la
+   cuenta de servicio (alcance `firebase.messaging`) y lo cambia en
+   `https://oauth2.googleapis.com/token`. Se guarda en caché 55 minutos.
+2. Manda el mensaje:
+
+```http
+POST https://fcm.googleapis.com/v1/projects/{project_id}/messages:send
+Authorization: Bearer <access token>
+
+{
+  "message": {
+    "token": "fMEP0vJqS0K...",
+    "data": {
+      "aviso_id": "57", "comedor_id": "1", "comedor": "Rayito de Sol",
+      "titulo": "Stock bajo: Arroz", "mensaje": "Quedan 2 kg (mínimo 5 kg). Se usa el lunes 21/12."
+    },
+    "android": { "priority": "high" }
+  }
+}
+```
+
+Es un mensaje de **solo datos** (sin bloque `notification`): así la app arma
+la notificación ella misma, con su canal "Avisos del comedor" y el toque que
+abre la bandeja, esté abierta o cerrada.
+
+| Respuesta de FCM | Qué hace CoCo |
+|---|---|
+| 200 | Actualiza `dispositivos.ultimo_uso_at` |
+| 404 `UNREGISTERED` o 400 `INVALID_ARGUMENT` | Borra el dispositivo (CU-32 E1) |
+| Otro error o sin respuesta | Con `QUEUE_CONNECTION=database` reintenta a los 30 s y a los 2 min; con `sync` (demo) lo deja en el log. El aviso sigue en la bandeja (CU-32 E2) |

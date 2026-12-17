@@ -26,8 +26,10 @@ import ar.coco.app.api.modelos.Estado;
 import ar.coco.app.api.modelos.PedidoSesion;
 import ar.coco.app.api.modelos.PedidoSesionGoogle;
 import ar.coco.app.api.modelos.Sesion;
+import ar.coco.app.util.CocoMensajeria;
 import ar.coco.app.util.PermisoRedLocal;
 import ar.coco.app.util.Preferencias;
+import ar.coco.app.util.Push;
 
 /**
  * M-01 Ingreso (CU-10). Es la primera pantalla de la app (la "launcher").
@@ -64,6 +66,8 @@ public class IngresoActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         preferencias = new Preferencias(this);
+        // CU-32: en segundo plano, conecta Firebase y anota el celular.
+        Push.alAbrirLaApp(this);
 
         // Paso 1: sesión abierta de antes → no se muestra esta pantalla.
         if (preferencias.haySesion()) {
@@ -140,6 +144,7 @@ public class IngresoActivity extends AppCompatActivity {
             ComedorResumen unico = sesion.comedores.get(0);
             preferencias.guardarComedor(unico.id, unico.nombre, unico.mis_roles);
         }
+        Push.alAbrirLaApp(this); // ahora sí hay sesión: anota el celular para push
         irAlSiguientePaso();
     }
 
@@ -203,6 +208,21 @@ public class IngresoActivity extends AppCompatActivity {
     /** Abre la pantalla inicial (Hoy o Stock) si ya hay comedor elegido; si no, la lista de comedores. */
     private void irAlSiguientePaso() {
         Class<?> destino = preferencias.hayComedor() ? Navegacion.pantallaInicial(preferencias) : ComedoresActivity.class;
+
+        // CU-32: se llegó tocando una notificación push.
+        long comedorDelAviso = getIntent().getLongExtra(CocoMensajeria.EXTRA_COMEDOR_ID, 0);
+        if (comedorDelAviso > 0 && preferencias.hayComedor() && preferencias.comedorId() == comedorDelAviso) {
+            // Es del comedor elegido: se abre la bandeja, con la pantalla
+            // inicial debajo para que "atrás" lleve ahí.
+            startActivities(new Intent[]{new Intent(this, destino), new Intent(this, AvisosActivity.class)});
+            finish();
+            return;
+        }
+        if (comedorDelAviso > 0) {
+            // Es de otro comedor: se elige el comedor y ahí está la campana.
+            destino = ComedoresActivity.class;
+        }
+
         startActivity(new Intent(this, destino));
         finish(); // "atrás" desde la pantalla siguiente no vuelve al ingreso
     }

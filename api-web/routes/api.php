@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\V1\CancelacionMenuController;
 use App\Http\Controllers\Api\V1\CatalogoController;
 use App\Http\Controllers\Api\V1\CocinaController;
 use App\Http\Controllers\Api\V1\ComedorController;
+use App\Http\Controllers\Api\V1\DispositivoController;
 use App\Http\Controllers\Api\V1\EscaneoController;
 use App\Http\Controllers\Api\V1\EstadoController;
 use App\Http\Controllers\Api\V1\GastoController;
@@ -59,6 +60,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // ---------------------------------------------------------- Con token
     Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/sesiones/actual', [AccesoController::class, 'cerrarSesion'])->name('sesiones.cerrar');
+
+        // CU-32: el celular se anota para recibir push.
+        Route::post('/dispositivos', [DispositivoController::class, 'registrar'])->name('dispositivos.registrar');
 
         Route::get('/yo', [PerfilController::class, 'mostrar'])->name('yo');
         Route::patch('/yo', [PerfilController::class, 'actualizar'])->name('yo.actualizar');

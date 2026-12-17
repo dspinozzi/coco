@@ -1436,22 +1436,42 @@ mensaje que en el ingreso con contraseña.
 
 **Descripción:** cada aviso que se entrega en la bandeja (CU-05 a CU-08,
 CU-24) también se envía como notificación push al celular, aunque la app esté
-cerrada.
+cerrada. La bandeja sigue siendo la fuente de verdad: el push es solo un
+"timbre".
 
 - **Actores:** Sistema. Secundario: Firebase Cloud Messaging.
-- **Disparador:** se crea un destinatario de un aviso.
+- **Disparador:** se reparte un aviso a sus destinatarios.
+- **Precondiciones:** el servidor tiene los archivos de Firebase; la persona
+  inició sesión en la app y (Android 13 o más) permitió las notificaciones.
 
 **Flujo principal**
 
-1. Al iniciar sesión, la app registra el token del celular.
+1. Al abrir la app o iniciar sesión, la app le pide a Firebase el token de
+   ese celular y lo registra en el servidor, atado a esa sesión.
 2. Cuando se reparte un aviso, el sistema encola un envío por cada celular de
-   cada destinatario.
-3. FCM entrega la notificación; al tocarla, la app abre el aviso (CU-23).
+   cada destinatario con la sesión de la app vigente. Las preferencias (CU-25)
+   ya se aplicaron al elegir los destinatarios.
+3. FCM entrega el mensaje y la app muestra la notificación con el título, el
+   texto y el nombre del comedor.
+4. Al tocarla, la app abre la bandeja de avisos del comedor (CU-23). Si el
+   aviso es de otro comedor, abre "Mis comedores" para elegirlo.
 
-**Excepciones:** **E1** token inválido: se borra el dispositivo. **E2** FCM no
-responde: se reintenta; el aviso sigue en la bandeja.
+**Flujos alternativos**
 
-**RF:** RF-33 · **Tablas:** `dispositivos`
+- **FA1 Cierra sesión o cambia la contraseña.** El celular deja de recibir
+  push de esa cuenta (se borra junto con el token). Lo mismo si la sesión
+  vence por 7 días sin uso.
+- **FA2 Otra persona entra en el mismo celular.** El celular pasa a recibir
+  solo los avisos de quien entró último.
+- **FA3 No dio permiso de notificaciones.** No se muestra nada; el aviso
+  sigue en la campana.
+
+**Excepciones:** **E1** Firebase responde que el token ya no existe (app
+desinstalada): se borra el dispositivo. **E2** FCM no responde: con la cola
+activada se reintenta a los 30 segundos y a los 2 minutos; el aviso sigue en
+la bandeja y la operación que lo originó no se ve afectada.
+
+**RF:** RF-33 · **SEG:** SEG-16, SEG-33 · **Prueba:** CP-NOT-04 · **Tablas:** `dispositivos`
 
 ---
 

@@ -62,6 +62,16 @@ dependencies {
     implementation(libs.credentials)
     implementation(libs.credentials.play.services)
     implementation(libs.googleid)
+
+    // Etapa 7 – Notificaciones push (CU-32) con Firebase Cloud Messaging.
+    // El "BoM" fija versiones compatibles entre sí de todas las librerías de
+    // Firebase, por eso firebase-messaging va sin número de versión.
+    // No se usa el plugin google-services ni el archivo google-services.json
+    // dentro de la app: los datos de Firebase los da el servidor (GET /estado)
+    // y la app se conecta con ellos (util/Push). Así el proyecto compila
+    // aunque Firebase no esté configurado.
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)

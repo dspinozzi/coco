@@ -29,6 +29,8 @@ public class Preferencias {
     private static final String COMEDOR_ID = "comedor_id";
     private static final String COMEDOR_NOMBRE = "comedor_nombre";
     private static final String COMEDOR_ROLES = "comedor_roles";
+    private static final String FIREBASE = "firebase";
+    private static final String PIDIO_PERMISO_AVISOS = "pidio_permiso_avisos";
 
     private final SharedPreferences prefs;
 
@@ -99,5 +101,28 @@ public class Preferencias {
             if (guardados.contains("," + rol + ",")) return true;
         }
         return false;
+    }
+
+    /**
+     * Datos de Firebase que dio el servidor (CU-32), como texto JSON. Se
+     * guardan porque al llegar un push con la app cerrada, Android arranca
+     * la app sin pantalla y hay que conectarse a Firebase sin pedirle nada
+     * al servidor (CocoApp). No son secretos.
+     */
+    public String firebase() {
+        return prefs.getString(FIREBASE, null);
+    }
+
+    public void guardarFirebase(String json) {
+        prefs.edit().putString(FIREBASE, json).apply();
+    }
+
+    /** Para pedir el permiso de notificaciones una sola vez (si dice que no, no se insiste). */
+    public boolean pidioPermisoAvisos() {
+        return prefs.getBoolean(PIDIO_PERMISO_AVISOS, false);
+    }
+
+    public void marcarPermisoAvisosPedido() {
+        prefs.edit().putBoolean(PIDIO_PERMISO_AVISOS, true).apply();
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Servicios\ServicioPush;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -52,6 +53,9 @@ class EstadoController extends Controller
             // secreto: Google lo muestra en cada pantalla de ingreso. Si es
             // null, la app no muestra el botón "Ingresar con Google".
             'google_client_id' => config('services.google.client_id') ?: null,
+            // CU-32: datos para que la app se conecte a Firebase y reciba
+            // push. null = el servidor no tiene Firebase configurado.
+            'firebase' => ServicioPush::estaConfigurado() ? ServicioPush::configuracionAndroid() : null,
         ], $baseDeDatos === 'ok' ? 200 : 503);
     }
 }

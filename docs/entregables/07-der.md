@@ -16,6 +16,7 @@ salvo donde se indica).
 | **2.0** | 15/12/2026 | 25 tablas. Ajustes que salieron de especificar los 32 CU y de recorrer el flujo crítico "en papel" ([07-validacion-flujo-critico.md](07-validacion-flujo-critico.md)) |
 | 2.1 | 17/12/2026 | 26 tablas. Productos genéricos con varios códigos de barras (cambio 18) |
 | 2.2 | 17/12/2026 | Reemplazos y agregados al confirmar: `consumo_detalles.reemplaza_producto_id` (cambio 19) |
+| 2.3 | 17/12/2026 | `dispositivos.personal_access_token_id`: el celular queda atado a la sesión de la app (cambio 21) |
 
 ### Qué cambió de la v1 a la v2.0 y por qué
 
@@ -41,6 +42,7 @@ salvo donde se indica).
 | 18 | Tabla nueva **`producto_codigos`**; salen `productos.codigo_barras` y `productos.marca`; se agrega `movimientos_stock.marca` | Decisión de David (17/12): el mismo arroz de dos marcas quedaba como dos productos y la receta usaba uno solo, así que al cocinar faltaba "arroz" aunque hubiera del otro. Ahora el producto es genérico (lo que se cocina, con un solo stock) y cada marca o presentación es un código de barras. Al escanear un código nuevo se pregunta "¿Qué producto es?" (CU-19). La marca de cada ingreso queda en el historial |
 | 19 | `consumo_detalles.reemplaza_producto_id` (FK → productos, NULL) | Decisión de David (17/12): al confirmar, el cocinero puede indicar "Usé otro" (Carne en lugar de Pollo, solo por ese día: la receta no cambia) o agregar un producto que la receta no tenía (RN-20). En un reemplazo guarda el ingrediente reemplazado; en un agregado queda NULL y `cantidad_teorica` también. Así el plan contra real muestra qué se cambió y el stock baja del producto usado de verdad |
 | 20 | `gastos`: la donación va siempre sin categoría (CHECK) | Al programar CU-27 (Etapa 6): con categoría opcional, una donación podía terminar sumada al gráfico "por categoría" de los gastos. Así las dos cosas quedan separadas también en la base |
+| 21 | `dispositivos.personal_access_token_id` (FK → `personal_access_tokens`, borrado en cascada) | Al programar CU-32 (Etapa 7): sin esta columna, un celular donde la persona cerró sesión (o cambió la contraseña) seguía recibiendo sus avisos. Con la FK, al revocarse el token se borra el dispositivo, y la sesión vencida (7 días sin uso) también corta los push (SEG-33) |
 
 ## Convenciones
 
@@ -175,6 +177,7 @@ erDiagram
     dispositivos {
         bigint id PK
         bigint usuario_id FK
+        bigint personal_access_token_id FK
         varchar token_push UK
     }
     unidades_medida {
@@ -411,13 +414,14 @@ persona participa de este comedor".
 | usada_at | TIMESTAMP NULL | | Cuándo. Usada = no sirve más |
 | anulada_at | TIMESTAMP NULL | | El admin la anuló |
 
-**`dispositivos`** — celulares para notificaciones push (CU-32, mejora final).
+**`dispositivos`** — celulares para notificaciones push (CU-32, Etapa 7).
 
 | Campo | Tipo | Clave | Descripción |
 |---|---|---|---|
 | id | BIGINT UNSIGNED | PK | Identificador |
 | usuario_id | BIGINT UNSIGNED | FK → usuarios | Dueño del celular |
-| token_push | VARCHAR(255) | UQ | Token de Firebase Cloud Messaging |
+| personal_access_token_id | BIGINT UNSIGNED | FK → personal_access_tokens | Sesión de la app que lo registró. Al cerrar sesión o revocar el token se borra la fila (cascada, cambio 21) |
+| token_push | VARCHAR(255) | UQ | Token de Firebase Cloud Messaging. Si otra persona lo registra (mismo celular), pasa a ser de ella |
 | ultimo_uso_at | TIMESTAMP NULL | | Para limpiar tokens viejos |
 
 ### Módulo 2: Stock

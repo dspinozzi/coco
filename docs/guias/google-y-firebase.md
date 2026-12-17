@@ -1,10 +1,10 @@
-# Guía: configurar Google (y después Firebase) para CoCo
+# Guía: configurar Google y Firebase para CoCo
 
-> **Etapa 7.** Pasos para activar "Ingresar con Google" (CU-31) en tu
-> computadora y en tu celular. La parte de Firebase (notificaciones push,
-> CU-32) se agrega en la entrega siguiente.
+> **Etapa 7.** Pasos para activar "Ingresar con Google" (CU-31, secciones
+> 1 a 7) y las notificaciones push con Firebase (CU-32, sección 8) en tu
+> computadora y en tu celular. Son independientes: podés activar una sola.
 >
-> Tiempo estimado: 20 minutos. Necesitás una cuenta de Google (la de Gmail
+> Tiempo estimado: 20 minutos para Google y 10 para Firebase. Necesitás una cuenta de Google (la de Gmail
 > sirve) y el proyecto CoCo funcionando según
 > [instalacion-windows.md](instalacion-windows.md).
 
@@ -124,6 +124,72 @@ muestra las cuentas de Google del celular.
 | En la app: "No se pudo ingresar con Google" y en Logcat aparece `[16] Account reauth failed` o `developer console is not set up correctly` | Falta el cliente Android o la SHA-1 no coincide | Repetí el paso 4 con la SHA-1 de `signingReport` |
 | "Acceso bloqueado: CoCo no completó el proceso de verificación" | La cuenta no está en Usuarios de prueba | Paso 2.5 |
 
+## 8. Notificaciones push (Firebase)
+
+Firebase es el servicio de Google que entrega las notificaciones al celular
+aunque la app esté cerrada. CoCo necesita **dos archivos** de Firebase, que
+van en la carpeta `api-web\storage\app\firebase\` de tu PC. Esa carpeta
+está ignorada por git: los archivos **nunca** se suben al repositorio.
+
+### 8.1 Crear el proyecto de Firebase
+
+1. Entrá a <https://console.firebase.google.com/> con la misma cuenta de
+   Google.
+2. **Crear un proyecto** → en el nombre, elegí el proyecto `CoCo` que ya
+   creaste en Google Cloud (así queda todo junto). Si no aparece, creá uno
+   nuevo con ese nombre.
+3. Google Analytics: **no hace falta**, desactivalo. Tocá **Crear proyecto**.
+
+### 8.2 Agregar la app Android y bajar `google-services.json`
+
+1. En la página del proyecto, tocá el ícono de **Android**.
+2. Nombre del paquete: `ar.coco.app`. Sobrenombre: `CoCo`. La SHA-1 es
+   opcional (es la misma del paso 4, podés pegarla).
+3. Tocá **Registrar app** y después **Descargar google-services.json**.
+4. Los pasos siguientes del asistente ("agregar el SDK", plugin de Gradle)
+   **saltealos**: CoCo ya trae la librería y no usa el plugin. Tocá
+   **Siguiente** hasta terminar.
+5. Copiá el archivo descargado a `api-web\storage\app\firebase\google-services.json`
+   (creá la carpeta `firebase` si no existe).
+
+### 8.3 Bajar la cuenta de servicio
+
+Es la "llave" con la que el servidor le pide a Firebase que mande un mensaje.
+**Es secreta**: no la mandes por mail ni la subas a ningún lado.
+
+1. En Firebase, ⚙️ (arriba a la izquierda) → **Configuración del proyecto** →
+   pestaña **Cuentas de servicio**.
+2. Tocá **Generar nueva clave privada** → **Generar clave**. Se baja un JSON.
+3. Guardalo como `api-web\storage\app\firebase\cuenta-de-servicio.json`.
+4. En la pestaña **Cloud Messaging** comprobá que diga **API de Firebase Cloud
+   Messaging (V1): Habilitada**. Si dice deshabilitada, usá el menú ⋮ para
+   habilitarla.
+
+### 8.4 Probar
+
+1. Comprobá <http://localhost:8000/api/v1/estado>: tiene que aparecer
+   `"firebase": { "project_id": "…", … }`. Si dice `null`, revisá los nombres
+   de los dos archivos.
+2. En el celular, abrí la app e ingresá. La primera vez que entres a Hoy o
+   Stock, Android pregunta si CoCo puede mostrar notificaciones: **Permitir**.
+3. Cerrá la app. Desde la web, con otra persona del comedor, mandá un aviso
+   (campana → Enviar aviso). Te tiene que llegar la notificación; al tocarla
+   se abre la bandeja.
+
+> **Reintentos (opcional).** En la demo los push salen en el momento
+> (`QUEUE_CONNECTION=sync`). Si Firebase no responde, el aviso queda igual en
+> la campana pero el push se pierde. Para que se reintente, poné
+> `QUEUE_CONNECTION=database` en el `.env` y dejá corriendo, en otra
+> terminal, `php artisan queue:work`.
+
+| Síntoma | Causa probable | Solución |
+|---|---|---|
+| `"firebase": null` en `/estado` | Falta un archivo o tiene otro nombre | Paso 8.2.5 y 8.3.3 |
+| No llega nada y en `storage/logs/laravel.log` dice `invalid_grant` | La hora de la PC está mal o la clave se revocó | Sincronizá la hora de Windows; generá otra clave (8.3) |
+| No llega nada y el log dice `SENDER_ID_MISMATCH` | El `google-services.json` es de otro proyecto que la cuenta de servicio | Bajá los dos del mismo proyecto |
+| Llega solo con la app abierta | El ahorro de batería del celular cierra la app | Ajustes → Apps → CoCo → Batería → Sin restricciones |
+| No aparece el cartel de permiso | Ya se preguntó una vez | Ajustes → Apps → CoCo → Notificaciones → activar |
+
 ## Fuentes
 
 - Google Identity: obtener el ID de cliente para la web:
@@ -132,3 +198,7 @@ muestra las cuentas de Google del celular.
   <https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation>
 - Verificar el ID token en el servidor:
   <https://developers.google.com/identity/gsi/web/guides/verify-google-id-token>
+- Firebase Cloud Messaging, API HTTP v1:
+  <https://firebase.google.com/docs/cloud-messaging/send/v1-api>
+- Notas de versión de Firebase para Android (BoM 35.3.0):
+  <https://firebase.google.com/support/release-notes/android>

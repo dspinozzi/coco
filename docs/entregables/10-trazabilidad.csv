@@ -31,5 +31,5 @@ RF-29;Categorías de gasto editables;Gastos;W;S;Nuevo;6;CU-28;W-12;CategoriaGast
 RF-30;Resumen mensual de gastos y donaciones;Reportes;W;M;RFW11;6;CU-29;W-11;Gasto / gastos, categorias_gasto;"GET /api/v1/comedores/{c}/gastos/resumen; /api/v1/comedores/{c}/reportes/gastos";CP-GAS-03, CP-GAS-05, CP-REP-02, CP-STK-06;Pendiente
 RF-31;Reporte de stock y exportación XLS/CSV;Reportes;W;S;RFW11;6;CU-30;W-13;Producto, MovimientoStock / productos, movimientos_stock;GET /api/v1/comedores/{c}/reportes/stock;CP-REP-01;Pendiente
 RF-32;Login con Google;Acceso;W+M;C;Propuesta;7;CU-31;W-01, M-01;ServicioGoogle / usuarios;POST /api/v1/sesiones/google;CP-ACC-09;Pendiente
-RF-33;Notificaciones push;Avisos;M;C;RFW10;6-7;CU-32;Etapa 6-7;Dispositivo / dispositivos;POST /api/v1/dispositivos;Se diseña al confirmar la mejora;Pendiente
+RF-33;Notificaciones push;Avisos;M;C;RFW10;7;CU-32;M-14 (notificación);Dispositivo / dispositivos;POST /api/v1/dispositivos;CP-NOT-04;Pendiente
 RF-34;Perfil propio y preferencias de avisos;Avisos;W+M;S;Nuevo;6;CU-25;W-15, M-16;Usuario, PreferenciaNotificacion / usuarios, preferencias_notificacion;"/api/v1/yo; /api/v1/comedores/{c}/preferencias-avisos";CP-ACC-08, CP-COC-08, CP-NOT-03;Pendiente

@@ -51,7 +51,7 @@ Estado al 17/12/2026. Los números de PR son del repositorio
 | 4 | App Android base y escaneo | Terminada (PR 10 y 11) |
 | 5 | Flujo crítico: recetas, programación, cocina y avisos | Terminada (PR 12 a 17) |
 | 6 | Gastos, post-its y reportes | Terminada (gastos: PR 18; post-its: PR 19; reportes: PR 20) |
-| 7 | Cierre, pruebas finales y presentación | En curso (ingreso con Google: PR 21) |
+| 7 | Cierre, pruebas finales y presentación | En curso (ingreso con Google: PR 21; push: PR 22) |
 
 ### Etapa 0. Puesta a punto y realineación
 
@@ -132,7 +132,7 @@ Se entrega en tres partes:
 ### Etapa 7. Cierre, pruebas finales y presentación
 
 - Mejoras que quedaron para el final: ingreso con Google (CU-31, entrega 1,
-  PR 21) y notificaciones push (CU-32, entrega 2). La configuración de Google
+  PR 21) y notificaciones push (CU-32, entrega 2, PR 22). La configuración de Google
   y Firebase está en [docs/guias/google-y-firebase.md](../guias/google-y-firebase.md).
 - Ejecución completa de los casos de prueba, con evidencia.
 - Trazabilidad final.
