@@ -3,6 +3,7 @@ package ar.coco.app.ui;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.ProgressBar;
@@ -27,11 +28,15 @@ import ar.coco.app.util.Preferencias;
  * La lista sale de GET /comedores. Al tocar uno se guardan su id, su nombre
  * y los roles de la persona en él, y se abre Hoy (si cocina o planifica)
  * o Stock (el resto).
+ *
+ * Cada fila muestra el nombre del comedor y, debajo, los roles de la persona
+ * en ese comedor ("Cocinero, Encargado de stock"), porque pueden ser
+ * distintos en cada uno (pedido de David, 17/12).
  */
 public class ComedoresActivity extends AppCompatActivity {
 
     private final List<ComedorResumen> comedores = new ArrayList<>();
-    private ArrayAdapter<String> adaptador;
+    private ArrayAdapter<ComedorResumen> adaptador;
     private ProgressBar cargando;
     private TextView vacio;
 
@@ -45,8 +50,20 @@ public class ComedoresActivity extends AppCompatActivity {
         vacio = findViewById(R.id.vacio);
         ListView lista = findViewById(R.id.lista);
 
-        // ArrayAdapter: el adaptador más simple de Android, una línea de texto por fila.
-        adaptador = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, new ArrayList<>());
+        // ArrayAdapter con la fila de dos líneas de Android (simple_list_item_2):
+        // arriba el nombre del comedor y abajo mis roles en él.
+        adaptador = new ArrayAdapter<ComedorResumen>(this, android.R.layout.simple_list_item_2, android.R.id.text1, comedores) {
+            @Override
+            public View getView(int posicion, View reciclada, ViewGroup padre) {
+                View fila = super.getView(posicion, reciclada, padre);
+                ComedorResumen comedor = getItem(posicion);
+                ((TextView) fila.findViewById(android.R.id.text1)).setText(comedor.nombre);
+                TextView roles = fila.findViewById(android.R.id.text2);
+                roles.setText(Roles.nombres(comedor.mis_roles));
+                roles.setTextColor(getColor(R.color.coco_gris));
+                return fila;
+            }
+        };
         lista.setAdapter(adaptador);
         lista.setOnItemClickListener((padre, vista, posicion, id) -> elegir(comedores.get(posicion)));
 
@@ -60,10 +77,7 @@ public class ComedoresActivity extends AppCompatActivity {
             protected void exito(Lista<ComedorResumen> lista) {
                 comedores.clear();
                 comedores.addAll(lista.data);
-                adaptador.clear();
-                for (ComedorResumen comedor : comedores) {
-                    adaptador.add(comedor.nombre);
-                }
+                adaptador.notifyDataSetChanged();
                 vacio.setVisibility(comedores.isEmpty() ? View.VISIBLE : View.GONE);
             }
 
