@@ -157,11 +157,12 @@ cp("CP-COC-02","Confirmar menú y descontar stock","CU-04","RF-23, RN-04, RN-07,
  ("Revisar el estado del menú","—","Confirmado, con usuario y hora")])
 cp("CP-COC-03","Consumo mayor que el stock","CU-04","S-11, RN-18",A,5,"Lentejas 3 kg; receta pide 4,875 kg",[
  ("Confirmar con lo que pide la receta","Lentejas usadas: 4,875","Stock de Lentejas queda en 0; consumo_detalles.cantidad_sin_stock = 1,875")])
-cp("CP-COC-09","Cantidades reales solo hacia abajo","CU-04","RN-20, RN-08",AM,5,"Guiso de lentejas (rinde 80), 78 porciones: Lentejas teórica 4,875 kg",[
+cp("CP-COC-09","Cantidades reales, \"Usé otro\" y agregados","CU-04","RN-20, RN-08",AM,5,"Guiso de lentejas (rinde 80), 78 porciones: Lentejas teórica 4,875 kg",[
  ("Bajar la cantidad de Lentejas y confirmar","Se usó: 4 kg","Se acepta sin pedir motivo y no se envía aviso de cambio de menú (RN-08)"),
  ("Subir la cantidad de Lentejas","Se usó: 5,5 kg","Error: \"Para usar más, aumentá las porciones\" (la app no deja escribir más que la teórica)"),
  ("Subir las porciones","Porciones: 90","Todas las teóricas se recalculan: Lentejas 5,625 kg"),
- ("Intentar agregar un producto que la receta no tiene","Arroz 2 kg por la API","422: solo productos de la receta")])
+ ("Agregar un producto que la receta no tiene (RN-20 del 17/12)","Agregar: Arroz 2 kg","Se acepta como agregado (sin cantidad teórica), baja el stock de Arroz y el planificador recibe el aviso de cambio de ingredientes"),
+ ("Reemplazar un ingrediente solo por hoy","Lentejas → \"Usé otro\": Porotos 4 kg","Baja el stock de Porotos y no el de Lentejas; la receta no cambia")])
 cp("CP-COC-04","Confirmación repetida (idempotencia)","CU-04","RN-06, RN-07, SEG-19",A,5,"Menú programado",[
  ("Enviar la confirmación","clave_idempotencia 3f1c2a9e-7b4d-4e8a-9c1f-5d6e7a8b9c0d","201; stock descontado"),
  ("Reenviar exactamente el mismo pedido","Misma clave","200 con el mismo resultado; el stock no cambia"),

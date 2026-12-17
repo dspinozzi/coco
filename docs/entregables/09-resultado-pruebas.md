@@ -64,7 +64,7 @@ celular, siguiendo los pasos del diseño, y se cargan en
 | CP-COC-01 | Menú de hoy según la hora de Buenos Aires | Automática (PHPUnit) | 3 | Pasó |
 | CP-COC-02 | Confirmar menú y descontar stock | Automática (PHPUnit) | 1 | Pasó |
 | CP-COC-03 | Consumo mayor que el stock | Automática (PHPUnit) | 1 | Pasó |
-| CP-COC-09 | Cantidades reales solo hacia abajo | Automática + manual en el celular | 3 | Automática: Pasó; manual pendiente |
+| CP-COC-09 | Cantidades reales, "Usé otro" y agregados | Automática + manual en el celular | 10 | Automática: Pasó; manual pendiente |
 | CP-COC-04 | Confirmación repetida (idempotencia) | Automática (PHPUnit) | 1 | Pasó |
 | CP-COC-05 | Confirmar es todo o nada | Automática (PHPUnit) | 1 | Pasó |
 | CP-COC-06 | Cambiar la receta del día | Automática + manual en el celular | 8 | Automática: Pasó; manual pendiente |
@@ -110,7 +110,7 @@ planilla [09-casos-de-prueba.csv](09-casos-de-prueba.csv) (columnas *Pasó* y
 - [ ] **CP-MEN-01** Crear receta (CU-01)
 - [ ] **CP-MEN-07** Quitar un menú de varios días (borrado protegido) (CU-02 FA5)
 - [ ] **CP-MEN-08** Calendario por turno (CU-22)
-- [ ] **CP-COC-09** Cantidades reales solo hacia abajo (CU-04)
+- [ ] **CP-COC-09** Cantidades reales, "Usé otro" y agregados (CU-04)
 - [ ] **CP-COC-06** Cambiar la receta del día (CU-04 FA2, CU-06)
 - [ ] **CP-NOT-01** Aviso manual (CU-24, CU-23)
 - [ ] **CP-NOT-02** Tablero de post-its (CU-26)
@@ -158,7 +158,7 @@ Lista generada desde los comentarios de `api-web/tests`.
 - **CP-COC-01**: `CocinaTest::test_cocinar_sin_programar`, `CocinaTest::test_menu_del_dia_segun_la_hora_de_buenos_aires`, `CocinaTest::test_permisos_de_cocina`
 - **CP-COC-02**: `CocinaTest::test_confirmar_y_descontar_stock`
 - **CP-COC-03**: `CocinaTest::test_consumo_mayor_que_el_stock`
-- **CP-COC-09**: `CocinaTest::test_cantidades_reales_solo_hacia_abajo`, `CocinaTest::test_cocinar_sin_programar`, `CocinaTest::test_permisos_de_cocina`
+- **CP-COC-09**: `CocinaReemplazosTest::test_agregado_sin_stock`, `CocinaReemplazosTest::test_agregar_producto_y_reemplazo_parcial`, `CocinaReemplazosTest::test_guardar_como_receta_nueva`, `CocinaReemplazosTest::test_receta_nueva_con_nombre_repetido`, `CocinaReemplazosTest::test_reemplazos_y_agregados_invalidos`, `CocinaReemplazosTest::test_sin_cambios_no_hay_aviso`, `CocinaReemplazosTest::test_usar_otro_producto_en_lugar_de_un_ingrediente`, `CocinaTest::test_cantidades_reales_solo_hacia_abajo`, `CocinaTest::test_cocinar_sin_programar`, `CocinaTest::test_permisos_de_cocina`
 - **CP-COC-04**: `CocinaTest::test_confirmacion_repetida`
 - **CP-COC-05**: `CocinaTest::test_confirmar_es_todo_o_nada`
 - **CP-COC-06**: `AvisosTest::test_cambiar_la_receta_avisa_al_equipo`, `AvisosTest::test_cocinar_sin_programar_avisa_al_confirmar`, `AvisosTest::test_confirmar_un_menu_genera_la_alerta_de_stock`, `AvisosTest::test_la_alerta_de_stock_nombra_los_proximos_menus_que_lo_usan`, `AvisosTest::test_menu_sin_confirmar_apagado_por_el_administrador`, `AvisosTest::test_permisos_de_avisos`, `AvisosTest::test_vencimiento_apagado_para_el_comedor`, `CocinaTest::test_cambiar_la_receta_del_dia`

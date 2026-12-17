@@ -35,7 +35,7 @@ CP-MEN-08;Calendario por turno;CU-22;Manual;5;0;Pendiente (manual);;
 CP-COC-01;Menú de hoy según la hora de Buenos Aires;CU-03;Automática (PHPUnit);5;3;Pasó;17/12/2026;
 CP-COC-02;Confirmar menú y descontar stock;CU-04;Automática (PHPUnit);5;1;Pasó;17/12/2026;
 CP-COC-03;Consumo mayor que el stock;CU-04;Automática (PHPUnit);5;1;Pasó;17/12/2026;
-CP-COC-09;Cantidades reales solo hacia abajo;CU-04;Automática + manual en el celular;5;3;"Automática: Pasó; manual pendiente";17/12/2026;
+CP-COC-09;"Cantidades reales, ""Usé otro"" y agregados";CU-04;Automática + manual en el celular;5;10;"Automática: Pasó; manual pendiente";17/12/2026;
 CP-COC-04;Confirmación repetida (idempotencia);CU-04;Automática (PHPUnit);5;1;Pasó;17/12/2026;
 CP-COC-05;Confirmar es todo o nada;CU-04;Automática (PHPUnit);5;1;Pasó;17/12/2026;
 CP-COC-06;Cambiar la receta del día;CU-04 FA2, CU-06;Automática + manual en el celular;5;8;"Automática: Pasó; manual pendiente";17/12/2026;

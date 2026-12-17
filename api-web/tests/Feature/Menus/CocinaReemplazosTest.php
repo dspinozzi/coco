@@ -24,6 +24,7 @@ use Tests\TestCase;
  * Cambios al cocinar (RN-20, actualizada el 17/12): "Usé otro" reemplaza un
  * ingrediente solo por ese día, se pueden agregar productos que la receta no
  * tenía y, si se quiere, lo cocinado queda como receta nueva.
+ * Caso de prueba: CP-COC-09 (pasos 4 y 5).
  *
  * Escenario: la receta "Arroz con pollo" (50 porciones: Arroz 4 kg, Pollo
  * 6 kg) y hoy no hay pollo, pero hay carne.
