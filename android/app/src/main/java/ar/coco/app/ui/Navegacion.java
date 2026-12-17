@@ -28,6 +28,9 @@ final class Navegacion {
      * @param actual id del ítem de esta pantalla (R.id.navHoy, navSemana o navStock).
      */
     static void preparar(AppCompatActivity pantalla, int actual) {
+        // CU-32: la primera vez que se entra a una pantalla principal se pide
+        // permiso para las notificaciones (si el servidor tiene push).
+        ar.coco.app.util.Push.pedirPermisoSiHaceFalta(pantalla);
         BottomNavigationView barra = pantalla.findViewById(R.id.navegacion);
         barra.setSelectedItemId(actual);
         barra.setOnItemSelectedListener(item -> {

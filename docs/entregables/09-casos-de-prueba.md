@@ -94,6 +94,7 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 | CP-NOT-01 | Aviso manual | CU-24, CU-23 | RF-25, RN-10 | Manual | 6 |
 | CP-NOT-02 | Tablero de post-its | CU-26 | RF-26 | Manual | 6 |
 | CP-NOT-03 | Mi perfil | CU-25 | RF-34, SEG-26 | Manual | 6 |
+| CP-NOT-04 | Notificación push | CU-32 | RF-33, SEG-33 | Automática + manual en el celular | 7 |
 | CP-GAS-01 | Cargar gasto | CU-27 | RF-27, RN-17 | Manual | 6 |
 | CP-GAS-02 | Donación en dinero separada | CU-27 | RF-28, RN-17 | Automática (PHPUnit) | 6 |
 | CP-GAS-03 | Resumen mensual | CU-29 | RF-30 | Manual | 6 |
@@ -109,7 +110,7 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 | CP-SEG-05 | CSRF en la web | Todos (web) | SEG-11 | Automática (PHPUnit) | 3 |
 | CP-SEG-06 | Errores sin detalles internos | Todos | SEG-17, SEG-21, A10 | Automática (PHPUnit) | 3 |
 
-**Total:** 59 casos (43 con prueba automática) y 157 pasos.
+**Total:** 60 casos (44 con prueba automática) y 162 pasos.
 
 ## 3. Detalle
 
@@ -611,6 +612,19 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 | 1 | Cambiar nombre y celular | Celular 11 5555-0102 | Se guarda; solo el Administrador ve el celular | | |
 | 2 | Pedir la baja de la cuenta | Confirmar con contraseña | La cuenta se desactiva y los datos personales se anonimizan | | |
 
+#### CP-NOT-04 Notificación push
+
+**CU:** CU-32 · **Reglas:** RF-33, SEG-33 · **Tipo:** Automática + manual en el celular · **Etapa:** 7  
+**Precondiciones:** Firebase configurado; Lucía (COCINA) con la app instalada
+
+| Nº | Paso | Dato | Resultado esperado | Pasó | Resultado obtenido |
+|---|---|---|---|---|---|
+| 1 | Lucía inicia sesión en la app y permite las notificaciones | Celular de Lucía | Aparece una fila en dispositivos atada a su sesión | | |
+| 2 | Ana manda un aviso manual a Cocina con la app de Lucía cerrada | "Llegó la donación" | A Lucía le llega la notificación con el título, el texto y "Rayito de Sol"; al tocarla se abre la campana | | |
+| 3 | Lucía cierra sesión y Ana manda otro aviso | — | No llega push; el aviso está en la bandeja de Lucía | | |
+| 4 | Firebase responde que el token ya no existe | App desinstalada (simulado) | Se borra el dispositivo | | |
+| 5 | Firebase no responde | Error 503 (simulado) | El aviso queda en la bandeja; la operación que lo originó termina bien | | |
+
 ### 3.7 Gastos y donaciones (CP-GAS)
 
 #### CP-GAS-01 Cargar gasto
@@ -765,4 +779,4 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 Todos los casos de uso CU-01 a CU-30 tienen al menos un caso de prueba (la
 columna *Caso de prueba* de [10-trazabilidad.csv](10-trazabilidad.csv) los
 lista por requerimiento). Las mejoras de la Etapa 7 suman CP-ACC-09 (CU-31,
-ingresar con Google); CU-32 (push) se agrega con su entrega.
+ingresar con Google) y CP-NOT-04 (CU-32, notificaciones push).

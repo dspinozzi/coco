@@ -59,4 +59,20 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
     ],
 
+    /*
+    | Notificaciones push (CU-32, interfaz I-5). Dos archivos que se bajan de
+    | la consola de Firebase (guía docs/guias/google-y-firebase.md) y se
+    | guardan en storage/app/firebase/, carpeta que git ignora:
+    |  - cuenta-de-servicio.json: clave privada con la que el SERVIDOR manda
+    |    los mensajes. Es secreta (SEG-16).
+    |  - google-services.json: datos públicos que la APP necesita para
+    |    conectarse a Firebase; se los pasa GET /estado.
+    | Si falta alguno, no se mandan push y la app no los pide.
+    */
+    'firebase' => [
+        'cuenta_de_servicio' => env('FIREBASE_CUENTA_DE_SERVICIO', storage_path('app/firebase/cuenta-de-servicio.json')),
+        'google_services' => env('FIREBASE_GOOGLE_SERVICES', storage_path('app/firebase/google-services.json')),
+        'paquete_android' => 'ar.coco.app',
+    ],
+
 ];

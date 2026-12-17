@@ -25,6 +25,7 @@ import ar.coco.app.api.modelos.PedidoPostit;
 import ar.coco.app.api.modelos.Postit;
 import ar.coco.app.api.modelos.PedidoProducto;
 import ar.coco.app.api.modelos.Estado;
+import ar.coco.app.api.modelos.PedidoDispositivo;
 import ar.coco.app.api.modelos.PedidoSesion;
 import ar.coco.app.api.modelos.PedidoSesionGoogle;
 import ar.coco.app.api.modelos.Producto;
@@ -62,6 +63,10 @@ public interface ApiCoco {
 
     @POST("sesiones")
     Call<Sesion> iniciarSesion(@Body PedidoSesion pedido);
+
+    /** CU-32: anotar este celular para recibir push. */
+    @POST("dispositivos")
+    Call<Void> registrarDispositivo(@Body PedidoDispositivo pedido);
 
     /** CU-31: ingresar con el ID token que dio Google. */
     @POST("sesiones/google")

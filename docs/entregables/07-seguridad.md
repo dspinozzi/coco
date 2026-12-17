@@ -117,11 +117,12 @@ un link"), para que no se pueda armar una lista de usuarios.
 | SEG-30 | La app no guarda reglas de negocio ni permisos: si alguien la modifica, el servidor igual rechaza lo que su rol no permite |
 | SEG-31 | Ante un **401** (token vencido o revocado) la app borra la sesión y vuelve al login |
 
-## 3b. Ingreso con Google (Etapa 7, CU-31)
+## 3b. Ingreso con Google y notificaciones push (Etapa 7, CU-31 y CU-32)
 
 | ID | Medida |
 |---|---|
 | SEG-32 | **El servidor verifica el ID token de Google**; la app y la web solo lo pasan. Se controla la firma con las claves públicas de Google (en caché una hora), el vencimiento, el emisor (`accounts.google.com`), que `aud` sea el client ID de CoCo (un token emitido para otra aplicación no sirve) y que Google marque el email como verificado. Si algo falla: 401 "No pudimos verificar tu cuenta de Google", sin crear nada. El bloqueo por intentos (SEG-03) y la baja (SEG-26) también impiden entrar con Google. CoCo nunca ve la contraseña de Google. Prueba: CP-ACC-09 |
+| SEG-33 | **Push solo a sesiones vivas.** Cada celular queda atado al token de la app que lo registró: al cerrar sesión, cambiar la contraseña o vencer la sesión (SEG-04) deja de recibir avisos. Si otra persona entra en el mismo celular, el celular pasa a ser de ella. El mensaje lleva solo título, texto y comedor del aviso. La cuenta de servicio de Firebase (clave privada) está en `storage/app/firebase/`, que git ignora (SEG-16); el `google-services.json` no es secreto y la app lo recibe de `GET /estado`. Prueba: CP-NOT-04 |
 
 ## 4. Correspondencia con OWASP Top 10 (2025)
 

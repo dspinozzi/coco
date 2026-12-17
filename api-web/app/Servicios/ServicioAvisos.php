@@ -7,6 +7,7 @@ use App\Enums\EstadoMembresia;
 use App\Enums\EstadoMenu;
 use App\Enums\TipoAviso;
 use App\Excepciones\ErrorDeNegocio;
+use App\Jobs\EnviarPush;
 use App\Models\Comedor;
 use App\Models\Consumo;
 use App\Models\Membresia;
@@ -30,6 +31,8 @@ use Illuminate\Support\Facades\DB;
  */
 class ServicioAvisos
 {
+    public function __construct(private ServicioPush $push) {}
+
     /** Días hacia adelante en los que se buscan menús que usan un producto con stock bajo (CU-05 paso 4). */
     public const DIAS_PROXIMOS_MENUS = 7;
 
@@ -490,6 +493,29 @@ class ServicioAvisos
                 ['notificacion_id' => $aviso->id, 'usuario_id' => $id],
                 ['leida_at' => null],
             );
+        }
+
+        $this->tocarTimbre($aviso, $usuarios);
+    }
+
+    /**
+     * CU-32: además de la bandeja, un push a cada celular de cada
+     * destinatario. Las preferencias ya se respetaron al elegir a quién se
+     * reparte, así que acá no se vuelven a mirar.
+     *
+     * "afterCommit": si el aviso se crea dentro de una transacción (por
+     * ejemplo, al confirmar un menú) el push sale recién cuando se guardó
+     * todo. Si la transacción se deshace, no sale ningún push de algo que
+     * no pasó.
+     */
+    private function tocarTimbre(Notificacion $aviso, Collection $usuarios): void
+    {
+        if ($usuarios->isEmpty() || ! ServicioPush::estaConfigurado()) {
+            return;
+        }
+
+        foreach ($this->push->dispositivosDe($usuarios) as $dispositivo) {
+            EnviarPush::dispatch($aviso->id, $dispositivo->id)->afterCommit();
         }
     }
 

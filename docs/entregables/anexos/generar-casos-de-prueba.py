@@ -191,6 +191,12 @@ cp("CP-NOT-02","Tablero de post-its","CU-26","RF-26",M,6,"Miembros del comedor",
 cp("CP-NOT-03","Mi perfil","CU-25","RF-34, SEG-26",M,6,"Lucía",[
  ("Cambiar nombre y celular","Celular 11 5555-0102","Se guarda; solo el Administrador ve el celular"),
  ("Pedir la baja de la cuenta","Confirmar con contraseña","La cuenta se desactiva y los datos personales se anonimizan")])
+cp("CP-NOT-04","Notificación push","CU-32","RF-33, SEG-33",AM,7,"Firebase configurado; Lucía (COCINA) con la app instalada",[
+ ("Lucía inicia sesión en la app y permite las notificaciones","Celular de Lucía","Aparece una fila en dispositivos atada a su sesión"),
+ ("Ana manda un aviso manual a Cocina con la app de Lucía cerrada","\"Llegó la donación\"","A Lucía le llega la notificación con el título, el texto y \"Rayito de Sol\"; al tocarla se abre la campana"),
+ ("Lucía cierra sesión y Ana manda otro aviso","—","No llega push; el aviso está en la bandeja de Lucía"),
+ ("Firebase responde que el token ya no existe","App desinstalada (simulado)","Se borra el dispositivo"),
+ ("Firebase no responde","Error 503 (simulado)","El aviso queda en la bandeja; la operación que lo originó termina bien")])
 
 # ---------------- Gastos ----------------
 cp("CP-GAS-01","Cargar gasto","CU-27","RF-27, RN-17",M,6,"Jorge GASTOS",[
@@ -331,7 +337,7 @@ md.append("""## 4. Cobertura
 Todos los casos de uso CU-01 a CU-30 tienen al menos un caso de prueba (la
 columna *Caso de prueba* de [10-trazabilidad.csv](10-trazabilidad.csv) los
 lista por requerimiento). Las mejoras de la Etapa 7 suman CP-ACC-09 (CU-31,
-ingresar con Google); CU-32 (push) se agrega con su entrega.
+ingresar con Google) y CP-NOT-04 (CU-32, notificaciones push).
 """)
 open(OUT + ".md", "w", encoding="utf-8").write("\n".join(md))
 print(len(C), "casos", sum(len(c[7]) for c in C), "pasos", dict(cnt))

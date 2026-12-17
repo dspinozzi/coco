@@ -14,11 +14,16 @@
          (en la demo, la PC con "php artisan serve"). Ver PermisoRedLocal. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
+    <!-- Android 13+: mostrar notificaciones push de los avisos (CU-32). Se
+         pide una sola vez dentro de la app (util/Push). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!--
         networkSecurityConfig: permite http (sin "s") para la demo con
         "php artisan serve" en la PC. En un servidor real se usa https.
     -->
     <application
+        android:name=".CocoApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -73,6 +78,16 @@
                 android:resource="@xml/rutas_archivos" />
         </provider>
         <activity android:name=".ui.AvisosActivity" android:exported="false" />
+
+        <!-- CU-32: recibe los mensajes de Firebase. exported="false": solo
+             Firebase (Google Play services) puede llamarlo. -->
+        <service
+            android:name=".util.CocoMensajeria"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
         <activity android:name=".ui.ProductoActivity" android:exported="false" />
         <activity
             android:name=".ui.MovimientoActivity"

@@ -68,6 +68,14 @@ paths:
                   zona_horaria: { type: string, examples: [America/Argentina/Buenos_Aires] }
                   fecha_hora: { type: string, format: date-time }
                   google_client_id: { type: [string, 'null'], description: 'ID de cliente web de Google (CU-31). null = sin ingreso con Google; la app oculta el botón' }
+                  firebase:
+                    description: 'Datos públicos para que la app se conecte a Firebase (CU-32). null = el servidor no manda push'
+                    type: [object, 'null']
+                    properties:
+                      project_id: { type: string }
+                      app_id: { type: string }
+                      api_key: { type: string }
+                      sender_id: { type: string }
   /registro:
     post:
       tags: [Acceso]
@@ -211,7 +219,8 @@ paths:
   /dispositivos:
     post:
       tags: [Acceso]
-      summary: Registrar el token de push del celular (CU-32, mejora)
+      summary: Registrar el token de push del celular (CU-32, Etapa 7)
+      description: 'Queda atado a la sesión (token) con que se llama: al cerrarla, el celular deja de recibir push. Si el mismo token_push ya estaba con otra persona, pasa a quien llama. Solo con token de la app (422 con sesión web).'
       requestBody:
         required: true
         content:
@@ -219,6 +228,7 @@ paths:
             schema: { type: object, required: [token_push], properties: { token_push: { type: string } } }
       responses:
         '204': { description: Registrado }
+        '422': { description: 'Falta token_push o se llamó con la sesión de la web', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
 
   # ---------------------------------------------------------------- Comedores
   /comedores:

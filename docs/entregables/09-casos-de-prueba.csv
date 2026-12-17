@@ -125,6 +125,11 @@ CP-NOT-02;Tablero de post-its;CU-26;Manual;6;1;Publicar un post-it;"""El jueves 
 CP-NOT-02;Tablero de post-its;CU-26;Manual;6;2;El autor lo archiva;—;"Desaparece del tablero; queda archivado_por";;
 CP-NOT-03;Mi perfil;CU-25;Manual;6;1;Cambiar nombre y celular;Celular 11 5555-0102;"Se guarda; solo el Administrador ve el celular";;
 CP-NOT-03;Mi perfil;CU-25;Manual;6;2;Pedir la baja de la cuenta;Confirmar con contraseña;La cuenta se desactiva y los datos personales se anonimizan;;
+CP-NOT-04;Notificación push;CU-32;Automática + manual en el celular;7;1;Lucía inicia sesión en la app y permite las notificaciones;Celular de Lucía;Aparece una fila en dispositivos atada a su sesión;;
+CP-NOT-04;Notificación push;CU-32;Automática + manual en el celular;7;2;Ana manda un aviso manual a Cocina con la app de Lucía cerrada;"""Llegó la donación""";"A Lucía le llega la notificación con el título, el texto y ""Rayito de Sol""; al tocarla se abre la campana";;
+CP-NOT-04;Notificación push;CU-32;Automática + manual en el celular;7;3;Lucía cierra sesión y Ana manda otro aviso;—;"No llega push; el aviso está en la bandeja de Lucía";;
+CP-NOT-04;Notificación push;CU-32;Automática + manual en el celular;7;4;Firebase responde que el token ya no existe;App desinstalada (simulado);Se borra el dispositivo;;
+CP-NOT-04;Notificación push;CU-32;Automática + manual en el celular;7;5;Firebase no responde;Error 503 (simulado);"El aviso queda en la bandeja; la operación que lo originó termina bien";;
 CP-GAS-01;Cargar gasto;CU-27;Manual;6;1;Cargar gasto en la app (M-13);$ 18.500 · Alimentos · 16/03/2027 · Verdulería Don José;Se guarda y suma al total Gastado de marzo;;
 CP-GAS-01;Cargar gasto;CU-27;Manual;6;2;Cargar monto 0;$ 0;Error: el monto debe ser mayor a 0;;
 CP-GAS-01;Cargar gasto;CU-27;Manual;6;3;Corregir un gasto del 20/02 (hoy 16/03);Monto nuevo;Se guarda: está dentro del mes;;

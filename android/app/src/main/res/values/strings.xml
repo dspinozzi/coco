@@ -11,6 +11,8 @@
     <string name="contrasena">Contraseña</string>
     <string name="ingresar">Ingresar</string>
     <string name="ingresar_con_google">Ingresar con Google</string>
+    <string name="canal_avisos">Avisos del comedor</string>
+    <string name="canal_avisos_descripcion">Stock bajo, por vencer, cambios de menú y avisos del equipo.</string>
     <string name="servidor">Dirección del servidor</string>
     <string name="servidor_ayuda">En el celular: la IP de la PC, por ejemplo http://192.168.0.10:8000</string>
     <string name="cambiar_servidor">Cambiar servidor</string>
