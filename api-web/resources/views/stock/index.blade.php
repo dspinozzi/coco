@@ -10,9 +10,12 @@
 @section('contenido')
     <div class="fila" style="align-items:center">
         <h1 style="margin:0">Stock</h1>
-        @can('alta_producto', $comedor)
-            <div class="angosto"><a class="boton" style="margin:0" href="{{ route('comedores.stock.create', $comedor) }}">+ Nuevo producto</a></div>
-        @endcan
+        <div class="angosto acciones-titulo">
+            <a class="boton secundario" style="margin:0" href="{{ route('comedores.stock.reporte', $comedor) }}">Reporte</a>
+            @can('alta_producto', $comedor)
+                <a class="boton" style="margin:0" href="{{ route('comedores.stock.create', $comedor) }}">+ Nuevo producto</a>
+            @endcan
+        </div>
     </div>
 
     {{--

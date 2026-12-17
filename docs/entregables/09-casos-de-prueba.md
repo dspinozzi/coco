@@ -100,7 +100,7 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 | CP-GAS-05 | Solo lectura no ve gastos | CU-29 | RF-09 | Automática (PHPUnit) | 6 |
 | CP-GAS-06 | Categorías editables | CU-28 | RF-29 | Manual | 6 |
 | CP-REP-01 | Reporte de stock en CSV | CU-30 | RF-31, I-3 | Automática (PHPUnit) | 6 |
-| CP-REP-02 | Gastos del mes en Excel | CU-29 FA1 | RF-30, I-3 | Manual | 6 |
+| CP-REP-02 | Gastos del mes en Excel | CU-29 FA1 | RF-30, I-3 | Automática (PHPUnit) | 6 |
 | CP-SEG-01 | Aislamiento entre comedores | Todos | SEG-06, RN-01, RNF-02 | Automática (PHPUnit) | 3 |
 | CP-SEG-02 | Permisos por rol | Todos | SEG-07, RF-09 | Automática (PHPUnit) | 3 |
 | CP-SEG-03 | Inyección SQL | CU-21, CU-18 | SEG-09 | Automática (PHPUnit) | 3 |
@@ -108,7 +108,7 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 | CP-SEG-05 | CSRF en la web | Todos (web) | SEG-11 | Automática (PHPUnit) | 3 |
 | CP-SEG-06 | Errores sin detalles internos | Todos | SEG-17, SEG-21, A10 | Automática (PHPUnit) | 3 |
 
-**Total:** 58 casos (41 con prueba automática) y 152 pasos.
+**Total:** 58 casos (42 con prueba automática) y 152 pasos.
 
 ## 3. Detalle
 
@@ -677,7 +677,7 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 
 #### CP-REP-02 Gastos del mes en Excel
 
-**CU:** CU-29 FA1 · **Reglas:** RF-30, I-3 · **Tipo:** Manual · **Etapa:** 6  
+**CU:** CU-29 FA1 · **Reglas:** RF-30, I-3 · **Tipo:** Automática (PHPUnit) · **Etapa:** 6  
 **Precondiciones:** Gastos de marzo
 
 | Nº | Paso | Dato | Resultado esperado | Pasó | Resultado obtenido |

@@ -258,3 +258,12 @@ textarea { width: 100%; font: inherit; padding: .6rem; border: 1px solid var(--b
 .postit .pie-postit { margin: auto 0 .4rem; color: var(--gris); font-size: .85rem; }
 .postit form { margin: 0; }
 .formulario-postit .fila { align-items: flex-start; }
+
+/* ------------------------------------------------------------------
+   W-13 Reporte de stock (CU-30): tabla ancha con números alineados a la
+   derecha; en pantallas chicas se desplaza de costado.
+   ------------------------------------------------------------------ */
+.tabla-ancha { overflow-x: auto; }
+table.reporte td:nth-child(n+3), table.reporte th:nth-child(n+3) { text-align: right; white-space: nowrap; }
+table.reporte td:nth-child(5), table.reporte th:nth-child(5) { text-align: center; }
+.alerta-texto { color: var(--rojo); font-weight: 700; }

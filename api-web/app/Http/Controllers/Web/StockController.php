@@ -4,14 +4,17 @@ namespace App\Http\Controllers\Web;
 
 use App\Autorizacion\Permiso;
 use App\Enums\TipoMovimiento;
+use App\Http\Controllers\Api\V1\ReporteController;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MovimientoRequest;
 use App\Http\Requests\ProductoRequest;
+use App\Http\Requests\ReporteStockRequest;
 use App\Models\CategoriaProducto;
 use App\Models\Comedor;
 use App\Models\Producto;
 use App\Models\ProductoCodigo;
 use App\Models\UnidadMedida;
+use App\Servicios\ServicioReportes;
 use App\Servicios\ServicioStock;
 use App\Soporte\Cantidad;
 use Illuminate\Http\JsonResponse;
@@ -20,6 +23,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * W-06 Productos y stock: lista con semáforo, alta, edición, ficha con
@@ -44,6 +48,35 @@ class StockController extends Controller
             'productos' => $this->stock->consulta($comedor, $filtros)->paginate(50)->withQueryString(),
             'categorias' => CategoriaProducto::orderBy('nombre')->get(),
             'filtros' => $filtros,
+        ]);
+    }
+
+    /**
+     * W-13 Reporte de stock (CU-30): filtros, tabla y descarga en Excel o
+     * CSV (solo STOCK y ADMIN). Usa el mismo ServicioReportes que la API.
+     */
+    public function reporte(ReporteStockRequest $request, Comedor $comedor): SymfonyResponse
+    {
+        Gate::authorize(Permiso::VerStock->value, $comedor);
+        $reportes = app(ServicioReportes::class);
+        $filas = $reportes->stock($comedor, $request->desde(), $request->hasta(), $request->categoria(), $request->filtro());
+
+        $formato = $request->formato('html');
+        if ($formato === 'csv' || $formato === 'xlsx') {
+            Gate::authorize(Permiso::ExportarStock->value, $comedor);
+
+            return $reportes->planillaStock($filas)
+                ->descarga($formato, ReporteController::nombreDeArchivo($comedor, $request->hasta()->toDateString()));
+        }
+
+        return response()->view('stock.reporte', [
+            'comedor' => $comedor,
+            'filas' => $filas,
+            'categorias' => CategoriaProducto::orderBy('nombre')->get(),
+            'desde' => $request->desde(),
+            'hasta' => $request->hasta(),
+            'categoria' => $request->categoria(),
+            'filtro' => $request->filtro(),
         ]);
     }
 

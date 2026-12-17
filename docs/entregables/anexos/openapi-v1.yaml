@@ -872,6 +872,11 @@ paths:
     get:
       tags: [Reportes]
       summary: Reporte de stock (CU-30); csv y xlsx solo STOCK y ADMIN
+      description: |
+        Una fila por producto activo, ordenadas por nombre. Stock, mínimo,
+        estado y vencimiento son de hoy; ingresos, consumos, ajustes y
+        mermas y diferencias sin stock son del período (por defecto, del 1
+        del mes en curso hasta hoy). "hasta" no puede ser anterior a "desde".
       parameters:
         - { name: desde, in: query, schema: { type: string, format: date } }
         - { name: hasta, in: query, schema: { type: string, format: date } }
@@ -879,10 +884,12 @@ paths:
         - { name: filtro, in: query, schema: { type: string, enum: [stock_bajo, por_vencer] } }
         - { name: formato, in: query, schema: { type: string, enum: [json, csv, xlsx], default: json } }
       responses:
+        '403': { description: 'Pedir csv o xlsx sin rol STOCK ni ADMIN', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/Validacion' }
         '200':
           description: Reporte (formato de columnas en 07-interfaces.md)
           content:
-            application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/FilaReporteStock' } } } } }
+            application/json: { schema: { type: object, properties: { desde: { type: string, format: date }, hasta: { type: string, format: date }, data: { type: array, items: { $ref: '#/components/schemas/FilaReporteStock' } } } } }
             text/csv: { schema: { type: string } }
             application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
   /comedores/{comedor}/reportes/gastos:
@@ -890,7 +897,7 @@ paths:
     get:
       tags: [Reportes]
       summary: Exportar gastos y donaciones de un mes (CU-29 FA1) – ADMIN, GASTOS
-      description: 'CSV con ";" y coma decimal (abre directo en Excel). El formato xlsx llega con el reporte de stock (Etapa 6, entrega 3).'
+      description: 'CSV con ";" y coma decimal (abre directo en Excel) o XLSX con los montos como número.'
       parameters:
         - { name: anio, in: query, schema: { type: integer } }
         - { name: mes, in: query, schema: { type: integer } }
@@ -1398,6 +1405,7 @@ components:
     FilaReporteStock:
       type: object
       properties:
+        producto_id: { type: integer }
         producto: { type: string }
         categoria: { type: string }
         unidad: { type: string }

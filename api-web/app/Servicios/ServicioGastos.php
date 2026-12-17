@@ -9,6 +9,7 @@ use App\Models\Comedor;
 use App\Models\Gasto;
 use App\Models\Usuario;
 use App\Soporte\Dinero;
+use App\Soporte\Planilla;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -257,38 +258,38 @@ class ServicioGastos
      */
     public function csvDelMes(Comedor $comedor, int $anio, int $mes): string
     {
+        return $this->planillaDelMes($comedor, $anio, $mes)->csv();
+    }
+
+    /**
+     * La planilla del mes (07-interfaces.md, 3.2), lista para salir en CSV o
+     * XLSX. Los montos van como número con 2 decimales.
+     */
+    public function planillaDelMes(Comedor $comedor, int $anio, int $mes): Planilla
+    {
         $registros = $this->delMes($comedor, $anio, $mes)->sortBy([['tipo', 'asc'], ['fecha', 'asc']]);
         $resumen = $this->resumen($comedor, $anio, $mes);
+        $pesos = fn (int $centavos) => Planilla::numero($centavos / 100, 2);
 
-        $filas = [['Fecha', 'Tipo', 'Categoría', 'Descripción', 'Donante', 'Monto', 'Cargado por', 'Comprobante']];
+        $planilla = new Planilla(sprintf('Gastos %02d-%04d', $mes, $anio),
+            ['Fecha', 'Tipo', 'Categoría', 'Descripción', 'Donante', 'Monto', 'Cargado por', 'Comprobante']);
         foreach ([TipoGasto::Gasto, TipoGasto::Donacion] as $tipo) {
             foreach ($registros->where('tipo', $tipo) as $g) {
-                $filas[] = [
+                $planilla->fila([
                     $g->fecha->format('d/m/Y'), $tipo->nombre(), $g->categoria?->nombre ?? '',
-                    $g->descripcion ?? '', $g->donante ?? '', Dinero::paraPlanilla((string) $g->monto),
+                    $g->descripcion ?? '', $g->donante ?? '', $pesos(Dinero::aCentavos((string) $g->monto)),
                     $g->autor->nombreCompleto(), $g->foto_comprobante ? 'Sí' : 'No',
-                ];
+                ]);
             }
         }
-        $filas[] = [];
-        $filas[] = ['Total gastado', '', '', '', '', Dinero::paraPlanilla($resumen['total_gastado'])];
-        $filas[] = ['Total donado', '', '', '', '', Dinero::paraPlanilla($resumen['total_donado'])];
+        $planilla->separador();
+        $planilla->total(['Total gastado', '', '', '', '', $pesos($resumen['total_gastado'])]);
+        $planilla->total(['Total donado', '', '', '', '', $pesos($resumen['total_donado'])]);
         foreach ($resumen['por_categoria'] as $categoria) {
-            $filas[] = ['Gastado en '.$categoria['categoria'], '', '', '', '', Dinero::paraPlanilla($categoria['total'])];
+            $planilla->total(['Gastado en '.$categoria['categoria'], '', '', '', '', $pesos($categoria['total'])]);
         }
 
-        // Comillas solo cuando hacen falta (un texto con ";", comillas o
-        // saltos de línea). fputcsv también las pone ante un espacio, y así
-        // la planilla queda más difícil de leer a mano.
-        $celda = fn ($valor) => preg_match('/[;"\r\n]/', (string) $valor)
-            ? '"'.str_replace('"', '""', (string) $valor).'"'
-            : (string) $valor;
-        $csv = '';
-        foreach ($filas as $fila) {
-            $csv .= implode(';', array_map($celda, $fila))."\r\n";
-        }
-
-        return "\u{FEFF}".$csv;
+        return $planilla;
     }
 
     // ------------------------------------------------------------------

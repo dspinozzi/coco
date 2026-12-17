@@ -128,11 +128,13 @@ La forma recomendada por la documentación oficial de Laravel es el instalador
    ```
 
    En la lista tienen que aparecer: `pdo_mysql`, `pdo_sqlite`, `mbstring`,
-   `openssl`, `fileinfo`, `curl` e `intl`.
+   `openssl`, `fileinfo`, `curl`, `intl`, `zip` y `xmlreader`.
 
    - `pdo_mysql`: conectar con MySQL.
    - `pdo_sqlite`: las pruebas automáticas usan una base SQLite en memoria.
    - `intl`: formatos de fecha y número en español.
+   - `zip` y `xmlreader`: las planillas de Excel (XLSX) son archivos ZIP con
+     XML adentro; los usa la librería openspout para exportar reportes.
 
    **Si falta alguna:** `php --ini` muestra la ruta del archivo `php.ini`.
    Abrilo con el Bloc de notas, buscá la línea `;extension=pdo_mysql` (por
