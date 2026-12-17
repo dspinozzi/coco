@@ -146,7 +146,10 @@ Se entrega en tres partes:
   la computadora y el celular de David.
 - Guion ([anexo-guion-video.md](anexo-guion-video.md)) y grabación del video
   comercial y de la demo.
-- Documento consolidado con el índice de MyCoHelp.
+- Documento consolidado con el índice de MyCoHelp: se arma con
+  `consolidado/generar-consolidado.py` (Pandoc), con el capítulo 1 en
+  [consolidado/01-propuesta.md](consolidado/01-propuesta.md). Quedan partes
+  marcadas **[Completar]** para David.
 
 ## 3. Mapa de entregables
 
