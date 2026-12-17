@@ -47,6 +47,11 @@ class EstadoController extends Controller
             'base_de_datos' => $baseDeDatos,
             'zona_horaria' => config('app.timezone'),
             'fecha_hora' => now()->toIso8601String(),
+            // CU-31: la app pide el ID de cliente web de Google acá, así se
+            // configura en un solo lugar (el .env del servidor). No es un
+            // secreto: Google lo muestra en cada pantalla de ingreso. Si es
+            // null, la app no muestra el botón "Ingresar con Google".
+            'google_client_id' => config('services.google.client_id') ?: null,
         ], $baseDeDatos === 'ok' ? 200 : 503);
     }
 }

@@ -27,7 +27,8 @@ API (detalle en [07-interfaces.md](07-interfaces.md) y en el
 [contrato OpenAPI](anexos/openapi-v1.yaml)) y sus casos de prueba
 ([09-casos-de-prueba.md](09-casos-de-prueba.md)). En *Endpoint API*, `{c}` es
 el comedor; una ruta sin verbo agrupa el listado y el alta/edición. RF-32 y
-RF-33 (Google y push) quedan para el final del plan.
+RF-33 (Google y push) quedan para el final del plan. En la Etapa 7, RF-32 ya
+tiene su endpoint y su caso de prueba (CP-ACC-09).
 
 La correspondencia completa Clase ↔ Tabla (capítulo 10 de MyCoHelp) está en
 el diagrama de clases, y la de CU ↔ RF, en el catálogo de casos de uso.

@@ -65,6 +65,9 @@ main { max-width: 64rem; margin: 0 auto; padding: 1.5rem; }
 /* ---------- Pantallas de acceso (una tarjeta centrada) */
 .acceso { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; background: var(--azul-oscuro); }
 .acceso .tarjeta { width: 100%; max-width: 28rem; }
+.acceso .separador-o { display: flex; align-items: center; gap: .6rem; color: var(--gris, #6b7280); margin: 1rem 0 .8rem; }
+.acceso .separador-o::before, .acceso .separador-o::after { content: ""; flex: 1; border-top: 1px solid #d9dee8; }
+.acceso .boton-google { display: flex; justify-content: center; min-height: 44px; } /* CU-31 */
 .acceso .logo { text-align: center; font-size: 2.4rem; font-weight: 700; color: var(--azul); margin: 0; }
 
 /* ---------- Formularios */

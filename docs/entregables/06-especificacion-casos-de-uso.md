@@ -1395,25 +1395,42 @@ mínimo, estado y vencimiento son los de hoy; el resto es del período.
 ### CU-31 Iniciar sesión con Google
 
 **Descripción:** la persona entra con su cuenta de Google. Google actúa como
-servidor OAuth 2.0; CoCo no ve la contraseña de Google.
+servidor de identidad (OpenID Connect sobre OAuth 2.0); CoCo no ve la
+contraseña de Google.
 
 - **Actores:** Persona sin comedor. Secundario: Google.
-- **Disparador:** presiona "Ingresar con Google" (CU-10 FA2).
+- **Disparador:** presiona "Ingresar con Google" (CU-10 FA2) o, en la web,
+  "Registrarse con Google" en el registro.
+- **Precondiciones:** el servidor tiene `GOOGLE_CLIENT_ID`; si no, el botón no
+  aparece.
 
 **Flujo principal**
 
-1. La app abre el selector de cuentas de Google (Credential Manager) o la web
-   redirige a Google.
+1. La app abre el selector de cuentas de Google del celular (Credential
+   Manager); la web muestra el botón oficial de Google.
 2. La persona elige su cuenta y acepta.
-3. El servidor verifica el token de Google, busca un usuario con ese
-   identificador o ese email verificado, y si no existe lo crea sin contraseña.
+3. El servidor verifica el token de Google (SEG-32) y elige la cuenta de
+   CoCo: la que ya tiene ese identificador de Google; si no, la que tiene ese
+   email (y la vincula); si no hay ninguna, crea una sin contraseña y con el
+   email verificado.
 4. Sigue en CU-10 paso 4.
 
-**Excepciones:** **E1** la persona cancela en Google: vuelve a CU-10 sin
-cambios. **E2** el token no es válido: "No pudimos verificar tu cuenta de
-Google".
+**Flujos alternativos**
 
-**RF:** RF-32 · **Tablas:** `usuarios` (`proveedor_login`, `proveedor_id`)
+- **FA1 Ya tenía cuenta con contraseña.** En el paso 3 se usa su cuenta, con
+  sus comedores y roles. Puede seguir entrando de las dos formas.
+- **FA2 Cuenta creada con Google quiere una contraseña.** Usa "Me olvidé la
+  contraseña" (CU-11) y elige una.
+
+**Excepciones:** **E1** la persona cierra el selector de Google: vuelve a
+CU-10 sin cambios ni mensajes. **E2** el token no es válido (vencido, de otra
+aplicación, firma alterada): "No pudimos verificar tu cuenta de Google".
+**E3** la cuenta está bloqueada (CU-10 E3) o dada de baja (CU-10 E4): mismo
+mensaje que en el ingreso con contraseña.
+
+**Poscondiciones:** sesión o token válidos, igual que CU-10.
+
+**RF:** RF-32 · **SEG:** SEG-32 · **Prueba:** CP-ACC-09 · **Tablas:** `usuarios` (`proveedor_login`, `proveedor_id`)
 
 ### CU-32 Recibir notificación push
 

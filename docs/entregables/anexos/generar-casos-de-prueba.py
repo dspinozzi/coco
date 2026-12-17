@@ -44,6 +44,12 @@ cp("CP-ACC-08","Vencimiento y revocación de tokens","CU-10, CU-25","SEG-04",A,3
  ("Simular 6 días sin uso del token del celular","last_used_at = hoy − 6 días","200: sigue valiendo"),
  ("Simular 8 días sin uso del token del celular","last_used_at = hoy − 8 días","401: la app pide ingresar de nuevo; roles y datos intactos"),
  ("Cambiar la contraseña desde Mi perfil","Contraseña actual + nueva","Se revocan todos los tokens; la tablet recibe 401 en su próximo pedido")])
+cp("CP-ACC-09","Ingresar con Google","CU-31","RF-32, SEG-32",AM,7,"GOOGLE_CLIENT_ID configurado; Ana ya tiene cuenta con contraseña",[
+ ("En la web, tocar \"Acceder con Google\" con una cuenta de Google nueva","Cuenta lucia.google@gmail.com","Crea la cuenta sin contraseña, con el email ya verificado, y entra a Mis comedores (vacío)"),
+ ("En la app, tocar \"Ingresar con Google\" y elegir la cuenta de Ana","Cuenta de Google con el email de Ana","Entra a la cuenta que Ana ya tenía, con sus comedores; desde ahí queda vinculada"),
+ ("Mandar a POST /api/v1/sesiones/google un token emitido para otra aplicación","aud distinto del client ID de CoCo","401 \"No pudimos verificar tu cuenta de Google\"; no se crea nada"),
+ ("Mandar un token con la firma alterada","Último carácter cambiado","401; no se crea nada"),
+ ("Ingresar con Google a una cuenta bloqueada","Cuenta con bloqueado_at","423 \"Tu cuenta está bloqueada…\"")])
 
 # ---------------- Comedores y colaboradores ----------------
 cp("CP-COM-01","Crear comedor con sus datos iniciales","CU-12","RF-04, RN-11, RN-17",A,3,"Ana sin comedores",[
@@ -324,8 +330,8 @@ md.append("""## 4. Cobertura
 
 Todos los casos de uso CU-01 a CU-30 tienen al menos un caso de prueba (la
 columna *Caso de prueba* de [10-trazabilidad.csv](10-trazabilidad.csv) los
-lista por requerimiento). CU-31 (login con Google) y CU-32 (push) son mejoras
-del final del plan: sus casos se diseñan cuando se confirme que entran.
+lista por requerimiento). Las mejoras de la Etapa 7 suman CP-ACC-09 (CU-31,
+ingresar con Google); CU-32 (push) se agrega con su entrega.
 """)
 open(OUT + ".md", "w", encoding="utf-8").write("\n".join(md))
 print(len(C), "casos", sum(len(c[7]) for c in C), "pasos", dict(cnt))

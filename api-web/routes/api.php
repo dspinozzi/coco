@@ -53,6 +53,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // SEG-03 y SEG-05, definidos en AppServiceProvider.
     Route::post('/registro', [AccesoController::class, 'registrar'])->middleware('throttle:correos')->name('registro');
     Route::post('/sesiones', [AccesoController::class, 'iniciarSesion'])->middleware('throttle:login')->name('sesiones.crear');
+    Route::post('/sesiones/google', [AccesoController::class, 'iniciarSesionConGoogle'])->middleware('throttle:login')->name('sesiones.google');
     Route::post('/contrasena/olvido', [AccesoController::class, 'olvideContrasena'])->middleware('throttle:correos')->name('contrasena.olvido');
 
     // ---------------------------------------------------------- Con token

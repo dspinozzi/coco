@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\RegistroRequest;
 use App\Models\Usuario;
 use App\Servicios\ServicioAcceso;
+use App\Servicios\ServicioGoogle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -40,6 +41,25 @@ class AccesoController extends Controller
         Auth::login($usuario, $request->boolean('recordarme'));
         // Se cambia el identificador de la sesión para evitar que alguien
         // "fije" una sesión de antemano y la use después (session fixation).
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('comedores.index'));
+    }
+
+    /**
+     * CU-31 en la web. El botón "Ingresar con Google" (script oficial de
+     * Google Identity Services) le da al navegador un ID token; public/js/
+     * google.js lo pone en un formulario con @csrf y lo manda acá. Así la
+     * protección CSRF de Laravel sigue igual que en el resto de los
+     * formularios.
+     */
+    public function ingresarConGoogle(Request $request, ServicioGoogle $google): RedirectResponse
+    {
+        $datos = $request->validate(['credential' => ['required', 'string', 'max:4096']]);
+
+        $usuario = $this->acceso->ingresarConGoogle($google->verificar($datos['credential']));
+
+        Auth::login($usuario);
         $request->session()->regenerate();
 
         return redirect()->intended(route('comedores.index'));

@@ -9,6 +9,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -21,7 +22,9 @@ import ar.coco.app.api.ClienteApi;
 import ar.coco.app.api.Respuesta;
 import ar.coco.app.api.modelos.ComedorResumen;
 import ar.coco.app.api.modelos.ErrorApi;
+import ar.coco.app.api.modelos.Estado;
 import ar.coco.app.api.modelos.PedidoSesion;
+import ar.coco.app.api.modelos.PedidoSesionGoogle;
 import ar.coco.app.api.modelos.Sesion;
 import ar.coco.app.util.PermisoRedLocal;
 import ar.coco.app.util.Preferencias;
@@ -36,6 +39,10 @@ import ar.coco.app.util.Preferencias;
  *     - un solo comedor → lo elige solo y abre Stock;
  *     - varios comedores → abre la lista para elegir (M-02).
  *
+ * CU-31: si el servidor tiene configurado el ingreso con Google (lo dice
+ * GET /estado), aparece "Ingresar con Google". El token que devuelve Google
+ * va a POST /sesiones/google y la respuesta es la misma que en el paso 3.
+ *
  * Abajo hay un botón para cambiar la dirección del servidor: en la demo es la
  * IP de la PC donde corre "php artisan serve", y cambia según la red wifi.
  */
@@ -47,6 +54,9 @@ public class IngresoActivity extends AppCompatActivity {
     private TextInputEditText email;
     private TextInputEditText contrasena;
     private Button botonIngresar;
+    private Button botonGoogle;
+    /** ID de cliente web de Google que informó el servidor; null = sin Google. */
+    private String googleClientId;
     private ProgressBar cargando;
     private TextView textoServidor;
 
@@ -67,6 +77,7 @@ public class IngresoActivity extends AppCompatActivity {
         email = findViewById(R.id.email);
         contrasena = findViewById(R.id.contrasena);
         botonIngresar = findViewById(R.id.botonIngresar);
+        botonGoogle = findViewById(R.id.botonGoogle);
         cargando = findViewById(R.id.cargando);
         textoServidor = findViewById(R.id.textoServidor);
 
@@ -74,6 +85,8 @@ public class IngresoActivity extends AppCompatActivity {
         // Android 17+: sin este permiso la app no llega a la PC de la demo.
         PermisoRedLocal.pedirSiHaceFalta(this);
         botonIngresar.setOnClickListener(v -> ingresar());
+        botonGoogle.setOnClickListener(v -> ingresarConGoogle());
+        averiguarSiHayGoogle();
         findViewById(R.id.botonServidor).setOnClickListener(v -> pedirServidor());
     }
 
@@ -98,13 +111,7 @@ public class IngresoActivity extends AppCompatActivity {
         ClienteApi.crear(this).iniciarSesion(pedido).enqueue(new Respuesta<Sesion>(this) {
             @Override
             protected void exito(Sesion sesion) {
-                preferencias.guardarSesion(sesion.token, sesion.usuario.nombre);
-                // Paso 3: con un único comedor se elige solo (menos toques).
-                if (sesion.comedores != null && sesion.comedores.size() == 1) {
-                    ComedorResumen unico = sesion.comedores.get(0);
-                    preferencias.guardarComedor(unico.id, unico.nombre, unico.mis_roles);
-                }
-                irAlSiguientePaso();
+                alIngresar(sesion);
             }
 
             @Override
@@ -120,6 +127,74 @@ public class IngresoActivity extends AppCompatActivity {
 
             @Override
             protected void alTerminar() {
+                ocupado(false);
+            }
+        });
+    }
+
+    /** Paso 3, común a los dos ingresos: guarda el token y sigue. */
+    private void alIngresar(Sesion sesion) {
+        preferencias.guardarSesion(sesion.token, sesion.usuario.nombre);
+        // Con un único comedor se elige solo (menos toques).
+        if (sesion.comedores != null && sesion.comedores.size() == 1) {
+            ComedorResumen unico = sesion.comedores.get(0);
+            preferencias.guardarComedor(unico.id, unico.nombre, unico.mis_roles);
+        }
+        irAlSiguientePaso();
+    }
+
+    /**
+     * Pregunta al servidor si tiene configurado Google. Si no responde (por
+     * ejemplo, la PC está apagada) simplemente no aparece el botón: el
+     * ingreso con email sigue funcionando y mostrará su propio error.
+     */
+    private void averiguarSiHayGoogle() {
+        botonGoogle.setVisibility(View.GONE);
+        ClienteApi.crear(this).estado().enqueue(new Respuesta<Estado>(this) {
+            @Override
+            protected void exito(Estado estado) {
+                googleClientId = estado == null ? null : estado.google_client_id;
+                boolean hay = googleClientId != null && !googleClientId.isEmpty();
+                botonGoogle.setVisibility(hay ? View.VISIBLE : View.GONE);
+            }
+
+            @Override
+            protected void error(ErrorApi error) {
+                // Silencioso a propósito (ver arriba).
+            }
+        });
+    }
+
+    /** CU-31: abre el selector de Google y manda el token al servidor. */
+    private void ingresarConGoogle() {
+        ocupado(true);
+        IngresoGoogle.abrir(this, googleClientId, new IngresoGoogle.AlTerminar() {
+            @Override
+            public void conToken(String idToken) {
+                String dispositivo = Build.MANUFACTURER + " " + Build.MODEL;
+                ClienteApi.crear(IngresoActivity.this)
+                        .iniciarSesionConGoogle(new PedidoSesionGoogle(idToken, dispositivo))
+                        .enqueue(new Respuesta<Sesion>(IngresoActivity.this) {
+                            @Override
+                            protected void exito(Sesion sesion) {
+                                alIngresar(sesion);
+                            }
+
+                            @Override
+                            protected void alTerminar() {
+                                ocupado(false);
+                            }
+                        });
+            }
+
+            @Override
+            public void conError(String mensaje) {
+                ocupado(false);
+                Toast.makeText(IngresoActivity.this, mensaje, Toast.LENGTH_LONG).show();
+            }
+
+            @Override
+            public void cancelado() {
                 ocupado(false);
             }
         });
@@ -151,6 +226,7 @@ public class IngresoActivity extends AppCompatActivity {
                     }
                     preferencias.guardarServidor(direccion);
                     mostrarServidor();
+                    averiguarSiHayGoogle(); // otro servidor, otra configuración
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -164,6 +240,7 @@ public class IngresoActivity extends AppCompatActivity {
     private void ocupado(boolean siONo) {
         cargando.setVisibility(siONo ? View.VISIBLE : View.GONE);
         botonIngresar.setEnabled(!siONo);
+        botonGoogle.setEnabled(!siONo);
     }
 
     static String texto(TextView campo) {

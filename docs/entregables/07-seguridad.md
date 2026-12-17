@@ -117,6 +117,12 @@ un link"), para que no se pueda armar una lista de usuarios.
 | SEG-30 | La app no guarda reglas de negocio ni permisos: si alguien la modifica, el servidor igual rechaza lo que su rol no permite |
 | SEG-31 | Ante un **401** (token vencido o revocado) la app borra la sesión y vuelve al login |
 
+## 3b. Ingreso con Google (Etapa 7, CU-31)
+
+| ID | Medida |
+|---|---|
+| SEG-32 | **El servidor verifica el ID token de Google**; la app y la web solo lo pasan. Se controla la firma con las claves públicas de Google (en caché una hora), el vencimiento, el emisor (`accounts.google.com`), que `aud` sea el client ID de CoCo (un token emitido para otra aplicación no sirve) y que Google marque el email como verificado. Si algo falla: 401 "No pudimos verificar tu cuenta de Google", sin crear nada. El bloqueo por intentos (SEG-03) y la baja (SEG-26) también impiden entrar con Google. CoCo nunca ve la contraseña de Google. Prueba: CP-ACC-09 |
+
 ## 4. Correspondencia con OWASP Top 10 (2025)
 
 | Categoría OWASP | Medidas de CoCo |
@@ -127,7 +133,7 @@ un link"), para que no se pueda armar una lista de usuarios.
 | A04 Cryptographic Failures | SEG-02, SEG-14, SEG-27 |
 | A05 Injection | SEG-09, SEG-10, SEG-12 |
 | A06 Insecure Design | Modelo de amenazas (sección 1), reglas RN en el servidor, SEG-19 |
-| A07 Authentication Failures | SEG-01, SEG-03, SEG-04, SEG-05 |
+| A07 Authentication Failures | SEG-01, SEG-03, SEG-04, SEG-05, SEG-32 |
 | A08 Software or Data Integrity Failures | SEG-19, SEG-20 |
 | A09 Security Logging and Alerting Failures | SEG-21 |
 | A10 Mishandling of Exceptional Conditions | Errores con formato único y sin detalles internos ([interfaces](07-interfaces.md#errores)); los avisos fallidos no rompen la confirmación (CU-05 E1) |

@@ -62,9 +62,12 @@ paths:
               schema:
                 type: object
                 properties:
-                  estado: { type: string, examples: [ok] }
+                  aplicacion: { type: string, examples: [CoCo] }
+                  version_api: { type: string, examples: [v1] }
                   base_de_datos: { type: string, examples: [ok] }
-                  hora_servidor: { type: string, format: date-time }
+                  zona_horaria: { type: string, examples: [America/Argentina/Buenos_Aires] }
+                  fecha_hora: { type: string, format: date-time }
+                  google_client_id: { type: [string, 'null'], description: 'ID de cliente web de Google (CU-31). null = sin ingreso con Google; la app oculta el botón' }
   /registro:
     post:
       tags: [Acceso]
@@ -104,6 +107,33 @@ paths:
         '403': { description: Email sin verificar o cuenta desactivada, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '423': { description: 'Cuenta bloqueada por 5 intentos fallidos; se envió el mail de desbloqueo (CU-10 E3)', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '429': { $ref: '#/components/responses/DemasiadosIntentos' }
+  /sesiones/google:
+    post:
+      tags: [Acceso]
+      summary: Iniciar sesión con Google y obtener un token (CU-31, Etapa 7)
+      description: 'El servidor verifica el ID token (firma, vencimiento, iss, aud = GOOGLE_CLIENT_ID y email verificado). Usa la cuenta con ese identificador de Google o ese email; si no existe, la crea sin contraseña. Detalle en 07-interfaces.md §5.1.'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_token, dispositivo]
+              properties:
+                id_token: { type: string, description: 'ID token que devolvió Credential Manager' }
+                dispositivo: { type: string, examples: ['Motorola de Beto'] }
+      responses:
+        '201':
+          description: Sesión iniciada (misma respuesta que POST /sesiones)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+        '401': { description: 'Token de Google no válido (codigo google_invalido)', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '403': { description: Cuenta desactivada, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '423': { description: Cuenta bloqueada, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '429': { $ref: '#/components/responses/DemasiadosIntentos' }
+        '503': { description: 'El servidor no tiene GOOGLE_CLIENT_ID (codigo google_no_configurado)', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /sesiones/actual:
     delete:
       tags: [Acceso]

@@ -9,6 +9,7 @@ use App\Http\Resources\UsuarioResource;
 use App\Models\Usuario;
 use App\Providers\AppServiceProvider;
 use App\Servicios\ServicioAcceso;
+use App\Servicios\ServicioGoogle;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -51,7 +52,32 @@ class AccesoController extends Controller
         // Todas las reglas (bloqueo, email verificado…) están en el servicio,
         // que es el mismo que usa el login web.
         $usuario = $this->acceso->verificarCredenciales($datos['email'], $datos['password']);
-        $token = $usuario->createToken($datos['dispositivo'])->plainTextToken;
+
+        return $this->respuestaDeSesion($usuario, $datos['dispositivo']);
+    }
+
+    /**
+     * POST /sesiones/google (CU-31). La app manda el ID token que le dio
+     * Credential Manager; si Google lo firmó para CoCo, se entrega el mismo
+     * token de Sanctum que con email y contraseña. Desde ahí la app no nota
+     * la diferencia.
+     */
+    public function iniciarSesionConGoogle(Request $request, ServicioGoogle $google): JsonResponse
+    {
+        $datos = $request->validate([
+            'id_token' => ['required', 'string', 'max:4096'],
+            'dispositivo' => ['required', 'string', 'max:100'],
+        ]);
+
+        $usuario = $this->acceso->ingresarConGoogle($google->verificar($datos['id_token']));
+
+        return $this->respuestaDeSesion($usuario, $datos['dispositivo']);
+    }
+
+    /** Respuesta común de los dos ingresos: token, persona y sus comedores. */
+    private function respuestaDeSesion(Usuario $usuario, string $dispositivo): JsonResponse
+    {
+        $token = $usuario->createToken($dispositivo)->plainTextToken;
 
         return response()->json([
             'token' => $token,

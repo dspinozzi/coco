@@ -63,7 +63,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             // En la web: volver al formulario con el mensaje y lo que se había escrito.
-            return back()->withInput($request->except('password', 'password_confirmation'))
+            return back()->withInput($request->except('password', 'password_confirmation', 'credential'))
                 ->withErrors([$e->campo ?? 'general' => $e->getMessage()]);
         });
 
