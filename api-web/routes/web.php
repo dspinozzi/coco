@@ -37,6 +37,8 @@ Route::get('/', function () {
 Route::middleware('guest')->group(function () {
     Route::get('/ingresar', [AccesoController::class, 'formularioIngreso'])->name('login');
     Route::post('/ingresar', [AccesoController::class, 'ingresar'])->middleware('throttle:login');
+    // CU-31: el botón de Google devuelve un ID token y el formulario lo manda acá.
+    Route::post('/ingresar/google', [AccesoController::class, 'ingresarConGoogle'])->middleware('throttle:login')->name('login.google');
 
     Route::get('/registro', [AccesoController::class, 'formularioRegistro'])->name('registro');
     Route::post('/registro', [AccesoController::class, 'registrar'])->middleware('throttle:correos');

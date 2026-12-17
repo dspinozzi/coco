@@ -48,4 +48,15 @@ return [
         'dias_de_cache' => 30,
     ],
 
+    /*
+    | Ingreso con Google (CU-31, interfaz I-5). Es el "ID de cliente web" que
+    | se crea en Google Cloud (guía docs/guias/google-y-firebase.md). Lo usan
+    | la web (botón de Google) y la app (Credential Manager lo pide como
+    | "server client ID"), y el servidor lo compara con el "aud" del token.
+    | Vacío = el botón "Ingresar con Google" no aparece.
+    */
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+    ],
+
 ];

@@ -70,6 +70,68 @@ class ServicioAcceso
     }
 
     /**
+     * Ingreso con Google (CU-31 paso 3). Recibe los datos YA verificados por
+     * ServicioGoogle y devuelve el usuario de CoCo que corresponde.
+     *
+     * Cómo se busca a la persona:
+     *   1. Por el identificador de Google (proveedor_id = "sub"). Es fijo
+     *      aunque la persona cambie el email de su cuenta de Google.
+     *   2. Si no, por el email. Así quien ya tenía cuenta con contraseña y
+     *      ahora toca "Ingresar con Google" entra a SU cuenta, con sus
+     *      comedores, y no a una nueva vacía. Desde ahí queda vinculada.
+     *      Es seguro porque Google confirmó que el email es de esa persona.
+     *   3. Si no existe, se crea la cuenta sin contraseña y con el email ya
+     *      verificado (Google lo verificó). Después crea un comedor o se une a
+     *      uno con un código, igual que quien se registra (CU-09).
+     *
+     * Una cuenta bloqueada o dada de baja tampoco entra con Google: el
+     * bloqueo protege la cuenta, no solo la contraseña.
+     *
+     * @param  array{sub: string, email: string, nombre: string, apellido: string}  $google
+     *
+     * @throws ErrorDeNegocio
+     */
+    public function ingresarConGoogle(array $google): Usuario
+    {
+        $usuario = Usuario::where('proveedor_id', $google['sub'])->first()
+            ?? Usuario::where('email', $google['email'])->first();
+
+        if ($usuario === null) {
+            $usuario = new Usuario([
+                'nombre' => $google['nombre'],
+                'apellido' => $google['apellido'],
+                'email' => $google['email'],
+            ]);
+            // forceFill: estas columnas no se cargan desde formularios
+            // ($fillable), las decide solo el servidor.
+            $usuario->forceFill([
+                'proveedor_login' => 'google',
+                'proveedor_id' => $google['sub'],
+                'email_verificado_at' => now(),
+            ])->save();
+
+            return $usuario;
+        }
+
+        if ($usuario->estaBloqueado()) {
+            throw $this->cuentaBloqueada();
+        }
+        if (! $usuario->activo) {
+            throw new ErrorDeNegocio('cuenta_desactivada', 'Esta cuenta está desactivada.', 403);
+        }
+
+        // Vincula la cuenta (paso 2) y, si no había activado el mail,
+        // lo da por activado: Google ya comprobó que el email es suyo.
+        $usuario->forceFill([
+            'proveedor_id' => $usuario->proveedor_id ?? $google['sub'],
+            'email_verificado_at' => $usuario->email_verificado_at ?? now(),
+            'intentos_fallidos' => 0,
+        ])->save();
+
+        return $usuario;
+    }
+
+    /**
      * Suma un intento fallido. El incremento se hace en la base
      * ("intentos_fallidos = intentos_fallidos + 1") y con la fila bloqueada,
      * para que dos intentos simultáneos no cuenten uno solo.

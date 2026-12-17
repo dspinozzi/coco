@@ -19,6 +19,8 @@
         <button type="submit" style="width:100%">Ingresar</button>
     </form>
 
+    @include('parciales.google', ['texto' => 'signin_with'])
+
     <p><a href="{{ route('password.request') }}">Me olvidé la contraseña</a></p>
     <p>¿No tenés cuenta? <a href="{{ route('registro') }}">Registrate</a></p>
 

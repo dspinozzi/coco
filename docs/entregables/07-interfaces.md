@@ -448,12 +448,65 @@ van uno debajo del otro (primero gastos, después donaciones).
 
 ## 5. Google y Firebase (I-5, mejoras del final)
 
-Se detallan cuando se implementen (Etapa 6 o 7). Lo previsto:
+### 5.1 Ingresar con Google (CU-31, Etapa 7)
 
-- **Login con Google (CU-31)**: la app usa *Credential Manager* y obtiene un
-  *ID token* de Google; lo envía a `POST /api/v1/sesiones/google`; el servidor
-  lo verifica con las claves públicas de Google y entrega un token de Sanctum
-  igual que el login normal.
-- **Push (CU-32)**: la app registra su token en `POST /api/v1/dispositivos`; el
-  servidor envía con la API HTTP v1 de Firebase Cloud Messaging, con una
-  cuenta de servicio guardada fuera del repositorio.
+Google funciona como servidor de identidad (OpenID Connect, sobre OAuth 2.0).
+CoCo no usa los permisos de Google para nada más: solo pide nombre, email e
+identificador de la cuenta (alcances `openid`, `email` y `profile`).
+
+**Configuración.** Una sola variable en el `.env` del servidor:
+`GOOGLE_CLIENT_ID`, el *ID de cliente web* creado en Google Cloud (pasos en
+[docs/guias/google-y-firebase.md](../guias/google-y-firebase.md)). Si está
+vacía, ni la web ni la app muestran el botón. La app no la tiene escrita: la
+lee de `GET /api/v1/estado` (campo `google_client_id`), así se cambia en un
+solo lugar.
+
+**Web.** El script oficial de Google Identity Services
+(`accounts.google.com/gsi/client`) dibuja el botón "Acceder con Google". Al
+elegir la cuenta, Google le entrega al navegador un *ID token* y
+`public/js/google.js` lo manda en un formulario con `@csrf` a
+`POST /ingresar/google` (campo `credential`). Respuesta: igual que el ingreso
+con contraseña (redirige a Mis comedores) o vuelve a W-01 con el error.
+
+**App.** *Credential Manager* de Android (`GetSignInWithGoogleOption`, con el
+client ID web como *server client ID*) abre el selector de cuentas del celular
+y devuelve el ID token. La app lo manda a:
+
+```http
+POST /api/v1/sesiones/google
+Content-Type: application/json
+
+{ "id_token": "eyJhbGciOiJSUzI1NiIsImtpZCI6...", "dispositivo": "Motorola moto g54" }
+```
+
+La respuesta es **la misma que `POST /sesiones`** (201 con `token`, `usuario`
+y `comedores`), así el resto de la app no cambia.
+
+**Verificación en el servidor** (`ServicioGoogle`, SEG-32):
+
+| Control | Qué se compara | Si falla |
+|---|---|---|
+| Firma | Con las claves públicas de `https://www.googleapis.com/oauth2/v3/certs` (formato JWK, en caché una hora) | 401 `google_invalido` |
+| Vencimiento | `exp` (con 60 segundos de tolerancia de reloj) | 401 `google_invalido` |
+| Emisor | `iss` = `accounts.google.com` o `https://accounts.google.com` | 401 `google_invalido` |
+| Destinatario | `aud` = `GOOGLE_CLIENT_ID` | 401 `google_invalido` |
+| Email | `email_verified` = verdadero | 401 `google_invalido` |
+| Configuración | `GOOGLE_CLIENT_ID` cargado | 503 `google_no_configurado` |
+
+**Qué cuenta de CoCo se usa** (`ServicioAcceso::ingresarConGoogle`):
+
+1. La que tenga `proveedor_id` igual al `sub` del token (identificador fijo
+   de la cuenta de Google).
+2. Si no hay, la que tenga ese email: se vincula guardando el `sub`, y si no
+   había activado el mail queda activado. Sigue pudiendo entrar con su
+   contraseña.
+3. Si no hay ninguna, se crea con `proveedor_login = google`, sin contraseña
+   y con el email verificado.
+
+Una cuenta bloqueada (423) o dada de baja (403) no entra tampoco con Google.
+
+### 5.2 Notificaciones push (CU-32)
+
+Se detalla en su entrega. Lo previsto: la app registra su token en
+`POST /api/v1/dispositivos` y el servidor envía con la API HTTP v1 de Firebase
+Cloud Messaging, con una cuenta de servicio guardada fuera del repositorio.

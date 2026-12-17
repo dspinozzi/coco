@@ -57,6 +57,7 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 | CP-ACC-06 | Bloqueo de la cuenta a los 5 intentos y desbloqueo por mail | CU-10 E3 | SEG-03, RNF-06 | Automática (PHPUnit) | 3 |
 | CP-ACC-07 | Token de la app: ingreso, uso y cierre de sesión | CU-10 | SEG-04, SEG-31, RF-02 | Automática + manual en el celular | 3 |
 | CP-ACC-08 | Vencimiento y revocación de tokens | CU-10, CU-25 | SEG-04 | Automática (PHPUnit) | 3 |
+| CP-ACC-09 | Ingresar con Google | CU-31 | RF-32, SEG-32 | Automática + manual en el celular | 7 |
 | CP-COM-01 | Crear comedor con sus datos iniciales | CU-12 | RF-04, RN-11, RN-17 | Automática (PHPUnit) | 3 |
 | CP-COM-02 | Nombre de comedor repetido del mismo dueño | CU-12 | CU-12 E2 | Automática (PHPUnit) | 3 |
 | CP-COM-03 | Elegir comedor con roles distintos | CU-13 | RF-05, RF-09 | Manual | 3 |
@@ -108,7 +109,7 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 | CP-SEG-05 | CSRF en la web | Todos (web) | SEG-11 | Automática (PHPUnit) | 3 |
 | CP-SEG-06 | Errores sin detalles internos | Todos | SEG-17, SEG-21, A10 | Automática (PHPUnit) | 3 |
 
-**Total:** 58 casos (42 con prueba automática) y 152 pasos.
+**Total:** 59 casos (43 con prueba automática) y 157 pasos.
 
 ## 3. Detalle
 
@@ -203,6 +204,19 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 | 1 | Simular 6 días sin uso del token del celular | last_used_at = hoy − 6 días | 200: sigue valiendo | | |
 | 2 | Simular 8 días sin uso del token del celular | last_used_at = hoy − 8 días | 401: la app pide ingresar de nuevo; roles y datos intactos | | |
 | 3 | Cambiar la contraseña desde Mi perfil | Contraseña actual + nueva | Se revocan todos los tokens; la tablet recibe 401 en su próximo pedido | | |
+
+#### CP-ACC-09 Ingresar con Google
+
+**CU:** CU-31 · **Reglas:** RF-32, SEG-32 · **Tipo:** Automática + manual en el celular · **Etapa:** 7  
+**Precondiciones:** GOOGLE_CLIENT_ID configurado; Ana ya tiene cuenta con contraseña
+
+| Nº | Paso | Dato | Resultado esperado | Pasó | Resultado obtenido |
+|---|---|---|---|---|---|
+| 1 | En la web, tocar "Acceder con Google" con una cuenta de Google nueva | Cuenta lucia.google@gmail.com | Crea la cuenta sin contraseña, con el email ya verificado, y entra a Mis comedores (vacío) | | |
+| 2 | En la app, tocar "Ingresar con Google" y elegir la cuenta de Ana | Cuenta de Google con el email de Ana | Entra a la cuenta que Ana ya tenía, con sus comedores; desde ahí queda vinculada | | |
+| 3 | Mandar a POST /api/v1/sesiones/google un token emitido para otra aplicación | aud distinto del client ID de CoCo | 401 "No pudimos verificar tu cuenta de Google"; no se crea nada | | |
+| 4 | Mandar un token con la firma alterada | Último carácter cambiado | 401; no se crea nada | | |
+| 5 | Ingresar con Google a una cuenta bloqueada | Cuenta con bloqueado_at | 423 "Tu cuenta está bloqueada…" | | |
 
 ### 3.2 Comedores y colaboradores (CP-COM)
 
@@ -750,5 +764,5 @@ que "hoy" es el martes 16/03/2027 (en PHPUnit se fija con `travelTo`).
 
 Todos los casos de uso CU-01 a CU-30 tienen al menos un caso de prueba (la
 columna *Caso de prueba* de [10-trazabilidad.csv](10-trazabilidad.csv) los
-lista por requerimiento). CU-31 (login con Google) y CU-32 (push) son mejoras
-del final del plan: sus casos se diseñan cuando se confirme que entran.
+lista por requerimiento). Las mejoras de la Etapa 7 suman CP-ACC-09 (CU-31,
+ingresar con Google); CU-32 (push) se agrega con su entrega.

@@ -24,7 +24,9 @@ import ar.coco.app.api.modelos.PedidoMovimiento;
 import ar.coco.app.api.modelos.PedidoPostit;
 import ar.coco.app.api.modelos.Postit;
 import ar.coco.app.api.modelos.PedidoProducto;
+import ar.coco.app.api.modelos.Estado;
 import ar.coco.app.api.modelos.PedidoSesion;
+import ar.coco.app.api.modelos.PedidoSesionGoogle;
 import ar.coco.app.api.modelos.Producto;
 import ar.coco.app.api.modelos.ResultadoEscaneo;
 import ar.coco.app.api.modelos.Sesion;
@@ -55,8 +57,15 @@ public interface ApiCoco {
 
     // ------------------------------------------------------------ Acceso (CU-10)
 
+    @GET("estado")
+    Call<Estado> estado();
+
     @POST("sesiones")
     Call<Sesion> iniciarSesion(@Body PedidoSesion pedido);
+
+    /** CU-31: ingresar con el ID token que dio Google. */
+    @POST("sesiones/google")
+    Call<Sesion> iniciarSesionConGoogle(@Body PedidoSesionGoogle pedido);
 
     @DELETE("sesiones/actual")
     Call<Void> cerrarSesion();

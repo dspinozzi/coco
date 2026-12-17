@@ -73,6 +73,16 @@
             android:layout_marginTop="16dp"
             android:text="@string/ingresar" />
 
+        <!-- CU-31. Oculto hasta que el servidor confirme que tiene Google configurado. -->
+        <Button
+            android:id="@+id/botonGoogle"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/ingresar_con_google"
+            android:visibility="gone" />
+
         <ProgressBar
             android:id="@+id/cargando"
             android:layout_width="wrap_content"

@@ -37,5 +37,8 @@
 
         <button type="submit" style="width:100%">Crear cuenta</button>
     </form>
+
+    @include('parciales.google', ['texto' => 'signup_with'])
+
     <p>¿Ya tenés cuenta? <a href="{{ route('login') }}">Ingresá</a></p>
 @endsection

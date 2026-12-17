@@ -50,6 +50,18 @@ dependencies {
     // scanner"). Abre una pantalla de cámara de Google Play services, así la
     // app no necesita pedir permiso de cámara (CU-19).
     implementation(libs.code.scanner)
+
+    // Etapa 7 – Ingresar con Google (CU-31). Credential Manager muestra el
+    // selector de cuentas de Google del celular y devuelve un "ID token" que
+    // la app manda al servidor para que lo verifique.
+    //  - credentials: la API de Credential Manager de Android.
+    //  - credentials-play-services-auth: la implementa con Google Play services
+    //    (necesaria para Android 13 o anterior).
+    //  - googleid: los tipos propios de Google (GetSignInWithGoogleOption,
+    //    GoogleIdTokenCredential).
+    implementation(libs.credentials)
+    implementation(libs.credentials.play.services)
+    implementation(libs.googleid)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
