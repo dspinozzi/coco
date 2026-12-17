@@ -2,14 +2,18 @@ package ar.coco.app.api.modelos;
 
 /**
  * Respuesta de GET /comedores/{c}/escaneos/{codigo} (CU-19).
- * encontrado_en: "comedor" (viene producto), "open_food_facts" (viene
- * sugerencia) o "ninguno".
+ * encontrado_en: "comedor" (viene producto y la marca de ese código),
+ * "open_food_facts" o "catalogo_coco" (viene sugerencia) o "ninguno".
+ * Si no es del comedor, "parecidos" trae productos con nombre parecido al
+ * sugerido, para preguntar "¿Qué producto es?" antes de crear uno nuevo.
  */
 public class ResultadoEscaneo {
     public String codigo_barras;
     public String encontrado_en;
     public Producto producto;
+    public String marca;
     public Sugerencia sugerencia;
+    public java.util.List<Producto> parecidos;
 
     public static class Sugerencia {
         public String nombre;

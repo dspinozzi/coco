@@ -103,13 +103,18 @@ classDiagram
     class Producto {
         +int id
         +string nombre
-        +string codigo_barras
         +decimal stock_actual
         +decimal stock_minimo
         +Date fecha_vencimiento
         +bool activo
         +estaBajoMinimo() bool
         +venceDentroDe(int dias) bool
+    }
+    class ProductoCodigo {
+        +int id
+        +string codigo_barras
+        +string marca
+        +string descripcion
     }
     class UnidadMedida {
         +int id
@@ -125,6 +130,7 @@ classDiagram
         +TipoMovimiento tipo
         +decimal cantidad
         +decimal saldo_resultante
+        +string marca
         +string observacion
     }
     class ConsultaOpenFoodFacts {
@@ -231,6 +237,7 @@ classDiagram
     Producto "0..*" --> "1" UnidadMedida : se mide en
     Producto "0..*" --> "1" CategoriaProducto : clasificado en
     Producto "1" *-- "0..*" MovimientoStock : se mueve
+    Producto "1" *-- "0..*" ProductoCodigo : se reconoce por
 
     Comedor "1" *-- "0..*" Receta : tiene
     Receta "1" *-- "1..*" RecetaIngrediente : lleva

@@ -24,6 +24,7 @@ class MovimientoResource extends JsonResource
             'cantidad' => $this->cantidad,
             'saldo_resultante' => $this->saldo_resultante,
             'fecha_vencimiento' => $this->fecha_vencimiento?->toDateString(),
+            'marca' => $this->marca, // solo en ingresos, si se cargó
             'usuario' => $this->usuario->nombreCompleto(),
             'observacion' => $this->observacion,
             'menu' => null,

@@ -38,7 +38,7 @@
         var ultimoPedido = 0;
 
         function elegir(producto) {
-            campo.value = producto.nombre + (producto.marca ? ' – ' + producto.marca : '');
+            campo.value = producto.nombre;
             elegido = campo.value;
             ultimoPedido++; // descarta una búsqueda que todavía estaba en camino
             oculto.value = producto.id;
@@ -54,7 +54,7 @@
             productos.forEach(function (producto) {
                 var item = document.createElement('li');
                 // textContent, nunca innerHTML: un nombre raro no puede meter código.
-                item.textContent = producto.nombre + (producto.marca ? ' – ' + producto.marca : '') + ' (' + producto.stock + ')';
+                item.textContent = producto.nombre + ' (' + producto.stock + ')';
                 item.tabIndex = 0;
                 item.addEventListener('mousedown', function (e) { e.preventDefault(); elegir(producto); });
                 item.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); elegir(producto); } });

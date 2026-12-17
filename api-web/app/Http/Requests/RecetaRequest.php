@@ -65,7 +65,7 @@ class RecetaRequest extends FormRequest
     /**
      * Si en la web se escribió el nombre completo pero no se tocó la lista
      * (por ejemplo "Cebolla" y Enter), se busca el producto por su nombre
-     * exacto, o por "nombre – marca" como lo muestra la lista. Solo se usa si
+     * exacto (los productos son genéricos, sin marca). Solo se usa si
      * hay UNO que coincide; si hay dos o ninguno, se pide elegir de la lista.
      */
     private function productoPorNombre(string $texto): ?int
@@ -76,9 +76,8 @@ class RecetaRequest extends FormRequest
         }
 
         $texto = mb_strtolower($texto);
-        $coinciden = $comedor->productos()->where('activo', true)->get(['id', 'nombre', 'marca'])
-            ->filter(fn ($p) => mb_strtolower($p->nombre) === $texto
-                || ($p->marca && mb_strtolower($p->nombre.' – '.$p->marca) === $texto));
+        $coinciden = $comedor->productos()->where('activo', true)->get(['id', 'nombre'])
+            ->filter(fn ($p) => mb_strtolower($p->nombre) === $texto);
 
         return $coinciden->count() === 1 ? $coinciden->first()->id : null;
     }

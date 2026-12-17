@@ -39,6 +39,10 @@ class ConfirmacionRequest extends FormRequest
             'lineas' => ['required', 'array', 'min:1', 'max:60'],
             'lineas.*.producto_id' => ['required', 'integer', 'distinct'],
             'lineas.*.cantidad_real' => ['required', 'numeric', 'min:0', 'decimal:0,3', 'max:999999'],
+            // "Usé otro": el ingrediente de la receta que este producto reemplaza (RN-20).
+            'lineas.*.reemplaza_producto_id' => ['nullable', 'integer'],
+            // Opcional: guardar lo cocinado como receta nueva, con este nombre.
+            'guardar_como_receta' => ['nullable', 'string', 'max:120'],
         ];
     }
 }

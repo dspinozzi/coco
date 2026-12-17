@@ -21,7 +21,7 @@
             <tbody>
             @foreach ($receta->ingredientes as $ingrediente)
                 <tr>
-                    <td>{{ $ingrediente->producto->nombre }}@if ($ingrediente->producto->marca) <span class="ayuda">– {{ $ingrediente->producto->marca }}</span>@endif</td>
+                    <td>{{ $ingrediente->producto->nombre }}</td>
                     <td>{{ \App\Soporte\Cantidad::paraMostrar($ingrediente->cantidad) }} {{ $ingrediente->producto->unidad->codigo }}</td>
                     <td><span class="semaforo {{ $ingrediente->producto->indicador() }}"></span> {{ $ingrediente->producto->stockParaMostrar() }}</td>
                 </tr>

@@ -162,15 +162,14 @@ CREATE TABLE categorias_producto (
     CONSTRAINT uq_categorias_producto_nombre UNIQUE (nombre)
 );
 
--- Maestro de materiales de cada comedor, con su saldo.
+-- Maestro de materiales de cada comedor, con su saldo. Genérico (sin marca):
+-- las marcas son sus códigos de barras (producto_codigos, v2.1).
 CREATE TABLE productos (
     id                BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     comedor_id        BIGINT UNSIGNED   NOT NULL,
     categoria_id      SMALLINT UNSIGNED NOT NULL,
     unidad_medida_id  TINYINT UNSIGNED  NOT NULL,
-    codigo_barras     VARCHAR(20)  NULL,
     nombre            VARCHAR(120) NOT NULL,
-    marca             VARCHAR(80)  NULL,
     stock_actual      DECIMAL(12,3) NOT NULL DEFAULT 0,
     stock_minimo      DECIMAL(12,3) NOT NULL DEFAULT 0,
     fecha_vencimiento DATE NULL,
@@ -178,8 +177,6 @@ CREATE TABLE productos (
     activo            BOOLEAN NOT NULL DEFAULT TRUE,
     created_at        TIMESTAMP NULL,
     updated_at        TIMESTAMP NULL,
-    -- Varios productos sin código (NULL) no chocan: un índice único admite varios NULL.
-    CONSTRAINT uq_productos_codigo UNIQUE (comedor_id, codigo_barras),
     CONSTRAINT fk_productos_comedor   FOREIGN KEY (comedor_id)       REFERENCES comedores (id),
     CONSTRAINT fk_productos_categoria FOREIGN KEY (categoria_id)     REFERENCES categorias_producto (id),
     CONSTRAINT fk_productos_unidad    FOREIGN KEY (unidad_medida_id) REFERENCES unidades_medida (id),
@@ -187,8 +184,25 @@ CREATE TABLE productos (
     CONSTRAINT ck_productos_stock_no_negativo CHECK (stock_actual >= 0),
     CONSTRAINT ck_productos_minimo_no_negativo CHECK (stock_minimo >= 0),
     INDEX ix_productos_listado (comedor_id, activo, nombre),
-    INDEX ix_productos_vencimiento (comedor_id, fecha_vencimiento),
-    INDEX idx_productos_codigo_barras (codigo_barras)  -- catálogo compartido entre comedores
+    INDEX ix_productos_vencimiento (comedor_id, fecha_vencimiento)
+);
+
+-- Códigos de barras de cada producto: una fila por marca o presentación (v2.1).
+CREATE TABLE producto_codigos (
+    id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    comedor_id    BIGINT UNSIGNED NOT NULL,
+    producto_id   BIGINT UNSIGNED NOT NULL,
+    codigo_barras VARCHAR(20)  NOT NULL,
+    marca         VARCHAR(80)  NULL,
+    descripcion   VARCHAR(150) NULL,
+    origen        ENUM('manual','open_food_facts','catalogo_coco') NOT NULL DEFAULT 'manual',
+    created_at    TIMESTAMP NULL,
+    updated_at    TIMESTAMP NULL,
+    -- Un código es de un solo producto dentro del comedor.
+    CONSTRAINT uq_producto_codigos UNIQUE (comedor_id, codigo_barras),
+    CONSTRAINT fk_producto_codigos_comedor  FOREIGN KEY (comedor_id)  REFERENCES comedores (id),
+    CONSTRAINT fk_producto_codigos_producto FOREIGN KEY (producto_id) REFERENCES productos (id),
+    INDEX idx_producto_codigos_codigo (codigo_barras)  -- catálogo compartido entre comedores
 );
 
 -- Caché de Open Food Facts (RNF-22). Global: los datos son públicos.
@@ -343,13 +357,16 @@ CREATE TABLE consumo_detalles (
     id                 BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     consumo_id         BIGINT UNSIGNED NOT NULL,
     producto_id        BIGINT UNSIGNED NOT NULL,
-    cantidad_teorica   DECIMAL(12,3) NULL,
+    -- "Usé otro" (RN-20, v2.2): ingrediente de la receta que este producto reemplazó.
+    reemplaza_producto_id BIGINT UNSIGNED NULL,
+    cantidad_teorica   DECIMAL(12,3) NULL,   -- NULL en reemplazos y agregados
     cantidad_real      DECIMAL(12,3) NOT NULL,
     cantidad_sin_stock DECIMAL(12,3) NOT NULL DEFAULT 0,
     created_at         TIMESTAMP NULL,
     CONSTRAINT uq_consumo_producto UNIQUE (consumo_id, producto_id),
     CONSTRAINT fk_detalles_consumo  FOREIGN KEY (consumo_id)  REFERENCES consumos (id),
     CONSTRAINT fk_detalles_producto FOREIGN KEY (producto_id) REFERENCES productos (id),
+    CONSTRAINT fk_detalles_reemplaza FOREIGN KEY (reemplaza_producto_id) REFERENCES productos (id),
     CONSTRAINT ck_detalles_cantidades CHECK (cantidad_real >= 0 AND cantidad_sin_stock >= 0 AND cantidad_sin_stock <= cantidad_real)
 );
 
@@ -362,6 +379,7 @@ CREATE TABLE movimientos_stock (
     cantidad           DECIMAL(12,3) NOT NULL COMMENT 'Positiva entra, negativa sale',
     saldo_resultante   DECIMAL(12,3) NOT NULL,
     fecha_vencimiento  DATE NULL,
+    marca              VARCHAR(80) NULL,  -- solo ingresos; informativa (v2.1)
     consumo_detalle_id BIGINT UNSIGNED NULL,
     usuario_id         BIGINT UNSIGNED NOT NULL,
     observacion        VARCHAR(255) NULL,

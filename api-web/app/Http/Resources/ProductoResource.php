@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Producto con su saldo y su semáforo (esquema "Producto" del contrato).
+ * Es genérico: las marcas vienen en "codigos" (una por código de barras).
  * Las cantidades salen como texto ("7.200") para no perder precisión.
  *
  * @mixin Producto
@@ -19,10 +20,11 @@ class ProductoResource extends JsonResource
         return [
             'id' => $this->id,
             'nombre' => $this->nombre,
-            'marca' => $this->marca,
             'categoria' => ['id' => $this->categoria->id, 'nombre' => $this->categoria->nombre],
             'unidad' => new UnidadMedidaResource($this->unidad),
-            'codigo_barras' => $this->codigo_barras,
+            'codigos' => ProductoCodigoResource::collection($this->codigos),
+            // "Gallo, Molinos": para mostrar debajo del nombre sin recorrer los códigos.
+            'marcas' => $this->marcas() ?: null,
             'stock_actual' => $this->stock_actual,
             'stock_minimo' => $this->stock_minimo,
             'fecha_vencimiento' => $this->fecha_vencimiento?->toDateString(),

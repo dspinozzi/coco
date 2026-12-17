@@ -22,7 +22,7 @@ class MovimientoStock extends Model
 
     protected $fillable = [
         'comedor_id', 'producto_id', 'tipo', 'cantidad', 'saldo_resultante',
-        'fecha_vencimiento', 'consumo_detalle_id', 'usuario_id', 'observacion',
+        'fecha_vencimiento', 'marca', 'consumo_detalle_id', 'usuario_id', 'observacion',
     ];
 
     protected function casts(): array

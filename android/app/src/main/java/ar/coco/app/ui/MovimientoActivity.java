@@ -1,5 +1,7 @@
 package ar.coco.app.ui;
 
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.MenuItem;
@@ -21,6 +23,7 @@ import ar.coco.app.api.Respuesta;
 import ar.coco.app.api.modelos.ErrorApi;
 import ar.coco.app.api.modelos.Movimiento;
 import ar.coco.app.api.modelos.PedidoMovimiento;
+import ar.coco.app.api.modelos.Producto;
 import ar.coco.app.util.Formato;
 import ar.coco.app.util.Preferencias;
 
@@ -44,6 +47,8 @@ public class MovimientoActivity extends AppCompatActivity {
     static final String EXTRA_NOMBRE = "nombre";
     static final String EXTRA_STOCK = "stock";
     static final String EXTRA_ENTERA = "entera";
+    /** Marca para precargar (por ejemplo, la del código recién escaneado). */
+    static final String EXTRA_MARCA = "marca";
 
     static final String INGRESO = "ingreso";
     static final String MERMA = "merma";
@@ -58,9 +63,26 @@ public class MovimientoActivity extends AppCompatActivity {
     private TextInputLayout campoObservacion;
     private TextInputEditText cantidad;
     private TextInputEditText vence;
+    private TextInputEditText marca;
     private TextInputEditText observacion;
     private Button botonGuardar;
     private ProgressBar cargando;
+
+    /**
+     * Arma el Intent para registrar un movimiento de un producto.
+     *
+     * @param marca marca para precargar en un ingreso (la del código escaneado), o null.
+     */
+    static Intent abrir(Context desde, String tipo, Producto producto, String marca) {
+        Intent movimiento = new Intent(desde, MovimientoActivity.class);
+        movimiento.putExtra(EXTRA_TIPO, tipo);
+        movimiento.putExtra(EXTRA_PRODUCTO_ID, producto.id);
+        movimiento.putExtra(EXTRA_NOMBRE, producto.nombre);
+        movimiento.putExtra(EXTRA_STOCK, Formato.cantidad(producto.stock_actual, producto.unidad.codigo));
+        movimiento.putExtra(EXTRA_ENTERA, producto.unidad.entera);
+        movimiento.putExtra(EXTRA_MARCA, marca);
+        return movimiento;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,6 +98,8 @@ public class MovimientoActivity extends AppCompatActivity {
         campoObservacion = findViewById(R.id.campoObservacion);
         cantidad = findViewById(R.id.cantidad);
         vence = findViewById(R.id.vence);
+        marca = findViewById(R.id.marca);
+        marca.setText(getIntent().getStringExtra(EXTRA_MARCA));
         observacion = findViewById(R.id.observacion);
         botonGuardar = findViewById(R.id.botonGuardar);
         cargando = findViewById(R.id.cargando);
@@ -100,6 +124,7 @@ public class MovimientoActivity extends AppCompatActivity {
         boolean esIngreso = INGRESO.equals(tipo);
         tipoIngreso.setVisibility(esIngreso ? View.VISIBLE : View.GONE);
         campoVence.setVisibility(esIngreso ? View.VISIBLE : View.GONE);
+        findViewById(R.id.campoMarca).setVisibility(esIngreso ? View.VISIBLE : View.GONE);
 
         if (AJUSTE.equals(tipo)) {
             titulo = getString(R.string.ajuste);
@@ -131,6 +156,8 @@ public class MovimientoActivity extends AppCompatActivity {
             pedido.tipo = tipoIngreso.getCheckedRadioButtonId() == R.id.tipoDonacion ? "donacion" : "compra";
             pedido.cantidad = Formato.paraApi(escrito);
             pedido.fecha_vencimiento = SelectorFecha.valor(vence);
+            String deQueMarca = IngresoActivity.texto(marca);
+            pedido.marca = deQueMarca.isEmpty() ? null : deQueMarca;
         } else if (AJUSTE.equals(tipo)) {
             pedido.tipo = "ajuste";
             pedido.cantidad_contada = Formato.paraApi(escrito);

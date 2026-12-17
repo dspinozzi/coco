@@ -27,6 +27,7 @@ enum Permiso: string
     case ExportarStock = 'exportar_stock';                   // CU-30
     case AltaProducto = 'alta_producto';                     // CU-18 (MENU: solo alta, sin stock inicial)
     case GestionarProductos = 'gestionar_productos';         // CU-18, CU-19
+    case UnirProductos = 'unir_productos';                   // CU-18 FA3 (duplicados)
     case RegistrarMovimientos = 'registrar_movimientos';     // CU-20
     case GestionarRecetas = 'gestionar_recetas';             // CU-01 (COCINA también, S-1)
     case ProgramarMenus = 'programar_menus';                 // CU-02
@@ -48,6 +49,7 @@ enum Permiso: string
             self::ConfigurarComedor,
             self::GestionarColaboradores,
             self::ConfirmarMenusViejos,
+            self::UnirProductos,
             self::EditarCategoriasGasto,
             self::ArchivarPostitAjeno => [CodigoRol::Admin],
 

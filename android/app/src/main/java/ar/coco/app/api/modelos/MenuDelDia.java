@@ -33,7 +33,6 @@ public class MenuDelDia {
     public static class Ingrediente {
         public long producto_id;
         public String producto;
-        public String marca;
         public String unidad;
         public boolean unidad_entera;
         public String cantidad_teorica;

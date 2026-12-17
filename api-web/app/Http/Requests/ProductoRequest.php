@@ -38,11 +38,14 @@ class ProductoRequest extends FormRequest
 
         return [
             'nombre' => [$obligatorio, 'string', 'max:120'],
-            'marca' => ['nullable', 'string', 'max:80'],
+            // Marca y código son del primer código de barras (solo en el alta):
+            // el producto es genérico. Después se agregan con "asociar código".
+            'marca' => $alta ? ['nullable', 'string', 'max:80'] : ['prohibited'],
+            'descripcion' => $alta ? ['nullable', 'string', 'max:150'] : ['prohibited'],
             'categoria_id' => [$obligatorio, 'integer', Rule::exists('categorias_producto', 'id')],
             'unidad_medida_id' => [$obligatorio, 'integer', Rule::exists('unidades_medida', 'id')],
             // Códigos EAN-8, UPC-A, EAN-13 o ITF-14: solo números, de 8 a 14.
-            'codigo_barras' => ['nullable', 'regex:/^[0-9]{8,14}$/'],
+            'codigo_barras' => $alta ? ['nullable', 'regex:/^[0-9]{8,14}$/'] : ['prohibited'],
             'stock_minimo' => [$obligatorio, 'numeric', 'min:0', 'decimal:0,3', 'max:999999999'],
             // El stock inicial solo existe en el alta; después cambia con movimientos.
             'stock_inicial' => $alta ? ['nullable', 'numeric', 'min:0', 'decimal:0,3', 'max:999999999'] : ['prohibited'],

@@ -67,8 +67,8 @@ class StockWebTest extends TestCase
             'unidad_medida_id' => UnidadMedida::where('codigo', 'kg')->value('id'),
             'stock_minimo' => '1',
         ];
-        $this->post("/comedores/{$comedor->id}/stock", $base + ['nombre' => 'Arroz largo fino', 'marca' => 'Gallo']);
-        $this->post("/comedores/{$comedor->id}/stock", $base + ['nombre' => 'Lentejas', 'marca' => 'Arcor']);
+        $this->post("/comedores/{$comedor->id}/stock", $base + ['nombre' => 'Arroz largo fino', 'marca' => 'Gallo', 'codigo_barras' => '7790070318992']);
+        $this->post("/comedores/{$comedor->id}/stock", $base + ['nombre' => 'Lentejas', 'marca' => 'Arcor', 'codigo_barras' => '7790580123456']);
         $this->post("/comedores/{$comedor->id}/stock", $base + ['nombre' => 'Fideos']);
 
         // La lista trae la tarjeta "resultados" que el JavaScript reemplaza.
@@ -81,7 +81,7 @@ class StockWebTest extends TestCase
             ->assertJsonCount(2)
             ->assertJsonPath('0.nombre', 'Arroz largo fino')
             ->assertJsonPath('1.nombre', 'Lentejas')
-            ->assertJsonPath('1.marca', 'Arcor');
+            ->assertJsonPath('1.marcas', 'Arcor');
         $this->getJson("/comedores/{$comedor->id}/stock/sugerencias?buscar=")->assertOk()->assertJsonCount(0);
 
         // Alguien de otro comedor no ve nada.

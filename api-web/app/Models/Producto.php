@@ -11,6 +11,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Producto del stock de un comedor (tabla productos).
  *
+ * Es GENÉRICO: "Arroz largo fino", sin marca. Las marcas y presentaciones
+ * son sus códigos de barras (relación codigos, tabla producto_codigos), así
+ * el mismo arroz de dos marcas suma un solo stock y la receta lo encuentra.
+ *
  * El saldo (stock_actual) NO se puede escribir desde afuera: no está en
  * $fillable. Solo lo cambia ServicioStock, junto con un movimiento y en la
  * misma transacción (RN-18). Así el saldo siempre coincide con la suma de
@@ -21,7 +25,7 @@ class Producto extends Model
     protected $table = 'productos';
 
     protected $fillable = [
-        'categoria_id', 'unidad_medida_id', 'codigo_barras', 'nombre', 'marca',
+        'categoria_id', 'unidad_medida_id', 'nombre',
         'stock_minimo', 'fecha_vencimiento', 'origen',
     ];
 
@@ -50,6 +54,18 @@ class Producto extends Model
     public function unidad(): BelongsTo
     {
         return $this->belongsTo(UnidadMedida::class, 'unidad_medida_id');
+    }
+
+    /** Códigos de barras (marcas y presentaciones) que se reconocen como este producto. */
+    public function codigos(): HasMany
+    {
+        return $this->hasMany(ProductoCodigo::class)->orderBy('id');
+    }
+
+    /** "Gallo, Molinos": marcas conocidas, para mostrar debajo del nombre. */
+    public function marcas(): string
+    {
+        return $this->codigos->pluck('marca')->filter()->unique()->implode(', ');
     }
 
     public function movimientos(): HasMany

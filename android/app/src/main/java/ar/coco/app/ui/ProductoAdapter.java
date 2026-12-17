@@ -54,7 +54,7 @@ class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Fila> {
     @Override
     public void onBindViewHolder(@NonNull Fila fila, int posicion) {
         Producto p = productos.get(posicion);
-        fila.nombre.setText(p.marca == null ? p.nombre : p.nombre + " – " + p.marca);
+        fila.nombre.setText(p.marcas == null ? p.nombre : p.nombre + " (" + p.marcas + ")");
 
         // Debajo del nombre: la categoría y, si corresponde, el aviso de vencimiento.
         String detalle = p.categoria.nombre;

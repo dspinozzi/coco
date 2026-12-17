@@ -129,7 +129,7 @@ public class SemanaActivity extends AppCompatActivity {
     }
 
     private static String estado(MenuResumen menu) {
-        if ("confirmado".equals(menu.estado)) return "Confirmado";
+        if ("confirmado".equals(menu.estado)) return "Cocinado · stock descontado";
         if ("no_realizado".equals(menu.estado)) return "No se cocinó";
         return menu.sin_confirmar ? "Sin confirmar" : "Programado";
     }

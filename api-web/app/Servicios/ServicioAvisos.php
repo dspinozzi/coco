@@ -8,6 +8,7 @@ use App\Enums\EstadoMenu;
 use App\Enums\TipoAviso;
 use App\Excepciones\ErrorDeNegocio;
 use App\Models\Comedor;
+use App\Models\Consumo;
 use App\Models\Membresia;
 use App\Models\MenuProgramado;
 use App\Models\Notificacion;
@@ -154,6 +155,57 @@ class ServicioAvisos
             'creada_por' => $autor->id,
         ]);
         $this->repartir($aviso, $this->destinatarios($menu->comedor, $tipo)->reject(fn ($id) => $id === $autor->id));
+    }
+
+    /**
+     * CU-06 (17/12): al confirmar se usó otro producto en lugar de un
+     * ingrediente, o se agregó uno que la receta no tenía. Se avisa a los
+     * mismos roles que un cambio de menú, porque cambia el stock que el
+     * planificador y el encargado de stock esperaban.
+     * Ej.: "Marta cocinó el Almuerzo del martes 16/03 (Pollo con arroz) con
+     * Carne en lugar de Pollo y agregó Cebolla."
+     */
+    public function avisarCambioDeIngredientes(MenuProgramado $menu, Consumo $consumo, Usuario $autor): void
+    {
+        $menu->loadMissing(['turno', 'receta', 'comedor']);
+        $consumo->loadMissing(['detalles.producto', 'detalles.reemplaza']);
+        $extras = $consumo->detalles->filter(fn ($d) => $d->esExtra());
+        if ($extras->isEmpty()) {
+            return;
+        }
+
+        $cuando = $menu->turno->nombre.' del '.self::dia($menu->fecha);
+        $reemplazos = $extras->filter(fn ($d) => $d->reemplaza_producto_id !== null)
+            ->map(fn ($d) => "{$d->producto->nombre} en lugar de {$d->reemplaza->nombre}")->values()->all();
+        $agregados = $extras->filter(fn ($d) => $d->reemplaza_producto_id === null)
+            ->map(fn ($d) => $d->producto->nombre)->values()->all();
+
+        $partes = [];
+        if ($reemplazos) {
+            $partes[] = 'con '.$this->enumerar($reemplazos);
+        }
+        if ($agregados) {
+            $partes[] = 'agregó '.$this->enumerar($agregados);
+        }
+
+        $aviso = Notificacion::create([
+            'comedor_id' => $menu->comedor_id,
+            'tipo' => TipoAviso::MenuCambiado,
+            'titulo' => "Cambio de ingredientes: {$cuando}",
+            'mensaje' => mb_substr("{$autor->nombreCompleto()} cocinó el {$cuando} ({$menu->receta->nombre}) "
+                .implode(' y ', $partes).'.', 0, 1000),
+            'menu_programado_id' => $menu->id,
+            'creada_por' => $autor->id,
+        ]);
+        $this->repartir($aviso, $this->destinatarios($menu->comedor, TipoAviso::MenuCambiado)->reject(fn ($id) => $id === $autor->id));
+    }
+
+    /** "A, B y C". */
+    private function enumerar(array $cosas): string
+    {
+        $ultima = array_pop($cosas);
+
+        return $cosas ? implode(', ', $cosas).' y '.$ultima : $ultima;
     }
 
     /** CU-08 paso 5: al confirmarse o marcarse No realizado, el aviso "sin confirmar" se cierra para todos. */

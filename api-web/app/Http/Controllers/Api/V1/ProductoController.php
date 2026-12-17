@@ -62,7 +62,7 @@ class ProductoController extends Controller
 
         $producto = $this->stock->crearProducto($comedor, $request->user(), $request->validated());
 
-        return (new ProductoResource($producto->load(['categoria', 'unidad', 'comedor'])))
+        return (new ProductoResource($producto->load(['categoria', 'unidad', 'comedor', 'codigos'])))
             ->response()->setStatusCode(201);
     }
 
@@ -70,7 +70,7 @@ class ProductoController extends Controller
     {
         Gate::authorize(Permiso::VerStock->value, $comedor);
 
-        return new ProductoResource($producto->load(['categoria', 'unidad', 'comedor']));
+        return new ProductoResource($producto->load(['categoria', 'unidad', 'comedor', 'codigos']));
     }
 
     public function update(ProductoRequest $request, Comedor $comedor, Producto $producto): ProductoResource
@@ -78,7 +78,7 @@ class ProductoController extends Controller
         Gate::authorize(Permiso::GestionarProductos->value, $comedor);
         $this->stock->actualizarProducto($producto, $request->validated());
 
-        return new ProductoResource($producto->load(['categoria', 'unidad', 'comedor']));
+        return new ProductoResource($producto->load(['categoria', 'unidad', 'comedor', 'codigos']));
     }
 
     public function destroy(Comedor $comedor, Producto $producto): Response

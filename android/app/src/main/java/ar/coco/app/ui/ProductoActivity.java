@@ -31,6 +31,8 @@ import ar.coco.app.util.Preferencias;
 public class ProductoActivity extends AppCompatActivity {
 
     static final String EXTRA_PRODUCTO_ID = "producto_id";
+    /** Marca del código escaneado: se precarga en el ingreso que se abra desde acá. */
+    static final String EXTRA_MARCA = "marca";
 
     private Preferencias preferencias;
     private long productoId;
@@ -103,9 +105,9 @@ public class ProductoActivity extends AppCompatActivity {
     private void mostrarProducto() {
         if (getSupportActionBar() != null) getSupportActionBar().setTitle(producto.nombre);
 
+        // El producto es genérico: debajo van las marcas conocidas (sus códigos de barras).
         String linea = producto.categoria.nombre;
-        if (producto.marca != null) linea = producto.marca + " · " + linea;
-        if (producto.codigo_barras != null) linea += " · código " + producto.codigo_barras;
+        if (producto.marcas != null) linea += " · " + producto.marcas;
         detalle.setText(linea);
 
         String unidad = producto.unidad.codigo;
@@ -149,6 +151,7 @@ public class ProductoActivity extends AppCompatActivity {
 
             String texto = Formato.fechaHora(m.fecha_hora) + " · " + m.usuario
                     + " · saldo " + Formato.cantidad(m.saldo_resultante);
+            if (m.marca != null) texto += " · " + m.marca;
             if (m.observacion != null) texto += "\n" + m.observacion;
             ((TextView) fila.findViewById(R.id.detalle)).setText(texto);
 
@@ -158,14 +161,7 @@ public class ProductoActivity extends AppCompatActivity {
 
     private void registrar(String tipo) {
         if (producto == null) return; // todavía no cargó
-        Intent movimiento = new Intent(this, MovimientoActivity.class);
-        movimiento.putExtra(MovimientoActivity.EXTRA_TIPO, tipo);
-        movimiento.putExtra(MovimientoActivity.EXTRA_PRODUCTO_ID, producto.id);
-        movimiento.putExtra(MovimientoActivity.EXTRA_NOMBRE, producto.nombre);
-        movimiento.putExtra(MovimientoActivity.EXTRA_STOCK,
-                Formato.cantidad(producto.stock_actual, producto.unidad.codigo));
-        movimiento.putExtra(MovimientoActivity.EXTRA_ENTERA, producto.unidad.entera);
-        startActivity(movimiento);
+        startActivity(MovimientoActivity.abrir(this, tipo, producto, getIntent().getStringExtra(EXTRA_MARCA)));
     }
 
     @Override

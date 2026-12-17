@@ -5,6 +5,7 @@
     nombre, la marca y la categoría sugeridos (CU-19 paso 5).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
@@ -34,7 +35,8 @@
                 android:id="@+id/campoNombre"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/nombre">
+                android:hint="@string/nombre"
+                app:helperText="@string/nombre_sin_marca">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/nombre"

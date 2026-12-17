@@ -383,6 +383,46 @@ paths:
       summary: Buscar por código de barras – comedor y luego Open Food Facts (CU-19)
       responses:
         '200': { description: Resultado del escaneo, content: { application/json: { schema: { $ref: '#/components/schemas/ResultadoEscaneo' } } } }
+  /comedores/{comedor}/productos/{producto}/codigos:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { $ref: '#/components/parameters/producto' } ]
+    post:
+      tags: [Stock]
+      summary: Asociar un código de barras (otra marca) al producto (CU-19 FA4, CU-18 FA4) – ADMIN, STOCK, MENU
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [codigo_barras]
+              properties:
+                codigo_barras: { type: string, pattern: '^[0-9]{8,14}$' }
+                marca: { type: [string, 'null'], maxLength: 80 }
+                descripcion: { type: [string, 'null'], maxLength: 150 }
+                origen: { type: string, enum: [manual, open_food_facts, catalogo_coco] }
+      responses:
+        '201': { description: Asociado, content: { application/json: { schema: { $ref: '#/components/schemas/ProductoCodigo' } } } }
+        '409': { description: El código ya es de otro producto del comedor, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /comedores/{comedor}/productos/{producto}/codigos/{codigo}:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { $ref: '#/components/parameters/producto' }, { name: codigo, in: path, required: true, schema: { type: integer }, description: 'id del código' } ]
+    delete:
+      tags: [Stock]
+      summary: Quitar un código del producto (CU-18 FA4) – ADMIN, STOCK. El stock no cambia
+      responses:
+        '204': { description: Quitado }
+  /comedores/{comedor}/productos/{producto}/union:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { $ref: '#/components/parameters/producto' } ]
+    post:
+      tags: [Stock]
+      summary: Unir este producto (duplicado) con otro (CU-18 FA5) – solo ADMIN
+      description: Pasan el stock, el vencimiento, los códigos y las recetas al producto `destino_id`; este queda dado de baja. Misma unidad.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [destino_id], properties: { destino_id: { type: integer } } } } }
+      responses:
+        '200': { description: El producto que queda, content: { application/json: { schema: { $ref: '#/components/schemas/Producto' } } } }
+        '422': { description: 'mismo_producto, producto_inactivo o unidades_distintas', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /comedores/{comedor}/productos/{producto}/movimientos:
     parameters: [ { $ref: '#/components/parameters/comedor' }, { $ref: '#/components/parameters/producto' } ]
     get:
@@ -994,10 +1034,11 @@ components:
       required: [nombre, categoria_id, unidad_medida_id, stock_minimo]
       properties:
         nombre: { type: string, maxLength: 120 }
-        marca: { type: [string, 'null'], maxLength: 80 }
+        marca: { type: [string, 'null'], maxLength: 80, description: 'Solo en el alta: marca del código de barras (el producto es genérico)' }
+        descripcion: { type: [string, 'null'], maxLength: 150, description: 'Solo en el alta: nombre del envase, para el código' }
         categoria_id: { type: integer }
         unidad_medida_id: { type: integer, description: 'No se puede cambiar si el producto ya tiene movimientos' }
-        codigo_barras: { type: [string, 'null'], maxLength: 20 }
+        codigo_barras: { type: [string, 'null'], maxLength: 20, description: 'Solo en el alta: queda como primer código del producto. Después se usa /codigos' }
         stock_minimo: { $ref: '#/components/schemas/Decimal' }
         stock_inicial: { $ref: '#/components/schemas/Decimal' }
         fecha_vencimiento: { type: [string, 'null'], format: date }
@@ -1006,17 +1047,25 @@ components:
       type: object
       properties:
         id: { type: integer }
-        nombre: { type: string }
-        marca: { type: [string, 'null'] }
+        nombre: { type: string, description: 'Genérico, sin marca (RN-21)' }
         categoria: { $ref: '#/components/schemas/Opcion' }
         unidad: { $ref: '#/components/schemas/UnidadMedida' }
-        codigo_barras: { type: [string, 'null'] }
+        codigos: { type: array, items: { $ref: '#/components/schemas/ProductoCodigo' } }
+        marcas: { type: [string, 'null'], examples: ['Gallo, Molinos Ala'], description: 'Marcas de sus códigos, para mostrar' }
         stock_actual: { $ref: '#/components/schemas/Decimal' }
         stock_minimo: { $ref: '#/components/schemas/Decimal' }
         fecha_vencimiento: { type: [string, 'null'], format: date }
         indicador: { type: string, enum: [normal, bajo, sin_stock] }
         por_vencer: { type: boolean }
         activo: { type: boolean, description: 'false si se dio de baja (se sigue pudiendo ver con su historial)' }
+    ProductoCodigo:
+      type: object
+      description: Un código de barras del producto (una marca o presentación)
+      properties:
+        id: { type: integer }
+        codigo_barras: { type: string }
+        marca: { type: [string, 'null'] }
+        descripcion: { type: [string, 'null'] }
     PaginaProductos:
       type: object
       properties:
@@ -1024,11 +1073,13 @@ components:
         meta: { $ref: '#/components/schemas/Paginacion' }
     ResultadoEscaneo:
       type: object
-      description: Resultado de CU-19. Si `encontrado_en` es `comedor`, viene `producto`; si es `catalogo_coco` (otro comedor ya cargó el código) u `open_food_facts`, viene `sugerencia`.
+      description: Resultado de CU-19. Si `encontrado_en` es `comedor`, vienen `producto` y la `marca` del código; si no, `parecidos` y, si es `catalogo_coco` (otro comedor ya cargó el código) u `open_food_facts`, viene `sugerencia`.
       properties:
         codigo_barras: { type: string }
         encontrado_en: { type: string, enum: [comedor, catalogo_coco, open_food_facts, ninguno] }
         producto: { oneOf: [ { $ref: '#/components/schemas/Producto' }, { type: 'null' } ] }
+        marca: { type: [string, 'null'], description: 'Marca del código, si es del comedor' }
+        parecidos: { type: array, items: { $ref: '#/components/schemas/Producto' }, description: 'Si no es del comedor: productos con nombre parecido al sugerido, para "¿Qué producto es?" (CU-19 FA4)' }
         sugerencia:
           oneOf:
             - type: 'null'
@@ -1049,6 +1100,7 @@ components:
         cantidad: { $ref: '#/components/schemas/Decimal', description: 'Positiva. En ajuste no se usa: se envía cantidad_contada' }
         cantidad_contada: { $ref: '#/components/schemas/Decimal' }
         fecha_vencimiento: { type: [string, 'null'], format: date }
+        marca: { type: [string, 'null'], maxLength: 80, description: 'Solo ingresos (RN-21)' }
         observacion: { type: [string, 'null'], maxLength: 255, description: 'Obligatoria en ajuste y merma' }
     Movimiento:
       type: object
@@ -1058,6 +1110,7 @@ components:
         cantidad: { $ref: '#/components/schemas/Decimal' }
         saldo_resultante: { $ref: '#/components/schemas/Decimal' }
         fecha_vencimiento: { type: [string, 'null'], format: date, description: 'Vencimiento informado en un ingreso' }
+        marca: { type: [string, 'null'] }
         usuario: { type: string }
         observacion: { type: [string, 'null'] }
         menu: { type: [string, 'null'], description: 'Si fue un consumo: "Arroz con pollo – Almuerzo 16/12"' }
@@ -1177,14 +1230,21 @@ components:
         porciones_reales: { type: integer, minimum: 1 }
         motivo: { type: [string, 'null'], maxLength: 255, description: 'Nota opcional (RN-08: bajar cantidades no pide motivo)' }
         confirmar_sin_stock: { type: boolean, default: false, description: 'true = "Confirmar igual" de CU-04 E1' }
+        guardar_como_receta: { type: [string, 'null'], maxLength: 120, description: 'Si viene, lo cocinado queda además como receta nueva con este nombre (CU-04 FA7). Nombre repetido = 422 y no se confirma nada' }
         lineas:
           type: array
           minItems: 1
           items:
             type: object
             required: [producto_id, cantidad_real]
-            description: 'Solo productos de la receta; cantidad_real entre 0 y la teórica (RN-20). Para usar más, se suben porciones_reales'
-            properties: { producto_id: { type: integer }, cantidad_real: { $ref: '#/components/schemas/Decimal' } }
+            description: >-
+              Ingredientes de la receta: cantidad_real entre 0 y la teórica (RN-20); para usar más, se suben
+              porciones_reales. Otros productos activos del comedor (17/12): con reemplaza_producto_id = un
+              ingrediente de la receta es "Usé otro"; sin él, un agregado. En ambos, cantidad_real > 0
+            properties:
+              producto_id: { type: integer }
+              cantidad_real: { $ref: '#/components/schemas/Decimal' }
+              reemplaza_producto_id: { type: [integer, 'null'], description: 'Ingrediente de la receta que este producto reemplazó ese día' }
     Consumo:
       type: object
       properties:
@@ -1199,14 +1259,23 @@ components:
           items:
             type: object
             properties:
+              producto_id: { type: integer }
               producto: { type: string }
               unidad: { type: string }
-              cantidad_teorica: { oneOf: [ { $ref: '#/components/schemas/Decimal' }, { type: 'null' } ] }
+              reemplaza_producto_id: { type: [integer, 'null'] }
+              reemplaza: { type: [string, 'null'], description: 'Nombre del ingrediente reemplazado ("Usé otro")' }
+              agregado: { type: boolean, description: 'true si la receta no tenía este producto y no reemplaza a otro' }
+              cantidad_teorica: { oneOf: [ { $ref: '#/components/schemas/Decimal' }, { type: 'null' } ], description: 'null en reemplazos y agregados' }
               cantidad_real: { $ref: '#/components/schemas/Decimal' }
               cantidad_descontada: { $ref: '#/components/schemas/Decimal' }
               cantidad_sin_stock: { $ref: '#/components/schemas/Decimal' }
               stock_resultante: { $ref: '#/components/schemas/Decimal' }
         avisos_generados: { type: array, items: { type: string }, examples: [ [stock_bajo, sin_stock, menu_cambiado] ] }
+        receta_nueva:
+          description: 'La receta creada con guardar_como_receta (o null)'
+          oneOf:
+            - { type: 'null' }
+            - { type: object, properties: { id: { type: integer }, nombre: { type: string } } }
     CancelacionEntrada:
       type: object
       required: [menu_id, alcance]

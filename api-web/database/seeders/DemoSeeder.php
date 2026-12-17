@@ -131,7 +131,7 @@ class DemoSeeder extends Seeder
 
         $productos = [
             // nombre, marca, categoría, unidad, mínimo, inicial, vencimiento, código
-            ['Arroz largo fino', 'Gallo', 'Almacén', 'kg', '10', '25', null, null],
+            ['Arroz largo fino', 'Gallo', 'Almacén', 'kg', '10', '25', null, '7790070318992'],
             ['Fideos tirabuzón', null, 'Almacén', 'kg', '10', '8', null, null],
             ['Lentejas', null, 'Almacén', 'kg', '2', '3', null, null],
             ['Leche entera', 'La Serenísima', 'Lácteos', 'l', '20', '24', now()->addDays(5)->toDateString(), null],
@@ -156,7 +156,9 @@ class DemoSeeder extends Seeder
 
         // Algunos movimientos más, para que el historial tenga de todo.
         $arroz = $comedor->productos()->where('nombre', 'Arroz largo fino')->first();
-        $stock->registrarMovimiento($arroz, $carlos, TipoMovimiento::Donacion, ['cantidad' => '10', 'observacion' => 'Donación de la parroquia']);
+        // Otra marca del mismo arroz: un código más, el stock sigue siendo uno solo.
+        $stock->asociarCodigo($arroz, '7790580120083', 'Molinos Ala', null);
+        $stock->registrarMovimiento($arroz, $carlos, TipoMovimiento::Donacion, ['cantidad' => '10', 'marca' => 'Molinos Ala', 'observacion' => 'Donación de la parroquia']);
         $stock->registrarMovimiento($arroz, $carlos, TipoMovimiento::Merma, ['cantidad' => '1.5', 'observacion' => 'Bolsa rota']);
         $stock->registrarMovimiento($arroz, $carlos, TipoMovimiento::Ajuste, ['cantidad_contada' => '33', 'observacion' => 'Conteo mensual']);
     }

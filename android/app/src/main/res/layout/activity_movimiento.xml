@@ -81,6 +81,22 @@
                     android:inputType="date" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- Marca opcional del ingreso: queda en el historial, el stock es uno solo. -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/campoMarca"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="@string/marca_opcional">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/marca"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapWords"
+                    android:maxLength="80" />
+            </com.google.android.material.textfield.TextInputLayout>
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/campoObservacion"
                 android:layout_width="match_parent"

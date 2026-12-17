@@ -8,6 +8,8 @@ public class Movimiento {
     public String cantidad;
     public String saldo_resultante;
     public String fecha_vencimiento;
+    /** Marca del ingreso, si se cargó. */
+    public String marca;
     public String usuario;
     public String observacion;
     public String fecha_hora;

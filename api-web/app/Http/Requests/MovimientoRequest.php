@@ -37,6 +37,8 @@ class MovimientoRequest extends FormRequest
             'cantidad' => ['exclude_if:tipo,ajuste', 'required', 'numeric', 'gt:0', 'decimal:0,3', 'max:999999999'],
             'cantidad_contada' => ['exclude_unless:tipo,ajuste', 'required', 'numeric', 'min:0', 'decimal:0,3', 'max:999999999'],
             'fecha_vencimiento' => ['exclude_unless:tipo,compra,donacion', 'nullable', 'date'],
+            // Marca opcional del ingreso: el stock es uno solo, pero queda en el historial.
+            'marca' => ['exclude_unless:tipo,compra,donacion', 'nullable', 'string', 'max:80'],
             'observacion' => ['required_if:tipo,ajuste,merma', 'nullable', 'string', 'max:255'],
         ];
     }

@@ -34,6 +34,7 @@ use App\Http\Controllers\Api\V1\MenuController;
 use App\Http\Controllers\Api\V1\MiembroController;
 use App\Http\Controllers\Api\V1\MovimientoController;
 use App\Http\Controllers\Api\V1\PerfilController;
+use App\Http\Controllers\Api\V1\ProductoCodigoController;
 use App\Http\Controllers\Api\V1\ProductoController;
 use App\Http\Controllers\Api\V1\ProgramacionController;
 use App\Http\Controllers\Api\V1\RecetaController;
@@ -95,6 +96,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('/productos/{producto}', [ProductoController::class, 'show'])->name('productos.show');
             Route::patch('/productos/{producto}', [ProductoController::class, 'update'])->name('productos.update');
             Route::delete('/productos/{producto}', [ProductoController::class, 'destroy'])->name('productos.destroy');
+            Route::post('/productos/{producto}/codigos', [ProductoCodigoController::class, 'store'])->name('productos.codigos.store');
+            Route::delete('/productos/{producto}/codigos/{codigo}', [ProductoCodigoController::class, 'destroy'])->name('productos.codigos.destroy');
+            Route::post('/productos/{producto}/union', [ProductoCodigoController::class, 'unir'])->name('productos.union');
             // CU-19: solo números, de 8 a 14 (EAN-8, UPC, EAN-13, ITF-14).
             Route::get('/escaneos/{codigoBarras}', EscaneoController::class)
                 ->where('codigoBarras', '[0-9]{8,14}')->name('escaneos.show');

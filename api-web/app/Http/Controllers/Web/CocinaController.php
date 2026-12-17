@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Autorizacion\Permiso;
 use App\Enums\EstadoMenu;
+use App\Excepciones\ErrorDeNegocio;
 use App\Http\Controllers\Controller;
 use App\Models\Comedor;
 use App\Models\MenuProgramado;
@@ -12,6 +13,7 @@ use App\Soporte\Cantidad;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -62,6 +64,12 @@ class CocinaController extends Controller
      *  - "Confirmar": graba (paso 8).
      * La clave de idempotencia nace al abrir la pantalla y viaja oculta: si
      * se envía dos veces (doble clic, recargar), se descuenta una sola vez.
+     *
+     * Cambios al cocinar (RN-20, 17/12): en cada ingrediente, "Usé otro"
+     * (otros[ingrediente][producto_id|cantidad]); abajo, productos agregados
+     * (agregados[n][producto_id|cantidad]); y en el resumen, la casilla
+     * "Guardar como receta nueva". Todo se arma sin JavaScript: la pantalla
+     * se vuelve a dibujar con lo elegido y una fila vacía más para agregar.
      */
     public function confirmar(Request $request, Comedor $comedor, MenuProgramado $menu): View|RedirectResponse
     {
@@ -79,6 +87,14 @@ class CocinaController extends Controller
             'reales' => ['array'],
             'reales.*' => ['nullable', 'string', 'max:20'],
             'teoricas_previas' => ['array'],
+            'otros' => ['array'],
+            'otros.*.producto_id' => ['nullable', 'integer'],
+            'otros.*.cantidad' => ['nullable', 'string', 'max:20'],
+            'agregados' => ['array', 'max:30'],
+            'agregados.*.producto_id' => ['nullable', 'integer'],
+            'agregados.*.cantidad' => ['nullable', 'string', 'max:20'],
+            'guardar_receta' => ['sometimes', 'boolean'],
+            'nombre_receta' => ['nullable', 'string', 'max:120'],
             'confirmar_sin_stock' => ['sometimes', 'boolean'],
             'accion' => ['required', Rule::in(['recalcular', 'resumen', 'confirmar'])],
         ]);
@@ -88,6 +104,7 @@ class CocinaController extends Controller
 
         // Paso 3: las líneas que la persona no tocó siguen a la teórica nueva.
         $reales = [];
+        $tocadas = [];
         $errores = [];
         foreach ($lineas as $id => $linea) {
             $escrito = $datos['reales'][$id] ?? null;
@@ -97,6 +114,7 @@ class CocinaController extends Controller
 
                 continue;
             }
+            $tocadas[$id] = true;
             try {
                 $reales[$id] = Cantidad::aMilesimas($escrito);
             } catch (\InvalidArgumentException) {
@@ -110,21 +128,77 @@ class CocinaController extends Controller
             }
         }
 
+        // Los productos que se pueden usar "en lugar de" o agregar: los
+        // activos del comedor que la receta no tiene.
+        $candidatos = $comedor->productos()->activos()->with('unidad')
+            ->whereNotIn('id', array_keys($lineas))->orderBy('nombre')->get()->keyBy('id');
+
+        // "Usé otro": si se elige otro producto y la cantidad del ingrediente
+        // no se tocó, se entiende que se reemplazó todo (queda en 0).
+        $extras = [];
+        $otros = [];
+        foreach ($lineas as $id => $linea) {
+            $otros[$id] = $this->leerExtra($datos['otros'][$id] ?? [], $candidatos, $extras, "otros.$id", $errores);
+            if ($otros[$id]['producto_id'] !== null && ! isset($errores["otros.$id"])) {
+                $extras[$otros[$id]['producto_id']] = ['real' => $otros[$id]['real'], 'reemplaza' => $id];
+                if (! isset($tocadas[$id])) {
+                    $reales[$id] = 0;
+                }
+            }
+        }
+
+        // Agregados: se ignoran las filas vacías y se suma una vacía al final.
+        $agregados = [];
+        foreach (array_values($datos['agregados'] ?? []) as $n => $fila) {
+            $agregado = $this->leerExtra($fila, $candidatos, $extras, "agregados.$n", $errores);
+            if ($agregado['producto_id'] === null && $agregado['cantidad'] === '') {
+                continue;
+            }
+            $agregados[] = $agregado;
+            if (! isset($errores["agregados.$n"]) && $agregado['producto_id'] !== null) {
+                $extras[$agregado['producto_id']] = ['real' => $agregado['real'], 'reemplaza' => null];
+            }
+        }
+        // Los errores de agregados se reindexan junto con las filas que quedaron.
+        $agregados[] = ['producto_id' => null, 'cantidad' => '', 'real' => 0];
+
         $accion = $datos['accion'] ?? 'editar';
         if ($errores !== [] && $accion !== 'recalcular') {
             $accion = 'editar';
         }
 
-        if ($accion === 'confirmar') {
-            [, $nuevo] = $this->cocina->confirmar($menu, $request->user(), [
-                'clave_idempotencia' => $datos['clave_idempotencia'],
-                'porciones_reales' => $porciones,
-                'confirmar_sin_stock' => (bool) ($datos['confirmar_sin_stock'] ?? false),
-                'lineas' => collect($reales)->map(fn ($r, $id) => ['producto_id' => $id, 'cantidad_real' => Cantidad::aTexto($r)])->values()->all(),
-            ], $puedeViejos);
+        $guardar = (bool) ($datos['guardar_receta'] ?? false);
+        $nombreReceta = trim($datos['nombre_receta'] ?? '') ?: $this->nombreSugerido($menu->receta->nombre, $lineas, $extras, $candidatos);
 
-            return redirect()->route('comedores.cocina.hoy', [$comedor, 'fecha' => $menu->fecha->toDateString()])
-                ->with('estado', $nuevo ? 'Menú confirmado. Se descontó el stock.' : 'Ese menú ya estaba confirmado.');
+        if ($accion === 'confirmar') {
+            $pedidoLineas = collect($reales)->map(fn ($r, $id) => ['producto_id' => $id, 'cantidad_real' => Cantidad::aTexto($r)])->values()->all();
+            foreach ($extras as $id => $extra) {
+                $pedidoLineas[] = ['producto_id' => $id, 'cantidad_real' => Cantidad::aTexto($extra['real']), 'reemplaza_producto_id' => $extra['reemplaza']];
+            }
+            try {
+                [$consumo, $nuevo] = $this->cocina->confirmar($menu, $request->user(), [
+                    'clave_idempotencia' => $datos['clave_idempotencia'],
+                    'porciones_reales' => $porciones,
+                    'confirmar_sin_stock' => (bool) ($datos['confirmar_sin_stock'] ?? false),
+                    'guardar_como_receta' => $guardar ? $nombreReceta : null,
+                    'lineas' => $pedidoLineas,
+                ], $puedeViejos);
+            } catch (ErrorDeNegocio $e) {
+                // Se vuelve al resumen con todo lo escrito (por ejemplo, si
+                // el nombre de la receta nueva ya existe).
+                $errores[$e->campo === 'nombre' ? 'nombre_receta' : 'general'] = $e->getMessage();
+                $accion = 'resumen';
+            }
+
+            if ($accion === 'confirmar') {
+                $mensaje = $nuevo ? 'Menú cocinado. Se descontó el stock.' : 'Ese menú ya estaba cocinado y con el stock descontado.';
+                if ($nuevo && $consumo->relationLoaded('recetaNueva') && $consumo->recetaNueva) {
+                    $mensaje .= " Se guardó la receta \"{$consumo->recetaNueva->nombre}\".";
+                }
+
+                return redirect()->route('comedores.cocina.hoy', [$comedor, 'fecha' => $menu->fecha->toDateString()])
+                    ->with('estado', $mensaje);
+            }
         }
 
         return view('cocina.confirmar', [
@@ -134,9 +208,80 @@ class CocinaController extends Controller
             'porciones' => $porciones,
             'lineas' => $lineas,
             'reales' => $reales,
+            'candidatos' => $candidatos,
+            'otros' => $otros,
+            'agregados' => $agregados,
+            'extras' => $extras,
+            'guardar' => $guardar,
+            'nombreReceta' => $nombreReceta,
             'resumen' => $accion === 'resumen',
             'errores' => $errores,
         ]);
+    }
+
+    /**
+     * Lee una fila de "Usé otro" o de "Agregar": producto elegido de la lista
+     * y cantidad mayor que 0. Deja el error en $errores[$clave] si hace falta.
+     *
+     * @param  array<int, array{real: int, reemplaza: ?int}>  $extras  los ya elegidos (para no repetir)
+     * @return array{producto_id: ?int, cantidad: string, real: int}
+     */
+    private function leerExtra(array $fila, Collection $candidatos, array $extras, string $clave, array &$errores): array
+    {
+        $id = (int) ($fila['producto_id'] ?? 0) ?: null;
+        $texto = trim((string) ($fila['cantidad'] ?? ''));
+        $resultado = ['producto_id' => $id, 'cantidad' => $texto, 'real' => 0];
+        if ($id === null) {
+            if ($texto !== '') {
+                $errores[$clave] = 'Elegí el producto.';
+            }
+
+            return $resultado;
+        }
+        if (! $candidatos->has($id)) {
+            $errores[$clave] = 'Elegí un producto de la lista.';
+
+            return $resultado;
+        }
+        if (isset($extras[$id])) {
+            $errores[$clave] = "{$candidatos[$id]->nombre} ya está elegido en otra fila.";
+
+            return $resultado;
+        }
+        try {
+            $resultado['real'] = Cantidad::aMilesimas($texto === '' ? '0' : $texto);
+        } catch (\InvalidArgumentException) {
+            $errores[$clave] = 'Escribí un número.';
+
+            return $resultado;
+        }
+        if ($resultado['real'] <= 0) {
+            $errores[$clave] = "Escribí cuánto se usó de {$candidatos[$id]->nombre}.";
+        }
+
+        return $resultado;
+    }
+
+    /**
+     * Nombre propuesto para "Guardar como receta nueva": si se reemplazó un
+     * ingrediente que aparece en el nombre, se cambia por el nuevo ("Arroz
+     * con pollo" → "Arroz con carne"); si no, "(variante)".
+     */
+    private function nombreSugerido(string $nombre, array $lineas, array $extras, Collection $candidatos): string
+    {
+        foreach ($extras as $id => $extra) {
+            if ($extra['reemplaza'] === null) {
+                continue;
+            }
+            $viejo = $lineas[$extra['reemplaza']]['producto']->nombre;
+            $nuevo = mb_strtolower($candidatos[$id]->nombre);
+            $cambiado = preg_replace('/\b'.preg_quote(mb_strtolower($viejo), '/').'\b/iu', $nuevo, $nombre, 1, $veces);
+            if ($veces > 0) {
+                return $cambiado;
+            }
+        }
+
+        return "{$nombre} (variante)";
     }
 
     /** CU-04 FA2: elegir otra receta y escribir el motivo. */
