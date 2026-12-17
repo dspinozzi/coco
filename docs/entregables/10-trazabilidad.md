@@ -30,5 +30,14 @@ el comedor; una ruta sin verbo agrupa el listado y el alta/edición. RF-32 y
 RF-33 (Google y push) quedan para el final del plan. En la Etapa 7 ya tienen su
 endpoint y su caso de prueba: RF-32 (CP-ACC-09) y RF-33 (CP-NOT-04).
 
+**Estado en la Etapa 7:** la columna *Estado* la completa
+`anexos/generar-resultado-pruebas.py` con el resultado de las pruebas
+([09-resultado-pruebas.md](09-resultado-pruebas.md)):
+
+- **Implementado y probado**: todos sus casos de prueba pasaron.
+- **Implementado, falta prueba manual**: las pruebas automáticas pasaron y
+  queda una parte que se prueba a mano en la computadora o el celular.
+- **Implementado, con fallas**: algún caso falló (hoy ninguno).
+
 La correspondencia completa Clase ↔ Tabla (capítulo 10 de MyCoHelp) está en
 el diagrama de clases, y la de CU ↔ RF, en el catálogo de casos de uso.
