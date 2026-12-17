@@ -39,7 +39,8 @@ enum Permiso: string
     case CorregirGastosAjenos = 'corregir_gastos_ajenos';    // CU-27 FA3 (los de otra persona)
     case VerAvisos = 'ver_avisos';                           // CU-23, CU-25
     case EnviarAvisos = 'enviar_avisos';                     // CU-24, CU-26
-    case ArchivarPostitAjeno = 'archivar_postit_ajeno';      // CU-26
+    case PegarPostits = 'pegar_postits';                     // CU-26 (todos menos Solo lectura)
+    case ArchivarPostitAjeno = 'archivar_postit_ajeno';      // CU-26 FA1 (el de otra persona)
 
     /** @return array<CodigoRol> Roles que permiten la acción. */
     public function roles(): array
@@ -66,7 +67,7 @@ enum Permiso: string
             self::ProgramarMenus => [CodigoRol::Admin, CodigoRol::Menu],
             self::ConfirmarMenus => [CodigoRol::Admin, CodigoRol::Menu, CodigoRol::Cocina],
             self::GestionarGastos => [CodigoRol::Admin, CodigoRol::Gastos],
-            self::EnviarAvisos => array_values(array_filter($todos, fn ($r) => $r !== CodigoRol::Lectura)),
+            self::EnviarAvisos, self::PegarPostits => array_values(array_filter($todos, fn ($r) => $r !== CodigoRol::Lectura)),
         };
     }
 }

@@ -728,7 +728,12 @@ paths:
     parameters: [ { $ref: '#/components/parameters/comedor' } ]
     get:
       tags: [Post-its]
-      summary: Tablero vigente (CU-26)
+      summary: Tablero vigente (CU-26) – todos los miembros
+      description: |
+        No archivados y sin vencer ("mostrar hasta" vacío o de hoy en
+        adelante), del más nuevo al más viejo, hasta 100. Cada persona ve los
+        que son para todos, para alguno de sus roles o escritos por ella; el
+        ADMIN ve todos.
       responses:
         '200': { description: Post-its, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Postit' } } } } } } }
     post:
@@ -748,11 +753,14 @@ paths:
                 vence_el: { type: [string, 'null'], format: date }
       responses:
         '201': { description: Pegado, content: { application/json: { schema: { $ref: '#/components/schemas/Postit' } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '422': { description: 'Texto vacío o de más de 300 caracteres, color inválido o "mostrar hasta" pasado (codigo vence_en_el_pasado)', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /comedores/{comedor}/postits/{postit}:
     parameters: [ { $ref: '#/components/parameters/comedor' }, { name: postit, in: path, required: true, schema: { type: integer } } ]
     delete:
       tags: [Post-its]
       summary: Sacar del tablero (archivar; autor o ADMIN)
+      description: Guarda quién y cuándo; no borra la fila. Si ya estaba archivado no hace nada (también 204).
       responses:
         '204': { description: Archivado }
         '403': { $ref: '#/components/responses/SinPermiso' }
@@ -1345,6 +1353,7 @@ components:
         color: { type: string }
         autor: { type: string }
         rol_destino: { oneOf: [ { $ref: '#/components/schemas/CodigoRol' }, { type: 'null' } ] }
+        rol_destino_nombre: { type: [string, 'null'], description: 'Nombre para mostrar ("Cocinero")' }
         vence_el: { type: [string, 'null'], format: date }
         puedo_archivar: { type: boolean }
         fecha_hora: { type: string, format: date-time }

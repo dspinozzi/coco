@@ -21,6 +21,8 @@ import ar.coco.app.api.modelos.RecetaResumen;
 import ar.coco.app.api.modelos.Turno;
 import ar.coco.app.api.modelos.Movimiento;
 import ar.coco.app.api.modelos.PedidoMovimiento;
+import ar.coco.app.api.modelos.PedidoPostit;
+import ar.coco.app.api.modelos.Postit;
 import ar.coco.app.api.modelos.PedidoProducto;
 import ar.coco.app.api.modelos.PedidoSesion;
 import ar.coco.app.api.modelos.Producto;
@@ -167,4 +169,16 @@ public interface ApiCoco {
     Call<Gasto.Guardado> registrarGasto(@Path("comedor") long comedor,
                                         @PartMap Map<String, RequestBody> datos,
                                         @Part MultipartBody.Part foto);
+
+    // ------------------------------------------------------------ Post-its (CU-26)
+
+    @GET("comedores/{comedor}/postits")
+    Call<Lista<Postit>> postits(@Path("comedor") long comedor);
+
+    @POST("comedores/{comedor}/postits")
+    Call<Postit> pegarPostit(@Path("comedor") long comedor, @Body PedidoPostit pedido);
+
+    /** "Sacar del tablero": el servidor lo archiva, no lo borra. */
+    @DELETE("comedores/{comedor}/postits/{postit}")
+    Call<Void> sacarPostit(@Path("comedor") long comedor, @Path("postit") long postit);
 }

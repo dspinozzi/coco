@@ -170,4 +170,25 @@
     <string name="gasto_guardado">Gasto guardado. Este mes llevan gastados %1$s.</string>
     <string name="donacion_guardada">Donación guardada. ¡Gracias!</string>
     <string name="sin_camara">No se encontró una app de cámara.</string>
+    <!-- M-15 Tablero de post-its (CU-26) -->
+    <string name="postits">Post-its</string>
+    <string name="nuevo_postit">Nuevo post-it</string>
+    <string name="sin_postits">No hay post-its pegados.</string>
+    <string name="postits_ayuda">Notas cortas para el equipo. Quedan a la vista hasta que alguien las saca o pasa la fecha de "mostrar hasta".</string>
+    <string name="texto_postit">¿Qué querés avisar?</string>
+    <string name="color">Color</string>
+    <string name="amarillo">Amarillo</string>
+    <string name="verde">Verde</string>
+    <string name="rosa">Rosa</string>
+    <string name="celeste">Celeste</string>
+    <string name="para_quien">Para quién</string>
+    <string name="todo_el_comedor">Todo el comedor</string>
+    <string name="mostrar_hasta">Mostrar hasta (opcional)</string>
+    <string name="pegar">Pegar</string>
+    <string name="sacar_del_tablero">Sacar del tablero</string>
+    <string name="postit_pegado">Post-it pegado en el tablero.</string>
+    <string name="escribi_el_texto">Escribí el texto del post-it.</string>
+    <string name="dejar_nota_pregunta">¿Querés dejar una nota al equipo?</string>
+    <string name="dejar_nota">Dejar nota</string>
+    <string name="no_gracias">No, gracias</string>
 </resources>

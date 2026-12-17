@@ -20,6 +20,7 @@ use App\Http\Controllers\Web\ComedorController;
 use App\Http\Controllers\Web\ContrasenaController;
 use App\Http\Controllers\Web\GastoController;
 use App\Http\Controllers\Web\MenuController;
+use App\Http\Controllers\Web\PostitController;
 use App\Http\Controllers\Web\RecetaController;
 use App\Http\Controllers\Web\StockController;
 use App\Http\Controllers\Web\UnirseController;
@@ -124,7 +125,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/mis-avisos', [AvisoController::class, 'preferencias'])->name('avisos.preferencias');
         Route::put('/mis-avisos', [AvisoController::class, 'guardarPreferencias'])->name('avisos.preferencias.update');
 
-        // W-08 Programar, W-09 Calendario y W-10 Quitar de varios días (CU-02, CU-22)
         // Gastos y donaciones en dinero (CU-27 a CU-29) y sus categorías (CU-28).
         Route::get('/gastos', [GastoController::class, 'index'])->name('gastos.index');
         Route::get('/gastos/nuevo', [GastoController::class, 'create'])->name('gastos.create');
@@ -138,6 +138,12 @@ Route::middleware('auth')->group(function () {
         Route::delete('/gastos/{gasto}', [GastoController::class, 'destroy'])->whereNumber('gasto')->name('gastos.destroy');
         Route::get('/gastos/{gasto}/comprobante', [GastoController::class, 'comprobante'])->whereNumber('gasto')->name('gastos.comprobante');
 
+        // Tablero de post-its (CU-26, parte de W-14).
+        Route::get('/postits', [PostitController::class, 'index'])->name('postits.index');
+        Route::post('/postits', [PostitController::class, 'store'])->name('postits.store');
+        Route::delete('/postits/{postit}', [PostitController::class, 'destroy'])->whereNumber('postit')->name('postits.destroy');
+
+        // W-08 Programar, W-09 Calendario y W-10 Quitar de varios días (CU-02, CU-22)
         Route::get('/menus', [MenuController::class, 'calendario'])->name('menus.calendario');
         Route::get('/menus/programar', [MenuController::class, 'formulario'])->name('menus.programar');
         Route::post('/menus/programar', [MenuController::class, 'programar'])->name('menus.programar.store');

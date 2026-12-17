@@ -235,3 +235,26 @@ textarea { width: 100%; font: inherit; padding: .6rem; border: 1px solid var(--b
     .barra-categoria { grid-template-columns: 1fr; gap: .2rem; }
     .barra-categoria .monto { text-align: left; }
 }
+
+/* ------------------------------------------------------------------
+   Tablero de post-its (CU-26). Cuatro colores pastel, como papelitos
+   pegados en una cartelera. El texto respeta los saltos de línea.
+   ------------------------------------------------------------------ */
+.visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.formulario-postit { max-width: 52rem; margin-bottom: 1.25rem; }
+.colores-postit { display: flex; gap: .6rem; padding-top: .35rem; }
+.color-postit { display: inline-block; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 2px solid var(--borde); cursor: pointer; margin: 0; }
+.color-postit input { position: absolute; opacity: 0; }
+.color-postit:has(input:checked) { border-color: var(--azul); box-shadow: 0 0 0 3px #e6ecf8; }
+.color-postit:has(input:focus-visible) { outline: 2px solid var(--azul); outline-offset: 2px; }
+.postit.amarillo, .color-postit.amarillo { --papel: #fff4bf; }
+.postit.verde, .color-postit.verde { --papel: #dcf2df; }
+.postit.rosa, .color-postit.rosa { --papel: #fbe0e6; }
+.postit.celeste, .color-postit.celeste { --papel: #dcecfa; }
+.color-postit, .postit { background: var(--papel); }
+.tablero-postits { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }
+.postit { display: flex; flex-direction: column; padding: 1rem; border-radius: .4rem; box-shadow: 0 2px 6px rgba(29, 35, 51, .12); min-height: 9rem; }
+.postit .texto-postit { margin: 0 0 .75rem; white-space: pre-line; overflow-wrap: anywhere; font-size: 1.05rem; }
+.postit .pie-postit { margin: auto 0 .4rem; color: var(--gris); font-size: .85rem; }
+.postit form { margin: 0; }
+.formulario-postit .fila { align-items: flex-start; }

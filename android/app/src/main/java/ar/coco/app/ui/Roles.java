@@ -22,6 +22,11 @@ final class Roles {
     private Roles() {
     }
 
+    /** Todos los roles como pares {código, nombre}, en el orden de la web (para listas desplegables). */
+    static String[][] todos() {
+        return NOMBRES.clone();
+    }
+
     /** ["COCINA", "STOCK"] → "Cocinero, Encargado de stock". */
     static String nombres(List<String> codigos) {
         if (codigos == null || codigos.isEmpty()) return "";

@@ -11,6 +11,11 @@
     <color name="coco_borde">#FFD5DBE8</color>
     <color name="coco_verde_suave">#FFE3F4EA</color>
     <color name="coco_amarillo_suave">#FFFFF3CD</color>
+    <!-- Papelitos del tablero de post-its (CU-26): los mismos tonos que en la web. -->
+    <color name="postit_amarillo">#FFFFF4BF</color>
+    <color name="postit_verde">#FFDCF2DF</color>
+    <color name="postit_rosa">#FFFBE0E6</color>
+    <color name="postit_celeste">#FFDCECFA</color>
     <!-- Semáforo de stock (CU-21) -->
     <color name="semaforo_normal">#FF1F7A4D</color>
     <color name="semaforo_bajo">#FFE0A100</color>

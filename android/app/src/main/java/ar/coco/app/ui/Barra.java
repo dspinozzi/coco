@@ -146,6 +146,10 @@ final class Barra {
             pantalla.startActivity(new Intent(pantalla, AvisosActivity.class));
             return true;
         }
+        if (id == R.id.menuPostits) {
+            pantalla.startActivity(new Intent(pantalla, PostitsActivity.class));
+            return true;
+        }
         if (id == R.id.menuCargarGasto) {
             pantalla.startActivity(new Intent(pantalla, GastoActivity.class));
             return true;

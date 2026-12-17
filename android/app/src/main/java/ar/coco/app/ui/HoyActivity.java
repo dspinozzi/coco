@@ -319,6 +319,8 @@ public class HoyActivity extends AppCompatActivity {
                     protected void exito(MenuDelDia cambiado) {
                         Toast.makeText(HoyActivity.this, "Menú cambiado a " + cambiado.receta + ".", Toast.LENGTH_LONG).show();
                         cargar();
+                        ofrecerNota(menu.turno + " del " + Formato.fecha(menu.fecha) + ": se cocina "
+                                + cambiado.receta + " en lugar de " + menu.receta + ". Motivo: " + motivo);
                     }
                 });
     }
@@ -346,9 +348,25 @@ public class HoyActivity extends AppCompatActivity {
                         @Override
                         protected void exito(MenuResumen resultado) {
                             cargar();
+                            ofrecerNota(menu.turno + " del " + Formato.fecha(menu.fecha) + ": no se cocinó "
+                                    + menu.receta + ". Motivo: " + motivo.getText().toString().trim());
                         }
                     });
         });
+    }
+
+    /**
+     * CU-06 FA1: después de un cambio, pregunta "¿Querés dejar una nota al
+     * equipo?" y, si dice que sí, abre el tablero de post-its con el texto
+     * ya escrito (la persona lo puede cambiar antes de pegarlo). Solo lectura
+     * no pega post-its, pero tampoco llega acá (no confirma menús).
+     */
+    private void ofrecerNota(String texto) {
+        new AlertDialog.Builder(this)
+                .setMessage(R.string.dejar_nota_pregunta)
+                .setPositiveButton(R.string.dejar_nota, (d, b) -> startActivity(PostitsActivity.conNota(this, texto)))
+                .setNegativeButton(R.string.no_gracias, null)
+                .show();
     }
 
     // ------------------------------------------------------------ Cocinar sin programar (FA3)

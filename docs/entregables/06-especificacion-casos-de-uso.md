@@ -1220,7 +1220,9 @@ archivan o vencen.
 
 1. El sistema muestra los post-its vigentes del comedor (no archivados y no
    vencidos) que son para todos o para alguno de los roles de la persona,
-   ordenados del más nuevo al más viejo, con su color y autor.
+   ordenados del más nuevo al más viejo, con su color y autor. Quien lo
+   escribió lo sigue viendo aunque no tenga ese rol, y el Administrador ve
+   todos (es quien ordena el tablero).
 2. La persona presiona "Nuevo post-it".
 3. El sistema pide texto (hasta 300 caracteres), color, para quién (todos o
    un rol) y "mostrar hasta" (opcional).
@@ -1231,7 +1233,11 @@ archivan o vencen.
 
 - **FA1 Archivar.** El autor o el Administrador presiona "Sacar del tablero".
   El post-it se archiva (no se borra).
-- **FA2 Llega desde CU-06.** El texto viene precargado con el cambio de menú.
+- **FA2 Llega desde CU-06.** Después de cambiar la receta o marcar "No se
+  cocina" (y, en la web, al confirmar un menú cambiado), el sistema pregunta
+  "¿Querés dejar una nota al equipo?" y abre el formulario con el texto
+  precargado ("Almuerzo del 16/03: no se cocinó Guiso. Motivo: Corte de
+  gas"), que la persona puede cambiar antes de pegar.
 
 **Excepciones**
 

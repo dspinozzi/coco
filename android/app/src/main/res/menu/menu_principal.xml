@@ -10,6 +10,10 @@
         android:title="@string/avisos"
         app:actionLayout="@layout/accion_campana"
         app:showAsAction="always" />
+    <!-- M-15 Tablero de post-its: lo ven todos los roles. -->
+    <item
+        android:id="@+id/menuPostits"
+        android:title="@string/postits" />
     <!-- M-13: solo se muestra con rol ADMIN o GASTOS (Barra.campana lo decide). -->
     <item
         android:id="@+id/menuCargarGasto"

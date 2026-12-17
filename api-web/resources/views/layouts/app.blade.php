@@ -42,6 +42,10 @@
                 <a href="{{ route('comedores.recetas.index', $comedorActual) }}"
                    @class(['activo' => request()->routeIs('comedores.recetas.*')])>Recetas</a>
             @endcan
+            @can('ver_avisos', $comedorActual)
+                <a href="{{ route('comedores.postits.index', $comedorActual) }}"
+                   @class(['activo' => request()->routeIs('comedores.postits.*')])>Post-its</a>
+            @endcan
             @can('gestionar_gastos', $comedorActual)
                 <a href="{{ route('comedores.gastos.index', $comedorActual) }}"
                    @class(['activo' => request()->routeIs('comedores.gastos.*')])>Gastos</a>
