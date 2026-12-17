@@ -763,9 +763,10 @@ paths:
     get:
       tags: [Gastos]
       summary: Registros de un mes (CU-29) – ADMIN, GASTOS
+      description: Sin anio y mes, devuelve el mes en curso. Ordenados del más nuevo al más viejo.
       parameters:
-        - { name: anio, in: query, required: true, schema: { type: integer } }
-        - { name: mes, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 12 } }
+        - { name: anio, in: query, schema: { type: integer } }
+        - { name: mes, in: query, schema: { type: integer, minimum: 1, maximum: 12 } }
       responses:
         '200': { description: Gastos y donaciones del mes, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Gasto' } } } } } } }
         '403': { $ref: '#/components/responses/SinPermiso' }
@@ -782,31 +783,56 @@ paths:
                 - type: object
                   properties:
                     foto_comprobante: { type: string, format: binary, description: 'JPG, PNG o WebP, hasta 5 MB (SEG-13)' }
+      description: |
+        La fecha no puede ser futura ni de un mes ya cerrado (se cargan
+        registros desde el mismo día del mes anterior). La donación va sin
+        categoría y sin foto. La respuesta suma lo gastado en el mes de ese
+        registro, para el mensaje "Este mes llevan gastados $ X".
       responses:
-        '201': { description: Registrado, content: { application/json: { schema: { $ref: '#/components/schemas/Gasto' } } } }
+        '201':
+          description: Registrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Gasto' }
+                  total_gastado_mes: { $ref: '#/components/schemas/Monto' }
         '422': { $ref: '#/components/responses/Validacion' }
   /comedores/{comedor}/gastos/{gasto}:
     parameters: [ { $ref: '#/components/parameters/comedor' }, { name: gasto, in: path, required: true, schema: { type: integer } } ]
     patch:
       tags: [Gastos]
-      summary: Corregir (hasta un mes después de su fecha, CU-27 FA3)
+      summary: Corregir (hasta un mes después de su fecha, CU-27 FA3) – quien lo cargó o ADMIN
+      description: El tipo no se cambia (no se manda). Para cambiar la foto, POST con _method=PATCH en multipart.
       requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/GastoEntrada' } } } }
       responses:
         '200': { description: Corregido, content: { application/json: { schema: { $ref: '#/components/schemas/Gasto' } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
         '409': { description: El mes ya está cerrado, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
     delete:
       tags: [Gastos]
-      summary: Borrar (hasta un mes después de su fecha)
+      summary: Borrar (hasta un mes después de su fecha) – quien lo cargó o ADMIN
       responses:
         '204': { description: Borrado }
+        '409': { description: El mes ya está cerrado, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /comedores/{comedor}/gastos/{gasto}/comprobante:
+    parameters: [ { $ref: '#/components/parameters/comedor' }, { name: gasto, in: path, required: true, schema: { type: integer } } ]
+    get:
+      tags: [Gastos]
+      summary: Foto del ticket (archivo privado, no está en una URL pública) – ADMIN, GASTOS
+      responses:
+        '200': { description: Imagen, content: { image/*: { schema: { type: string, format: binary } } } }
+        '404': { description: El registro no tiene foto }
   /comedores/{comedor}/gastos/resumen:
     parameters: [ { $ref: '#/components/parameters/comedor' } ]
     get:
       tags: [Gastos]
       summary: Resumen del mes (CU-29) – ADMIN, GASTOS
+      description: Sin anio y mes, resume el mes en curso. Gastos y donaciones nunca se suman juntos (RN-17).
       parameters:
-        - { name: anio, in: query, required: true, schema: { type: integer } }
-        - { name: mes, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 12 } }
+        - { name: anio, in: query, schema: { type: integer } }
+        - { name: mes, in: query, schema: { type: integer, minimum: 1, maximum: 12 } }
       responses:
         '200': { description: Totales, content: { application/json: { schema: { $ref: '#/components/schemas/ResumenGastos' } } } }
   /comedores/{comedor}/categorias-gasto:
@@ -815,13 +841,13 @@ paths:
       tags: [Gastos]
       summary: Categorías del comedor
       responses:
-        '200': { description: Categorías, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Opcion' } } } } } } }
+        '200': { description: Categorías (activas e inactivas; para cargar se ofrecen solo las activas), content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/CategoriaGasto' } } } } } } }
     post:
       tags: [Gastos]
       summary: Agregar categoría (CU-28) – ADMIN
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [nombre], properties: { nombre: { type: string, maxLength: 50 } } } } } }
       responses:
-        '201': { description: Creada, content: { application/json: { schema: { $ref: '#/components/schemas/Opcion' } } } }
+        '201': { description: Creada, content: { application/json: { schema: { $ref: '#/components/schemas/CategoriaGasto' } } } }
   /comedores/{comedor}/categorias-gasto/{categoria}:
     parameters: [ { $ref: '#/components/parameters/comedor' }, { name: categoria, in: path, required: true, schema: { type: integer } } ]
     patch:
@@ -829,7 +855,8 @@ paths:
       summary: Renombrar o desactivar (CU-28) – ADMIN
       requestBody: { content: { application/json: { schema: { type: object, properties: { nombre: { type: string }, activo: { type: boolean } } } } } }
       responses:
-        '200': { description: Actualizada, content: { application/json: { schema: { $ref: '#/components/schemas/Opcion' } } } }
+        '200': { description: Actualizada, content: { application/json: { schema: { $ref: '#/components/schemas/CategoriaGasto' } } } }
+        '422': { description: 'Nombre repetido o se quiere desactivar la última activa', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
 
   # ---------------------------------------------------------------- Reportes
   /comedores/{comedor}/reportes/stock:
@@ -855,9 +882,10 @@ paths:
     get:
       tags: [Reportes]
       summary: Exportar gastos y donaciones de un mes (CU-29 FA1) – ADMIN, GASTOS
+      description: 'CSV con ";" y coma decimal (abre directo en Excel). El formato xlsx llega con el reporte de stock (Etapa 6, entrega 3).'
       parameters:
-        - { name: anio, in: query, required: true, schema: { type: integer } }
-        - { name: mes, in: query, required: true, schema: { type: integer } }
+        - { name: anio, in: query, schema: { type: integer } }
+        - { name: mes, in: query, schema: { type: integer } }
         - { name: formato, in: query, required: true, schema: { type: string, enum: [csv, xlsx] } }
       responses:
         '200':
@@ -1325,7 +1353,7 @@ components:
       required: [tipo, fecha, monto]
       properties:
         tipo: { type: string, enum: [gasto, donacion], description: 'Solo dinero: la mercadería donada se carga en Stock' }
-        categoria_id: { type: [integer, 'null'], description: 'Obligatoria en gastos' }
+        categoria_id: { type: [integer, 'null'], description: 'Obligatoria en gastos; en donaciones no se manda (error si viene)' }
         fecha: { type: string, format: date }
         monto: { $ref: '#/components/schemas/Monto' }
         donante: { type: [string, 'null'], maxLength: 120 }
@@ -1338,8 +1366,14 @@ components:
             id: { type: integer }
             categoria: { type: [string, 'null'] }
             tiene_comprobante: { type: boolean }
-            registrado_por: { type: string }
-            editable: { type: boolean }
+            registrado_por: { type: string, description: Nombre y apellido }
+            editable: { type: boolean, description: 'Si quien consulta lo puede corregir o borrar ahora' }
+    CategoriaGasto:
+      type: object
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+        activo: { type: boolean }
     ResumenGastos:
       type: object
       properties:

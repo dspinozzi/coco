@@ -18,6 +18,7 @@ use App\Http\Controllers\Web\CocinaController;
 use App\Http\Controllers\Web\ColaboradorController;
 use App\Http\Controllers\Web\ComedorController;
 use App\Http\Controllers\Web\ContrasenaController;
+use App\Http\Controllers\Web\GastoController;
 use App\Http\Controllers\Web\MenuController;
 use App\Http\Controllers\Web\RecetaController;
 use App\Http\Controllers\Web\StockController;
@@ -124,6 +125,19 @@ Route::middleware('auth')->group(function () {
         Route::put('/mis-avisos', [AvisoController::class, 'guardarPreferencias'])->name('avisos.preferencias.update');
 
         // W-08 Programar, W-09 Calendario y W-10 Quitar de varios días (CU-02, CU-22)
+        // Gastos y donaciones en dinero (CU-27 a CU-29) y sus categorías (CU-28).
+        Route::get('/gastos', [GastoController::class, 'index'])->name('gastos.index');
+        Route::get('/gastos/nuevo', [GastoController::class, 'create'])->name('gastos.create');
+        Route::post('/gastos', [GastoController::class, 'store'])->name('gastos.store');
+        Route::get('/gastos/exportar', [GastoController::class, 'exportar'])->name('gastos.exportar');
+        Route::get('/gastos/categorias', [GastoController::class, 'categorias'])->name('gastos.categorias');
+        Route::post('/gastos/categorias', [GastoController::class, 'crearCategoria'])->name('gastos.categorias.store');
+        Route::patch('/gastos/categorias/{categoria}', [GastoController::class, 'actualizarCategoria'])->name('gastos.categorias.update');
+        Route::get('/gastos/{gasto}/editar', [GastoController::class, 'edit'])->whereNumber('gasto')->name('gastos.edit');
+        Route::patch('/gastos/{gasto}', [GastoController::class, 'update'])->whereNumber('gasto')->name('gastos.update');
+        Route::delete('/gastos/{gasto}', [GastoController::class, 'destroy'])->whereNumber('gasto')->name('gastos.destroy');
+        Route::get('/gastos/{gasto}/comprobante', [GastoController::class, 'comprobante'])->whereNumber('gasto')->name('gastos.comprobante');
+
         Route::get('/menus', [MenuController::class, 'calendario'])->name('menus.calendario');
         Route::get('/menus/programar', [MenuController::class, 'formulario'])->name('menus.programar');
         Route::post('/menus/programar', [MenuController::class, 'programar'])->name('menus.programar.store');

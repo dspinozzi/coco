@@ -39,6 +39,20 @@ public final class Formato {
         return iso.substring(8, 10) + "/" + iso.substring(5, 7) + " " + iso.substring(11, 16);
     }
 
+    /**
+     * Dinero para mostrar: "18500.50" → "$ 18.500,50"; "20000.00" → "$ 20.000".
+     * Solo cambia el formato: las cuentas de dinero las hace el servidor.
+     */
+    public static String dinero(String valor) {
+        if (valor == null) return "";
+        BigDecimal numero = new BigDecimal(valor).setScale(2, java.math.RoundingMode.HALF_UP);
+        java.text.DecimalFormatSymbols simbolos = new java.text.DecimalFormatSymbols(java.util.Locale.ROOT);
+        simbolos.setGroupingSeparator('.');
+        simbolos.setDecimalSeparator(',');
+        String patron = numero.remainder(BigDecimal.ONE).signum() == 0 ? "#,##0" : "#,##0.00";
+        return "$ " + new java.text.DecimalFormat(patron, simbolos).format(numero);
+    }
+
     /** Convierte lo que escribió la persona ("2,5") al formato de la API ("2.5"). */
     public static String paraApi(String escrito) {
         return escrito == null ? null : escrito.trim().replace(',', '.');

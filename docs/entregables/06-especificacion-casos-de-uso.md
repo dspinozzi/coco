@@ -1267,7 +1267,9 @@ para gente con poca experiencia con planillas.
 **Flujos alternativos**
 
 - **FA1 Donación en dinero.** Pide fecha, monto, donante (opcional) y
-  descripción. Se guarda como donación, separada de los gastos.
+  descripción; no lleva categoría ni foto (las categorías son de los
+  gastos). Se guarda como donación, separada de los gastos, y muestra
+  "Donación guardada".
 - **FA2 Donación en mercadería.** No se carga acá: el sistema muestra "La
   mercadería donada se carga en Stock, como ingreso de tipo Donación" y ofrece
   ir a CU-20. No tiene valor monetario y no computa en el resumen (S-21).
@@ -1280,7 +1282,13 @@ para gente con poca experiencia con planillas.
 
 - **E1 Monto vacío o ≤ 0 en un gasto:** EC-3.
 - **E2 Fecha futura:** "La fecha no puede ser posterior a hoy".
-
+- **E3 Fecha de un mes cerrado:** tampoco se cargan registros con fecha de
+  más de un mes atrás (la misma regla que FA3): "La fecha es de un mes ya
+  cerrado. Se cargan registros desde el *dd/mm/aaaa*".
+- **E4 Gasto sin categoría:** "Elegí una categoría". Solo se ofrecen las
+  activas.
+- **E5 Foto inválida:** solo JPG, PNG o WebP de hasta 5 MB (SEG-13). La app
+  achica la foto antes de subirla.
 **Poscondiciones:** el registro suma al resumen del mes de su fecha, en
 gastos o en donaciones según su tipo.
 
@@ -1333,8 +1341,10 @@ lo donado.
 
 **Flujos alternativos**
 
-- **FA1 Exportar.** Descarga el mes en CSV/XLS (formato definido en la Etapa
-  2).
+- **FA1 Exportar.** Descarga el mes en CSV (formato en
+  `07-interfaces.md`, 3.2). El XLSX llega con el reporte de stock (CU-30).
+- **FA2 Corregir desde la lista.** Cada registro que todavía se puede tocar
+  muestra "Corregir" y "Borrar" (CU-27 FA3).
 
 **Poscondiciones:** ninguna; es una consulta calculada en el momento (no se
 guardan totales).

@@ -40,6 +40,7 @@ salvo donde se indica).
 | 17 | `usuarios.intentos_fallidos` y `bloqueado_at`; `comedores.alerta_menu_sin_confirmar` y `hora_avisos`; las invitaciones vencen a las 24 horas | Decisiones de David (15/12): bloqueo de la cuenta a los 5 intentos con desbloqueo por mail (CU-10 E3) y centro de avisos del Administrador (CU-17) |
 | 18 | Tabla nueva **`producto_codigos`**; salen `productos.codigo_barras` y `productos.marca`; se agrega `movimientos_stock.marca` | Decisión de David (17/12): el mismo arroz de dos marcas quedaba como dos productos y la receta usaba uno solo, así que al cocinar faltaba "arroz" aunque hubiera del otro. Ahora el producto es genérico (lo que se cocina, con un solo stock) y cada marca o presentación es un código de barras. Al escanear un código nuevo se pregunta "¿Qué producto es?" (CU-19). La marca de cada ingreso queda en el historial |
 | 19 | `consumo_detalles.reemplaza_producto_id` (FK → productos, NULL) | Decisión de David (17/12): al confirmar, el cocinero puede indicar "Usé otro" (Carne en lugar de Pollo, solo por ese día: la receta no cambia) o agregar un producto que la receta no tenía (RN-20). En un reemplazo guarda el ingrediente reemplazado; en un agregado queda NULL y `cantidad_teorica` también. Así el plan contra real muestra qué se cambió y el stock baja del producto usado de verdad |
+| 20 | `gastos`: la donación va siempre sin categoría (CHECK) | Al programar CU-27 (Etapa 6): con categoría opcional, una donación podía terminar sumada al gráfico "por categoría" de los gastos. Así las dos cosas quedan separadas también en la base |
 
 ## Convenciones
 
@@ -636,8 +637,8 @@ con una consulta y no se guarda.
 | id | BIGINT UNSIGNED | PK | Identificador |
 | comedor_id | BIGINT UNSIGNED | FK → comedores | Comedor |
 | tipo | ENUM('gasto','donacion') | | Nunca se suman juntos (RN-17) |
-| categoria_gasto_id | SMALLINT UNSIGNED NULL | FK → categorias_gasto | Obligatoria en gastos; opcional en donaciones |
-| fecha | DATE | | Define el mes. No futura |
+| categoria_gasto_id | SMALLINT UNSIGNED NULL | FK → categorias_gasto | Obligatoria en gastos; siempre NULL en donaciones (una donación no es un gasto de ningún rubro) |
+| fecha | DATE | | Define el mes. No futura y, al cargar, no de un mes ya cerrado (se corrige hasta un mes atrás) |
 | monto | DECIMAL(12,2) | | Pesos, mayor que 0. Las donaciones de mercadería no van en esta tabla: se cargan como ingreso de stock tipo `donacion`, sin valor |
 | donante | VARCHAR(120) NULL | | Solo donaciones |
 | descripcion | VARCHAR(150) NULL | | "Garrafa 10 kg" |

@@ -1,8 +1,7 @@
 {{--
     W-03 Tablero del comedor. Muestra los accesos que corresponden a los
-    roles de la persona. El menú del día, los productos por vencer y los
-    avisos se agregan en las etapas siguientes
-    (por eso algunas tarjetas dicen "Próximamente").
+    roles de la persona: menú de hoy, stock, menú y recetas, gastos del
+    mes, colaboradores y configuración.
 
     Cada tarjeta tiene título con ícono, un texto corto y, abajo de todo, la
     fila .acciones: así los botones quedan a la misma altura en todas las
@@ -55,9 +54,15 @@
             </div>
         @endcan
         @can('gestionar_gastos', $comedor)
-            <div class="tarjeta proximamente">
+            @php($resumenGastos = app(\App\Servicios\ServicioGastos::class)->resumen($comedor, today()->year, today()->month))
+            <div class="tarjeta">
                 <h3><x-icono nombre="wallet" class="modulo gastos" /> Gastos</h3>
-                <p>Próximamente.</p>
+                <p>Este mes: {{ \App\Soporte\Dinero::paraMostrar($resumenGastos['total_gastado']) }} gastados ·
+                   {{ \App\Soporte\Dinero::paraMostrar($resumenGastos['total_donado']) }} donados</p>
+                <div class="acciones">
+                    <a class="boton" href="{{ route('comedores.gastos.create', $comedor) }}">Cargar gasto</a>
+                    <a class="boton secundario" href="{{ route('comedores.gastos.index', $comedor) }}">Ver el mes</a>
+                </div>
             </div>
         @endcan
         @can('gestionar_colaboradores', $comedor)

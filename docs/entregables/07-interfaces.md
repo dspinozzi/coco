@@ -98,7 +98,7 @@ por ejemplo `menu_ya_confirmado`):
 
 ### 1.4 Endpoints
 
-49 rutas, agrupadas por módulo. **Rol** indica quién puede usarlas (además de
+Las rutas, agrupadas por módulo. **Rol** indica quién puede usarlas (además de
 ADMIN, que puede todo); "miembro" = cualquier rol del comedor. El detalle de
 cada campo está en el [contrato OpenAPI](anexos/openapi-v1.yaml) (se puede
 abrir en <https://editor.swagger.io>).
@@ -148,7 +148,8 @@ Prefijo omitido en la tabla: `/api/v1`. `{c}` = `/comedores/{comedor}`.
 | `GET`, `PUT {c}/preferencias-avisos` | CU-25 | miembro |
 | `GET`, `POST {c}/postits` · `DELETE {c}/postits/{postit}` | CU-26 | miembro / no LECTURA / autor |
 | **Gastos y reportes** | | |
-| `GET`, `POST {c}/gastos` · `PATCH`, `DELETE {c}/gastos/{gasto}` | CU-27, CU-29 | GASTOS |
+| `GET`, `POST {c}/gastos` · `PATCH`, `DELETE {c}/gastos/{gasto}` | CU-27, CU-29 | GASTOS (corregir o borrar: quien lo cargó o ADMIN) |
+| `GET {c}/gastos/{gasto}/comprobante` | CU-27 | GASTOS |
 | `GET {c}/gastos/resumen?anio&mes` | CU-29 | GASTOS |
 | `GET`, `POST {c}/categorias-gasto` · `PATCH {c}/categorias-gasto/{categoria}` | CU-28 | GASTOS / ADMIN |
 | `GET {c}/reportes/stock?formato=json\|csv\|xlsx` | CU-30 | miembro (exportar: STOCK) |
@@ -411,11 +412,14 @@ dinero, nunca sumados entre sí (RN-17).
 | Categoría | Gas y servicios (vacío en donaciones) |
 | Descripción | Garrafa 10 kg |
 | Donante | Parroquia San José (solo donaciones) |
-| Monto | 15.000,00 |
+| Monto | 15000,00 (sin punto de miles, así Excel lo toma como número) |
 | Cargado por | Ana Admin |
 | Comprobante | Sí / No |
 
 Al final: "Total gastado" y "Total donado", y el total por categoría.
+El CSV va con separador `;`, coma decimal, BOM UTF-8 y fin de línea CRLF,
+para que Excel en español lo abra con doble clic. En el CSV los dos bloques
+van uno debajo del otro (primero gastos, después donaciones).
 
 ---
 

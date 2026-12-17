@@ -1,6 +1,8 @@
 package ar.coco.app.api;
 
 import ar.coco.app.api.modelos.Aviso;
+import ar.coco.app.api.modelos.CategoriaGasto;
+import ar.coco.app.api.modelos.Gasto;
 import ar.coco.app.api.modelos.Catalogos;
 import ar.coco.app.api.modelos.ComedorResumen;
 import ar.coco.app.api.modelos.Consumo;
@@ -24,12 +26,19 @@ import ar.coco.app.api.modelos.PedidoSesion;
 import ar.coco.app.api.modelos.Producto;
 import ar.coco.app.api.modelos.ResultadoEscaneo;
 import ar.coco.app.api.modelos.Sesion;
+import java.util.Map;
+
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
+import retrofit2.http.Multipart;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
+import retrofit2.http.Part;
+import retrofit2.http.PartMap;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
@@ -143,4 +152,19 @@ public interface ApiCoco {
 
     @PUT("comedores/{comedor}/preferencias-avisos")
     Call<PreferenciaAviso.Lista> guardarPreferenciasAvisos(@Path("comedor") long comedor, @Body PreferenciaAviso.Lista preferencias);
+
+    // ------------------------------------------------------------ Gastos (CU-27, M-13)
+
+    @GET("comedores/{comedor}/categorias-gasto")
+    Call<Lista<CategoriaGasto>> categoriasGasto(@Path("comedor") long comedor);
+
+    /**
+     * Gasto o donación en dinero. Va como "multipart" (formulario con archivo)
+     * porque puede llevar la foto del ticket; "foto" puede ser null.
+     */
+    @Multipart
+    @POST("comedores/{comedor}/gastos")
+    Call<Gasto.Guardado> registrarGasto(@Path("comedor") long comedor,
+                                        @PartMap Map<String, RequestBody> datos,
+                                        @Part MultipartBody.Part foto);
 }

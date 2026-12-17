@@ -55,7 +55,13 @@ class Comedor extends Model
 
     public function categoriasGasto(): HasMany
     {
-        return $this->hasMany(CategoriaGasto::class);
+        return $this->hasMany(CategoriaGasto::class)->orderBy('id');
+    }
+
+    /** Gastos y donaciones en dinero (CU-27). */
+    public function gastos(): HasMany
+    {
+        return $this->hasMany(Gasto::class);
     }
 
     public function productos(): HasMany
