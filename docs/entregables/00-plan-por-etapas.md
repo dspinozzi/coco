@@ -50,7 +50,7 @@ Estado al 17/12/2026. Los números de PR son del repositorio
 | 3 | Backend base y web administrativa | Terminada (PR 8 y 9) |
 | 4 | App Android base y escaneo | Terminada (PR 10 y 11) |
 | 5 | Flujo crítico: recetas, programación, cocina y avisos | Terminada (PR 12 a 17) |
-| 6 | Gastos, post-its y reportes | En curso (gastos: PR 18; post-its: PR 19) |
+| 6 | Gastos, post-its y reportes | En curso (gastos: PR 18; post-its: PR 19; reportes: PR 20) |
 | 7 | Cierre, pruebas finales y presentación | Pendiente |
 
 ### Etapa 0. Puesta a punto y realineación

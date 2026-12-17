@@ -1347,8 +1347,8 @@ lo donado.
 
 **Flujos alternativos**
 
-- **FA1 Exportar.** Descarga el mes en CSV (formato en
-  `07-interfaces.md`, 3.2). El XLSX llega con el reporte de stock (CU-30).
+- **FA1 Exportar.** Descarga el mes en Excel (XLSX) o CSV (formato en
+  `07-interfaces.md`, 3.2).
 - **FA2 Corregir desde la lista.** Cada registro que todavía se puede tocar
   muestra "Corregir" y "Borrar" (CU-27 FA3).
 
@@ -1376,7 +1376,12 @@ guardan totales).
 
 **Flujos alternativos**
 
-- **FA1 Exportar a XLS/CSV** (formato definido en la Etapa 2).
+- **FA1 Exportar.** "Descargar Excel" (XLSX) o "CSV", con los mismos filtros
+  que se están viendo (formato en `07-interfaces.md`, 3.1). Solo Encargado
+  de stock y Administrador; los demás ven el reporte pero no los botones.
+
+**Notas:** sin fechas, el período es del 1 del mes en curso hasta hoy. Stock,
+mínimo, estado y vencimiento son los de hoy; el resto es del período.
 
 **Poscondiciones:** ninguna.
 

@@ -368,11 +368,15 @@ Cada una sale en dos formatos:
   de línea `CRLF`. Es el mismo criterio de la planilla de trazabilidad.
 - **XLSX** (Excel): una hoja, encabezados en negrita, columnas numéricas con
   formato de número, fila de totales. Se genera con la librería
-  `openspout/openspout` (liviana, sin dependencias nativas; se confirma en la
-  Etapa 6).
+  `openspout/openspout` 5.x (liviana, sin dependencias nativas; confirmada
+  en la Etapa 6). Necesita las extensiones `zip` y `xmlreader` de PHP. En
+  el código, las dos salidas las arma la clase `App\Soporte\Planilla`.
 
-Nombre del archivo: `coco-<tipo>-<comedor>-<fecha>.csv`, por ejemplo
-`coco-stock-comedor-los-pibes-2026-12-16.csv`.
+Nombre del archivo: `coco-<tipo>-<comedor>-<fecha>.csv` (o `.xlsx`), por
+ejemplo `coco-stock-comedor-los-pibes-2026-12-16.csv`. En el reporte de
+stock la fecha es la de "hasta"; en gastos, el mes (`coco-gastos-…-2027-03`).
+Las cantidades de productos en unidades enteras (u, paq) van sin decimales;
+las de kg y litros, con 3.
 
 ### 3.1 Reporte de stock
 
@@ -402,7 +406,7 @@ Pollo;Carnes;kg;0,000;5,000;Sin stock;;0,000;0,000;10,000;0,000;0,800
 
 ### 3.2 Gastos del mes
 
-Dos bloques en el mismo archivo (en XLSX, dos hojas): gastos y donaciones en
+Dos bloques en el mismo archivo, uno debajo del otro (también en XLSX, en una sola hoja): gastos y donaciones en
 dinero, nunca sumados entre sí (RN-17).
 
 | Columna | Ejemplo |

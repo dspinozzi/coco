@@ -40,6 +40,7 @@ use App\Http\Controllers\Api\V1\ProductoCodigoController;
 use App\Http\Controllers\Api\V1\ProductoController;
 use App\Http\Controllers\Api\V1\ProgramacionController;
 use App\Http\Controllers\Api\V1\RecetaController;
+use App\Http\Controllers\Api\V1\ReporteController;
 use App\Http\Controllers\Api\V1\TurnoController;
 use Illuminate\Support\Facades\Route;
 
@@ -149,6 +150,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::delete('/gastos/{gasto}', [GastoController::class, 'destroy'])->whereNumber('gasto')->name('gastos.destroy');
             Route::get('/gastos/{gasto}/comprobante', [GastoController::class, 'comprobante'])->whereNumber('gasto')->name('gastos.comprobante');
             Route::get('/reportes/gastos', [GastoController::class, 'exportar'])->name('reportes.gastos');
+            Route::get('/reportes/stock', [ReporteController::class, 'stock'])->name('reportes.stock');
             Route::get('/categorias-gasto', [GastoController::class, 'categorias'])->name('categorias-gasto.index');
             Route::post('/categorias-gasto', [GastoController::class, 'crearCategoria'])->name('categorias-gasto.store');
             Route::patch('/categorias-gasto/{categoria}', [GastoController::class, 'actualizarCategoria'])->name('categorias-gasto.update');

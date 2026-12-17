@@ -15,10 +15,10 @@ use App\Servicios\ServicioGastos;
 use App\Soporte\Dinero;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -96,25 +96,23 @@ class GastoController extends Controller
         ]);
     }
 
-    /** GET /reportes/gastos?anio=&mes=&formato=csv — exportar el mes (CU-29 FA1). */
+    /** GET /reportes/gastos?anio=&mes=&formato=csv|xlsx — exportar el mes (CU-29 FA1). */
     public function exportar(Request $request, Comedor $comedor): Response
     {
         Gate::authorize(Permiso::GestionarGastos->value, $comedor);
         [$anio, $mes] = $this->periodo($request);
-        $request->validate(['formato' => ['required', 'in:csv']]);
+        $formato = $request->validate(['formato' => ['required', 'in:csv,xlsx']])['formato'];
 
-        return $this->respuestaCsv($comedor, $anio, $mes);
+        return $this->descarga($comedor, $anio, $mes, $formato);
     }
 
     /** Lo usa también la web. Nombre: coco-gastos-<comedor>-AAAA-MM.csv (07-interfaces 3). */
-    public function respuestaCsv(Comedor $comedor, int $anio, int $mes): Response
+    /** Archivo del mes en CSV o XLSX. Público porque la web lo reusa. */
+    public function descarga(Comedor $comedor, int $anio, int $mes, string $formato): Response
     {
-        $nombre = sprintf('coco-gastos-%s-%04d-%02d.csv', Str::slug($comedor->nombre), $anio, $mes);
+        $nombre = sprintf('coco-gastos-%s-%04d-%02d', Str::slug($comedor->nombre), $anio, $mes);
 
-        return response($this->gastos->csvDelMes($comedor, $anio, $mes), 200, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$nombre}\"",
-        ]);
+        return $this->gastos->planillaDelMes($comedor, $anio, $mes)->descarga($formato, $nombre);
     }
 
     // ------------------------------------------------------------------ CU-28 Categorías

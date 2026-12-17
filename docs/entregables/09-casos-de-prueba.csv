@@ -138,7 +138,7 @@ CP-GAS-06;Categorías editables;CU-28;Manual;6;1;Renombrar una categoría;Transp
 CP-GAS-06;Categorías editables;CU-28;Manual;6;2;Desactivar una categoría con gastos;Utensilios y equipamiento;"Deja de ofrecerse al cargar; los gastos viejos no cambian";;
 CP-REP-01;Reporte de stock en CSV;CU-30;Automática (PHPUnit);6;1;Exportar CSV;Reporte de stock;"Archivo con BOM UTF-8, separador ;, decimales con coma y fin de línea CRLF; se abre bien en Excel en español";;
 CP-REP-01;Reporte de stock en CSV;CU-30;Automática (PHPUnit);6;2;Lucía (COCINA) intenta exportar;—;"403; puede ver el reporte en pantalla";;
-CP-REP-02;Gastos del mes en Excel;CU-29 FA1;Manual;6;1;Exportar XLSX;Marzo 2027;Una hoja con encabezados en negrita y montos como número;;
+CP-REP-02;Gastos del mes en Excel;CU-29 FA1;Automática (PHPUnit);6;1;Exportar XLSX;Marzo 2027;Una hoja con encabezados en negrita y montos como número;;
 CP-SEG-01;Aislamiento entre comedores;Todos;Automática (PHPUnit);3;1;Por cada endpoint con {comedor}, pedirlo con un usuario de otro comedor;Token de Ana · comedor San Cayetano;404 en todos (no 403);;
 CP-SEG-01;Aislamiento entre comedores;Todos;Automática (PHPUnit);3;2;Pedir un producto de otro comedor usando el propio comedor en la ruta;/comedores/rayito/productos/{id de San Cayetano};404;;
 CP-SEG-02;Permisos por rol;Todos;Automática (PHPUnit);3;1;Por cada acción de la matriz de permisos, probar con un rol sin permiso;Ej.: Lucía COCINA → POST /comedores/{c}/productos/{p}/movimientos;403;;

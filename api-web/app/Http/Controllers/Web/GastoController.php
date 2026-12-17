@@ -15,10 +15,10 @@ use App\Servicios\ServicioGastos;
 use App\Soporte\Dinero;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -104,13 +104,15 @@ class GastoController extends Controller
         return app(GastoApi::class)->comprobante($comedor, $gasto);
     }
 
-    /** CU-29 FA1: descargar el mes en CSV. */
+    /** CU-29 FA1: descargar el mes en Excel (XLSX) o CSV. */
     public function exportar(Request $request, Comedor $comedor): Response
     {
         Gate::authorize(Permiso::GestionarGastos->value, $comedor);
         $mes = $this->mes($request);
 
-        return app(GastoApi::class)->respuestaCsv($comedor, $mes->year, $mes->month);
+        $formato = $request->query('formato') === 'xlsx' ? 'xlsx' : 'csv';
+
+        return app(GastoApi::class)->descarga($comedor, $mes->year, $mes->month, $formato);
     }
 
     // ------------------------------------------------------------------ CU-28 Categorías

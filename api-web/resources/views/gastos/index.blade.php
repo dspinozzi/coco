@@ -59,7 +59,8 @@
         <div class="fila" style="align-items:center">
             <h2 style="margin:0">Registros del mes</h2>
             <div class="angosto" style="display:flex; gap:.5rem; flex-wrap:wrap">
-                <a class="boton secundario" style="margin:0" href="{{ route('comedores.gastos.exportar', [$comedor, 'mes' => $mes->format('Y-m')]) }}">Descargar planilla (CSV)</a>
+                <a class="boton secundario" style="margin:0" href="{{ route('comedores.gastos.exportar', [$comedor, 'mes' => $mes->format('Y-m'), 'formato' => 'xlsx']) }}">Descargar Excel</a>
+                <a class="boton secundario" style="margin:0" href="{{ route('comedores.gastos.exportar', [$comedor, 'mes' => $mes->format('Y-m')]) }}">CSV</a>
                 @if ($esAdmin)
                     <a class="boton secundario" style="margin:0" href="{{ route('comedores.gastos.categorias', $comedor) }}">Categorías</a>
                 @endif

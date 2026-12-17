@@ -214,7 +214,7 @@ cp("CP-GAS-06","Categorías editables","CU-28","RF-29",M,6,"Ana ADMIN",[
 cp("CP-REP-01","Reporte de stock en CSV","CU-30","RF-31, I-3",A,6,"Carlos STOCK; 5 productos",[
  ("Exportar CSV","Reporte de stock","Archivo con BOM UTF-8, separador ;, decimales con coma y fin de línea CRLF; se abre bien en Excel en español"),
  ("Lucía (COCINA) intenta exportar","—","403; puede ver el reporte en pantalla")])
-cp("CP-REP-02","Gastos del mes en Excel","CU-29 FA1","RF-30, I-3",M,6,"Gastos de marzo",[
+cp("CP-REP-02","Gastos del mes en Excel","CU-29 FA1","RF-30, I-3",A,6,"Gastos de marzo",[
  ("Exportar XLSX","Marzo 2027","Una hoja con encabezados en negrita y montos como número")])
 
 # ---------------- Seguridad transversal ----------------
