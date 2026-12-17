@@ -2,6 +2,8 @@
     W-05 Colaboradores, roles e invitaciones (CU-14, CU-16), solo ADMIN.
     Los roles se combinan con casillas: una persona puede cocinar y además
     llevar el stock. El dueño del comedor siempre conserva Administrador (RN-16).
+    El botón "Aplicar" de cada fila arranca gris y se activa recién cuando se
+    cambia alguna casilla de esa persona (public/js/colaboradores.js).
 --}}
 @extends('layouts.app')
 
@@ -11,12 +13,12 @@
     <h1>Colaboradores de {{ $comedor->nombre }}</h1>
 
     <div class="tarjeta">
-        <table>
+        <table class="tabla-roles">
             <thead>
             <tr>
                 <th>Persona</th>
                 @foreach ($roles as $rol)
-                    <th title="{{ $rol->descripcion() }}">{{ $rol->nombre() }}</th>
+                    <th class="rol" title="{{ $rol->descripcion() }}">{{ $rol->nombre() }}</th>
                 @endforeach
                 <th></th>
             </tr>
@@ -34,7 +36,7 @@
                         <br><span class="ayuda">{{ $miembro->usuario->email }}</span>
                     </td>
                     @foreach ($roles as $rol)
-                        <td>
+                        <td class="rol">
                             <input form="roles-{{ $miembro->id }}" type="checkbox" name="roles[]" value="{{ $rol->value }}"
                                    aria-label="{{ $rol->nombre() }} para {{ $miembro->usuario->nombreCompleto() }}"
                                    @checked(in_array($rol->value, $tiene))
@@ -49,7 +51,7 @@
                         <form id="roles-{{ $miembro->id }}" method="POST" action="{{ route('comedores.colaboradores.roles', [$comedor, $miembro]) }}" style="display:inline">
                             @csrf
                             @method('PUT')
-                            <button type="submit" class="secundario" style="margin:0">Guardar</button>
+                            <button type="submit" class="secundario" style="margin:0" data-aplicar disabled>Aplicar</button>
                         </form>
                         @unless ($esDueno)
                             <form method="POST" action="{{ route('comedores.colaboradores.quitar', [$comedor, $miembro]) }}" style="display:inline"
@@ -109,3 +111,7 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/colaboradores.js') }}" defer></script>
+@endpush
