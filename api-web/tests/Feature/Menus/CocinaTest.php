@@ -165,7 +165,7 @@ class CocinaTest extends TestCase
         $this->assertSame('0.000', $this->stock('Lentejas'));
     }
 
-    /** CP-COC-09: cantidades reales solo hacia abajo (RN-20); más porciones recalculan. */
+    /** CP-COC-09: cantidades de la receta solo hacia abajo (RN-20); más porciones recalculan. */
     public function test_cantidades_reales_solo_hacia_abajo(): void
     {
         $url = $this->url("menus/{$this->menu->id}/confirmacion");
@@ -173,10 +173,11 @@ class CocinaTest extends TestCase
         // 2. Más que la teórica: error y nada grabado.
         $this->postJson($url, $this->confirmacion(78, ['Lentejas' => '5.5']))
             ->assertStatus(422)->assertJsonPath('codigo', 'mas_que_la_receta');
-        // 4. Un producto que la receta no tiene.
+        // 4. Un producto que la receta no tiene se puede agregar (RN-20, 17/12),
+        // pero con cantidad: en 0 no tiene sentido y no se graba nada.
         $pedido = $this->confirmacion();
-        $pedido['lineas'][] = ['producto_id' => $this->p['Arroz'], 'cantidad_real' => '2'];
-        $this->postJson($url, $pedido)->assertStatus(422)->assertJsonPath('codigo', 'ingrediente_ajeno');
+        $pedido['lineas'][] = ['producto_id' => $this->p['Arroz'], 'cantidad_real' => '0'];
+        $this->postJson($url, $pedido)->assertStatus(422)->assertJsonPath('codigo', 'cantidad_invalida');
         $this->assertSame(EstadoMenu::Programado, $this->menu->refresh()->estado);
 
         // 3. Con 90 porciones la teórica de Lentejas es 5,625 (la app le pide la cuenta al servidor).

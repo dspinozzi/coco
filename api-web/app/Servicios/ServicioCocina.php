@@ -36,7 +36,11 @@ class ServicioCocina
     /** Hasta cuántos días atrás confirman Cocina y Planificación (S-9). */
     public const DIAS_PARA_CONFIRMAR = 7;
 
-    public function __construct(private ServicioStock $stock, private ServicioAvisos $avisos) {}
+    public function __construct(
+        private ServicioStock $stock,
+        private ServicioAvisos $avisos,
+        private ServicioRecetas $recetas,
+    ) {}
 
     // ------------------------------------------------------------------
     // CU-03 Menú del día
@@ -48,7 +52,7 @@ class ServicioCocina
         return $comedor->menus()->vigentes()
             ->whereDate('fecha', $fecha->toDateString())
             ->with(['turno', 'receta.ingredientes.producto.unidad', 'receta.ingredientes.producto.comedor',
-                'recetaOriginal', 'consumo.detalles.producto.unidad', 'consumo.usuario'])
+                'recetaOriginal', 'consumo.detalles.producto.unidad', 'consumo.detalles.reemplaza', 'consumo.usuario'])
             ->get()
             ->sortBy(fn (MenuProgramado $m) => $m->turno->orden)
             ->values();
@@ -107,7 +111,12 @@ class ServicioCocina
     /**
      * Confirma el menú y descuenta el stock.
      *
-     * @param  array{clave_idempotencia: string, porciones_reales: int, motivo?: ?string, confirmar_sin_stock?: bool, lineas: array<array{producto_id: int, cantidad_real: string}>}  $datos
+     * Además de los ingredientes de la receta, las líneas pueden traer
+     * productos que la receta no pedía (RN-20, 17/12): un reemplazo ("Usé
+     * otro", con reemplaza_producto_id) o un agregado. Con
+     * "guardar_como_receta" lo cocinado queda además como receta nueva.
+     *
+     * @param  array{clave_idempotencia: string, porciones_reales: int, motivo?: ?string, confirmar_sin_stock?: bool, guardar_como_receta?: ?string, lineas: array<array{producto_id: int, cantidad_real: string, reemplaza_producto_id?: ?int}>}  $datos
      * @return array{0: Consumo, 1: bool} el consumo y si es nuevo (false = era un reintento)
      */
     public function confirmar(MenuProgramado $menu, Usuario $usuario, array $datos, bool $puedeConfirmarViejos): array
@@ -128,6 +137,10 @@ class ServicioCocina
                 $this->avisos->cerrarSinConfirmar($menu);
                 if ($menu->no_planificado) {
                     $this->avisos->avisarCambioDeMenu($menu, $usuario);
+                }
+                // Se usó otro producto o se agregó algo: el stock esperado cambió.
+                if ($consumo->detalles->contains(fn ($d) => $d->esExtra())) {
+                    $this->avisos->avisarCambioDeIngredientes($menu, $consumo, $usuario);
                 }
             });
 
@@ -153,17 +166,18 @@ class ServicioCocina
             $porciones = (int) $datos['porciones_reales'];
             $receta = $menu->receta()->with('ingredientes.producto.unidad')->firstOrFail();
             $teoricas = $this->ingredientesEscalados($receta, $porciones);
-            $reales = $this->validarLineas($teoricas, $datos['lineas']);
+            [$reales, $extras] = $this->validarLineas($menu, $teoricas, $datos['lineas']);
 
             // Se bloquean los productos en orden de id: si dos cocinas confirman
             // a la vez, se esperan en el mismo orden y no se traban entre sí.
-            $productos = Producto::whereIn('id', array_keys($teoricas))->orderBy('id')
+            $productos = Producto::whereIn('id', array_merge(array_keys($teoricas), array_keys($extras)))->orderBy('id')
                 ->lockForUpdate()->with('unidad')->get()->keyBy('id');
 
             // E1: lo que se usó supera lo registrado. Se avisa antes de grabar
             // salvo que la persona haya elegido "Confirmar igual".
             $faltan = [];
-            foreach ($reales as $productoId => $real) {
+            $usados = $reales + array_map(fn ($e) => $e['real'], $extras);
+            foreach ($usados as $productoId => $real) {
                 $stock = Cantidad::aMilesimas($productos[$productoId]->stock_actual);
                 if ($real > $stock) {
                     $faltan[] = $productos[$productoId]->nombre.' (hay '.$productos[$productoId]->stockParaMostrar().')';
@@ -187,15 +201,24 @@ class ServicioCocina
 
             $observacion = "{$receta->nombre} · {$menu->turno->nombre} del {$menu->fecha->format('d/m')}";
 
+            // Primero los ingredientes de la receta y después los reemplazos y agregados.
+            $lineas = [];
             foreach ($teoricas as $productoId => $linea) {
-                $real = $reales[$productoId];
+                $lineas[] = [$productoId, $linea['teorica'], $reales[$productoId], null];
+            }
+            foreach ($extras as $productoId => $extra) {
+                $lineas[] = [$productoId, null, $extra['real'], $extra['reemplaza']];
+            }
+
+            foreach ($lineas as [$productoId, $teorica, $real, $reemplaza]) {
                 $producto = $productos[$productoId];
                 $stock = Cantidad::aMilesimas($producto->stock_actual);
                 $descontado = min($real, $stock);
 
                 $detalle = $consumo->detalles()->create([
                     'producto_id' => $productoId,
-                    'cantidad_teorica' => Cantidad::aTexto($linea['teorica']),
+                    'reemplaza_producto_id' => $reemplaza,
+                    'cantidad_teorica' => $teorica === null ? null : Cantidad::aTexto($teorica),
                     'cantidad_real' => Cantidad::aTexto($real),
                     'cantidad_sin_stock' => Cantidad::aTexto($real - $descontado),
                 ]);
@@ -204,48 +227,103 @@ class ServicioCocina
                 // descontar. El stock nunca queda negativo (RN-18): si se usó
                 // más de lo registrado, queda en 0 y el resto es "sin stock".
                 if ($descontado > 0) {
+                    $nota = match (true) {
+                        $reemplaza !== null => $observacion.' (en lugar de '.$productos[$reemplaza]->nombre.')',
+                        $teorica === null => $observacion.' (agregado)',
+                        default => $observacion,
+                    };
                     $this->stock->registrar($producto, TipoMovimiento::Consumo, -$descontado, $usuario,
-                        null, $observacion, $detalle->id);
+                        null, $nota, $detalle->id);
                 }
             }
 
             // 8.4 El menú pasa a Confirmado.
             $menu->forceFill(['estado' => EstadoMenu::Confirmado])->save();
 
-            return $consumo->load(['detalles.producto.unidad', 'usuario']);
+            // Opcional: lo que se cocinó queda como receta nueva (con lo usado
+            // de verdad, para las porciones cocinadas). Va en la misma
+            // transacción: si el nombre ya existe, no se confirma nada y la
+            // persona elige otro nombre.
+            $recetaNueva = null;
+            $nombre = trim($datos['guardar_como_receta'] ?? '');
+            if ($nombre !== '') {
+                $ingredientes = collect($lineas)->filter(fn ($l) => $l[2] > 0)
+                    ->map(fn ($l) => ['producto_id' => $l[0], 'cantidad' => Cantidad::aTexto($l[2])])->values()->all();
+                $recetaNueva = $this->recetas->crear($menu->comedor, $usuario, [
+                    'nombre' => $nombre,
+                    'porciones_base' => $porciones,
+                    'descripcion' => "Variante de {$receta->nombre}, cocinada el {$menu->fecha->format('d/m/Y')}.",
+                    'ingredientes' => $ingredientes,
+                ]);
+            }
+
+            $consumo->load(['detalles.producto.unidad', 'detalles.reemplaza', 'usuario']);
+            $consumo->setRelation('recetaNueva', $recetaNueva);
+
+            return $consumo;
         });
     }
 
     /**
-     * RN-20: solo productos de la receta, y cada cantidad real entre 0 y la
-     * teórica. Un ingrediente que no viene en las líneas se toma como
-     * quitado (real 0, CU-04 FA1).
+     * RN-20 (actualizada el 17/12):
+     *  - Ingredientes de la receta: cantidad real entre 0 y la teórica. Para
+     *    usar más, se suben las porciones. Si no viene, se toma como quitado.
+     *  - "Usé otro" (reemplazo): un producto que no está en la receta, con
+     *    reemplaza_producto_id = el ingrediente de la receta que reemplaza.
+     *    Su cantidad es libre (es otro producto: 1 kg de carne no tiene por
+     *    qué ser 1 kg de pollo). El ingrediente reemplazado puede seguir con
+     *    una parte (reemplazo parcial) o en 0.
+     *  - Agregado: un producto que no está en la receta, sin reemplazo.
+     * Reemplazos y agregados: productos activos del comedor y cantidad > 0.
      *
-     * @return array<int, int> producto_id => cantidad real en milésimas
+     * Devuelve [reales de la receta, extras], ambos por producto_id y en milésimas.
+     *
+     * @return array{0: array<int, int>, 1: array<int, array{real: int, reemplaza: ?int}>}
      */
-    private function validarLineas(array $teoricas, array $lineas): array
+    private function validarLineas(MenuProgramado $menu, array $teoricas, array $lineas): array
     {
         $reales = array_fill_keys(array_keys($teoricas), 0);
+        $extras = [];
 
         foreach ($lineas as $linea) {
             $id = (int) $linea['producto_id'];
-            if (! array_key_exists($id, $teoricas)) {
-                throw new ErrorDeNegocio('ingrediente_ajeno',
-                    'Solo se pueden usar los ingredientes de la receta. Si se cocinó otra cosa, cambiá la receta.', 422, 'lineas');
-            }
+            $reemplaza = isset($linea['reemplaza_producto_id']) ? (int) $linea['reemplaza_producto_id'] : null;
             $real = Cantidad::aMilesimas($linea['cantidad_real']);
             if ($real < 0) {
                 throw new ErrorDeNegocio('cantidad_invalida', 'Las cantidades no pueden ser negativas.', 422, 'lineas');
             }
-            if ($real > $teoricas[$id]['teorica']) {
-                $nombre = $teoricas[$id]['producto']->nombre;
-                throw new ErrorDeNegocio('mas_que_la_receta',
-                    "{$nombre}: no se puede usar más de lo que pide la receta. Para usar más, aumentá las porciones.", 422, 'lineas');
+
+            if (array_key_exists($id, $teoricas)) {
+                if ($reemplaza !== null) {
+                    throw new ErrorDeNegocio('reemplazo_invalido',
+                        "{$teoricas[$id]['producto']->nombre} ya está en la receta: no puede reemplazar a otro ingrediente.", 422, 'lineas');
+                }
+                if ($real > $teoricas[$id]['teorica']) {
+                    $nombre = $teoricas[$id]['producto']->nombre;
+                    throw new ErrorDeNegocio('mas_que_la_receta',
+                        "{$nombre}: no se puede usar más de lo que pide la receta. Para usar más, aumentá las porciones.", 422, 'lineas');
+                }
+                $reales[$id] = $real;
+
+                continue;
             }
-            $reales[$id] = $real;
+
+            // Un producto que la receta no pedía.
+            $producto = Producto::where('comedor_id', $menu->comedor_id)->where('activo', true)->find($id);
+            if (! $producto) {
+                throw new ErrorDeNegocio('producto_invalido', 'Uno de los productos no existe o está dado de baja.', 422, 'lineas');
+            }
+            if ($reemplaza !== null && ! array_key_exists($reemplaza, $teoricas)) {
+                throw new ErrorDeNegocio('reemplazo_invalido',
+                    "{$producto->nombre} reemplaza a un producto que no está en la receta.", 422, 'lineas');
+            }
+            if ($real === 0) {
+                throw new ErrorDeNegocio('cantidad_invalida', "Escribí cuánto se usó de {$producto->nombre}.", 422, 'lineas');
+            }
+            $extras[$id] = ['real' => $real, 'reemplaza' => $reemplaza];
         }
 
-        return $reales;
+        return [$reales, $extras];
     }
 
     // ------------------------------------------------------------------
@@ -372,7 +450,7 @@ class ServicioCocina
 
     private function consumoPorClave(string $clave): ?Consumo
     {
-        return Consumo::where('clave_idempotencia', $clave)->with(['detalles.producto.unidad', 'usuario'])->first();
+        return Consumo::where('clave_idempotencia', $clave)->with(['detalles.producto.unidad', 'detalles.reemplaza', 'usuario'])->first();
     }
 
     /** Una clave usada para OTRO menú es un error de la app, no un reintento. */

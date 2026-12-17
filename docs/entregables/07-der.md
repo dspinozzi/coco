@@ -15,6 +15,7 @@ salvo donde se indica).
 | v1 (Claude Doc) | 15/12/2026 | 24 tablas en 6 módulos, con las decisiones de David |
 | **2.0** | 15/12/2026 | 25 tablas. Ajustes que salieron de especificar los 32 CU y de recorrer el flujo crítico "en papel" ([07-validacion-flujo-critico.md](07-validacion-flujo-critico.md)) |
 | 2.1 | 17/12/2026 | 26 tablas. Productos genéricos con varios códigos de barras (cambio 18) |
+| 2.2 | 17/12/2026 | Reemplazos y agregados al confirmar: `consumo_detalles.reemplaza_producto_id` (cambio 19) |
 
 ### Qué cambió de la v1 a la v2.0 y por qué
 
@@ -38,6 +39,7 @@ salvo donde se indica).
 | 16 | La tabla `servicios` pasa a llamarse **`turnos`** (y `servicio_id`, `turno_id`) | Decisión de David (15/12): en las pantallas, la API y los CU se dice "turno"; además "servicio" se confundía con los servicios de negocio de Laravel (`app/Servicios`) |
 | 17 | `usuarios.intentos_fallidos` y `bloqueado_at`; `comedores.alerta_menu_sin_confirmar` y `hora_avisos`; las invitaciones vencen a las 24 horas | Decisiones de David (15/12): bloqueo de la cuenta a los 5 intentos con desbloqueo por mail (CU-10 E3) y centro de avisos del Administrador (CU-17) |
 | 18 | Tabla nueva **`producto_codigos`**; salen `productos.codigo_barras` y `productos.marca`; se agrega `movimientos_stock.marca` | Decisión de David (17/12): el mismo arroz de dos marcas quedaba como dos productos y la receta usaba uno solo, así que al cocinar faltaba "arroz" aunque hubiera del otro. Ahora el producto es genérico (lo que se cocina, con un solo stock) y cada marca o presentación es un código de barras. Al escanear un código nuevo se pregunta "¿Qué producto es?" (CU-19). La marca de cada ingreso queda en el historial |
+| 19 | `consumo_detalles.reemplaza_producto_id` (FK → productos, NULL) | Decisión de David (17/12): al confirmar, el cocinero puede indicar "Usé otro" (Carne en lugar de Pollo, solo por ese día: la receta no cambia) o agregar un producto que la receta no tenía (RN-20). En un reemplazo guarda el ingrediente reemplazado; en un agregado queda NULL y `cantidad_teorica` también. Así el plan contra real muestra qué se cambió y el stock baja del producto usado de verdad |
 
 ## Convenciones
 
@@ -107,6 +109,7 @@ erDiagram
     menus_programados ||--o| consumos : "se confirma"
     consumos ||--|{ consumo_detalles : detalla
     productos ||--o{ consumo_detalles : "se consume"
+    productos |o--o{ consumo_detalles : "reemplazado en"
     consumo_detalles |o--o| movimientos_stock : genera
 
     comedores ||--o{ categorias_gasto : "categorias propias"
@@ -267,6 +270,7 @@ erDiagram
         bigint id PK
         bigint consumo_id FK
         bigint producto_id FK
+        bigint reemplaza_producto_id FK
         decimal cantidad_teorica
         decimal cantidad_real
         decimal cantidad_sin_stock
@@ -599,8 +603,9 @@ fila que ve el cocinero en "Menú de hoy".
 |---|---|---|---|
 | id | BIGINT UNSIGNED | PK | Identificador |
 | consumo_id | BIGINT UNSIGNED | FK → consumos | Confirmación |
-| producto_id | BIGINT UNSIGNED | FK → productos | Ingrediente (puede ser uno agregado a mano) |
-| cantidad_teorica | DECIMAL(12,3) NULL | | Receta escalada a las porciones reales (RN-04). NULL si se agregó a mano |
+| producto_id | BIGINT UNSIGNED | FK → productos | Producto usado: un ingrediente de la receta, un reemplazo o un agregado (RN-20) |
+| reemplaza_producto_id | BIGINT UNSIGNED NULL | FK → productos | "Usé otro": el ingrediente de la receta que este producto reemplazó ese día. NULL en los ingredientes de la receta y en los agregados (v2.2) |
+| cantidad_teorica | DECIMAL(12,3) NULL | | Receta escalada a las porciones reales (RN-04). NULL en reemplazos y agregados (la receta no los pedía) |
 | cantidad_real | DECIMAL(12,3) | | Lo que el cocinero confirma que usó (≥ 0; 0 = quitado) |
 | cantidad_sin_stock | DECIMAL(12,3) | | Parte de la real que no estaba registrada en stock. Normalmente 0 (S-11) |
 | | | UQ (consumo_id, producto_id) | Un producto una sola vez por confirmación |

@@ -75,14 +75,18 @@
                 @endif
             @elseif ($menu->estado->value === 'confirmado' && $menu->consumo)
                 @php($consumo = $menu->consumo)
-                <p class="ayuda">Confirmado por {{ $consumo->usuario->nombre }} el {{ $consumo->confirmado_at->format('d/m') }} a las {{ $consumo->confirmado_at->format('H:i') }} · {{ $consumo->porciones_reales }} porciones cocinadas.</p>
+                <p class="ayuda">Lo registró {{ $consumo->usuario->nombre }} el {{ $consumo->confirmado_at->format('d/m') }} a las {{ $consumo->confirmado_at->format('H:i') }} · {{ $consumo->porciones_reales }} porciones cocinadas.</p>
                 <table>
                     <thead><tr><th>Ingrediente</th><th>Según receta</th><th>Usado</th><th>Sin stock</th></tr></thead>
                     <tbody>
                     @foreach ($consumo->detalles as $d)
                         <tr>
-                            <td>{{ $d->producto->nombre }}</td>
-                            <td>{{ Cantidad::paraMostrar($d->cantidad_teorica) }} {{ $d->producto->unidad->codigo }}</td>
+                            <td>{{ $d->producto->nombre }}
+                                {{-- RN-20: otro producto en lugar de un ingrediente, o uno agregado. --}}
+                                @if ($d->reemplaza)<span class="ayuda">(en lugar de {{ $d->reemplaza->nombre }})</span>
+                                @elseif ($d->esExtra())<span class="ayuda">(agregado)</span>@endif
+                            </td>
+                            <td>@if ($d->esExtra()) – @else {{ Cantidad::paraMostrar($d->cantidad_teorica) }} {{ $d->producto->unidad->codigo }} @endif</td>
                             <td>{{ Cantidad::paraMostrar($d->cantidad_real) }} {{ $d->producto->unidad->codigo }}</td>
                             <td>@if (Cantidad::aMilesimas($d->cantidad_sin_stock) > 0)<span class="texto-alerta">{{ Cantidad::paraMostrar($d->cantidad_sin_stock) }} {{ $d->producto->unidad->codigo }}</span>@else – @endif</td>
                         </tr>

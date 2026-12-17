@@ -49,7 +49,7 @@ class CocinaController extends Controller
         $porciones = $request->validate(['porciones' => ['nullable', 'integer', 'min:1', 'max:5000']])['porciones'] ?? null;
 
         return (new MenuDelDiaResource($menu->load(['turno', 'receta.ingredientes.producto.unidad', 'recetaOriginal',
-            'consumo.detalles.producto.unidad', 'consumo.usuario'])))->conPorciones($porciones ? (int) $porciones : null);
+            'consumo.detalles.producto.unidad', 'consumo.detalles.reemplaza', 'consumo.usuario'])))->conPorciones($porciones ? (int) $porciones : null);
     }
 
     /**

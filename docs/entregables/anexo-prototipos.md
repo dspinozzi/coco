@@ -173,7 +173,7 @@ inventados).
 | | | |
 |---|---|---|
 | ![M-03](../prototipos/img/M-03.png) | ![M-04](../prototipos/img/M-04.png) | ![M-05](../prototipos/img/M-05.png) |
-| **M-03 Menú de hoy.** Una tarjeta por turno, con su estado. El aviso de arriba anticipa la falta de stock antes de cocinar | **M-04 Confirmar.** Precarga la receta escalada a las porciones servidas (RN-04); el cocinero solo puede bajar cantidades: para usar más, sube las porciones (RN-20). Avisa si el stock queda en 0 | **M-05 Cambiar receta.** Sugiere recetas con stock; el motivo es obligatorio y se avisa al Planificador (CU-06) |
+| **M-03 Menú de hoy.** Una tarjeta por turno, con su estado. El aviso de arriba anticipa la falta de stock antes de cocinar | **M-04 Confirmar.** Precarga la receta escalada a las porciones servidas (RN-04); el cocinero solo puede bajar cantidades: para usar más, sube las porciones (RN-20). "Usé otro" y "Agregar un producto" cubren lo que no estaba en la receta Avisa si el stock queda en 0 | **M-05 Cambiar receta.** Sugiere recetas con stock; el motivo es obligatorio y se avisa al Planificador (CU-06) |
 
 ### 4.2 App Android (stock y escaneo)
 
@@ -251,8 +251,10 @@ categoría y lista del mes.
 1. "Confirmar" se entiende como: el cocinero revisa las cantidades que usó,
    presiona Confirmar y se descuentan del stock. Solo puede modificar antes de
    confirmar.
-2. Las cantidades solo se bajan; para usar más, se aumentan las porciones
-   (RN-20).
+2. Las cantidades de la receta solo se bajan; para usar más, se aumentan las
+   porciones (RN-20). Desde el 17/12 también se puede usar otro producto en
+   lugar de un ingrediente ("Usé otro"), agregar productos y guardar lo
+   cocinado como receta nueva.
 
 Queda para probar con alguien de un comedor real antes de la Etapa 5: si
 alcanza con la vista semanal del calendario en el celular.

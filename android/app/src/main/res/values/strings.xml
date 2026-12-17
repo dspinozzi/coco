@@ -100,7 +100,7 @@
     <string name="confirmar_igual">Confirmar igual</string>
     <string name="reintentar">Reintentar</string>
     <string name="corregir">Corregir</string>
-    <string name="menu_confirmado">Menú confirmado. Se descontó del stock.</string>
+    <string name="menu_confirmado">Menú cocinado. Se descontó del stock.</string>
 
     <!-- M-05 Semana (CU-22) -->
     <string name="semana_anterior">Semana anterior</string>
@@ -136,4 +136,20 @@
     <string name="es_producto_nuevo">Es un producto nuevo</string>
     <string name="buscar">Buscar</string>
     <string name="codigo_asociado">Listo: ese código ahora es de %s.</string>
+    <!-- Cambios al cocinar (RN-20, 17/12) -->
+    <string name="use_otro">Usé otro</string>
+    <string name="usar_otro_en_lugar_de">Usé otro en lugar de %1$s</string>
+    <string name="agregar_producto">+ Agregar un producto</string>
+    <string name="agregar_producto_titulo">Agregar un producto que no está en la receta</string>
+    <string name="sin_productos_para_elegir">No hay productos que empiecen así.</string>
+    <string name="cantidad_en">Cantidad (%1$s)</string>
+    <string name="cuanto_usaste_de">¿Cuánto usaste de %1$s?</string>
+    <string name="escribi_cuanto_usaste">Escribí cuánto usaste.</string>
+    <string name="listo">Listo</string>
+    <string name="quitar">Quitar</string>
+    <string name="en_lugar_de">en lugar de %1$s</string>
+    <string name="agregado">agregado</string>
+    <string name="guardar_como_receta">Guardar lo que cociné como receta nueva</string>
+    <string name="nombre_receta_nueva">Nombre de la receta nueva</string>
+    <string name="receta_no_cambia">La receta no cambia. Se avisa a quienes planifican los menús.</string>
 </resources>

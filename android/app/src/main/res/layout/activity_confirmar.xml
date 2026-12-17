@@ -4,6 +4,8 @@
     que le pide al servidor las cantidades para esas porciones) y una fila
     por ingrediente con la cantidad real usada (item_linea_confirmar.xml).
     El botón de abajo muestra un resumen antes de confirmar.
+    Debajo de los ingredientes: "Agregar un producto" (que la receta no
+    tenía) y la casilla "Guardar como receta nueva" con su nombre (RN-20).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -85,6 +87,36 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/botonAgregar"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/agregar_producto" />
+
+            <CheckBox
+                android:id="@+id/guardarReceta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/guardar_como_receta" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/campoNombreReceta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/nombre_receta_nueva"
+                android:visibility="gone">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/nombreReceta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapSentences"
+                    android:maxLength="120" />
+            </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
     </ScrollView>
 

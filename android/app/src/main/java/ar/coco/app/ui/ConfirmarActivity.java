@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -19,7 +20,10 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 import ar.coco.app.R;
@@ -29,6 +33,7 @@ import ar.coco.app.api.modelos.Consumo;
 import ar.coco.app.api.modelos.ErrorApi;
 import ar.coco.app.api.modelos.MenuDelDia;
 import ar.coco.app.api.modelos.PedidoConfirmacion;
+import ar.coco.app.api.modelos.Producto;
 import ar.coco.app.util.Formato;
 import ar.coco.app.util.Preferencias;
 
@@ -42,7 +47,13 @@ import ar.coco.app.util.Preferencias;
  *     Las filas que la persona ya tocó a mano NO se pisan.
  *  3. Si se usó menos de algún ingrediente, se baja la cantidad (RN-20: solo
  *     hacia abajo; para usar más se suben las porciones).
- *  4. "Revisar y confirmar" muestra un resumen y recién ahí se envía.
+ *  4. "Usé otro" (en cada ingrediente) y "Agregar un producto" suman
+ *     productos que la receta no tenía (RN-20, 17/12). Al elegir "Usé otro",
+ *     si la cantidad del ingrediente no se tocó, pasa a 0 (se reemplazó
+ *     todo); si se usó un poco, se escribe. La receta no cambia.
+ *  5. Opcional: "Guardar lo que cociné como receta nueva", con un nombre
+ *     propuesto ("Arroz con pollo" → "Arroz con carne").
+ *  6. "Revisar y confirmar" muestra un resumen y recién ahí se envía.
  *
  * Idempotencia (RN-07): la pantalla genera una clave única (UUID) al abrirse
  * y la manda en cada intento. Si se corta la conexión y se reintenta, el
@@ -63,6 +74,11 @@ public class ConfirmarActivity extends AppCompatActivity {
     private TextInputEditText campoPorciones;
     private LinearLayout contenedor;
     private Button botonConfirmar;
+    private CheckBox guardarReceta;
+    private TextInputLayout campoNombreReceta;
+    private TextInputEditText nombreReceta;
+    private String nombreDeLaReceta = "";
+    private boolean nombreTocado;
 
     /** Una fila por ingrediente, con lo necesario para armar el pedido. */
     private final List<Linea> lineas = new ArrayList<>();
@@ -75,7 +91,20 @@ public class ConfirmarActivity extends AppCompatActivity {
         TextInputEditText real;      // lo que se escribió
         boolean tocada;              // true si la persona la cambió a mano
         boolean escribiendoDesdeCodigo;
+        View fila;
     }
+
+    /** Un producto que la receta no tenía: reemplazo ("Usé otro") o agregado. */
+    private static class Extra {
+        long productoId;
+        String producto;
+        String unidad;
+        Linea reemplaza;             // null = agregado
+        TextInputEditText real;
+        View fila;
+    }
+
+    private final List<Extra> extras = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -95,8 +124,21 @@ public class ConfirmarActivity extends AppCompatActivity {
         contenedor = findViewById(R.id.lineas);
         botonConfirmar = findViewById(R.id.botonConfirmar);
 
+        guardarReceta = findViewById(R.id.guardarReceta);
+        campoNombreReceta = findViewById(R.id.campoNombreReceta);
+        nombreReceta = findViewById(R.id.nombreReceta);
+
         findViewById(R.id.botonRecalcular).setOnClickListener(v -> recalcular());
+        findViewById(R.id.botonAgregar).setOnClickListener(v -> elegir(null));
         botonConfirmar.setOnClickListener(v -> revisar());
+        guardarReceta.setOnCheckedChangeListener((boton, marcada) -> {
+            campoNombreReceta.setVisibility(marcada ? View.VISIBLE : View.GONE);
+            if (marcada && !nombreTocado) nombreReceta.setText(nombreSugerido());
+        });
+        nombreReceta.setOnKeyListener((v, codigo, evento) -> {
+            nombreTocado = true;
+            return false;
+        });
 
         cargar(null);
     }
@@ -158,6 +200,7 @@ public class ConfirmarActivity extends AppCompatActivity {
      */
     private void mostrar(MenuDelDia menu) {
         titulo.setText(menu.turno + ": " + menu.receta);
+        nombreDeLaReceta = menu.receta;
         campoPorciones.setText(String.valueOf(menu.porciones_calculadas));
 
         if (lineas.isEmpty()) {
@@ -189,7 +232,9 @@ public class ConfirmarActivity extends AppCompatActivity {
         linea.producto = ingrediente.producto;
         linea.unidad = ingrediente.unidad;
         linea.real = fila.findViewById(R.id.real);
+        linea.fila = fila;
         linea.real.setTag(fila); // para encontrar el texto "Receta: …" de la misma fila
+        fila.findViewById(R.id.usarOtro).setOnClickListener(v -> elegir(linea));
         ((TextView) fila.findViewById(R.id.nombre)).setText(ingrediente.producto);
         ((TextInputLayout) fila.findViewById(R.id.campoReal)).setSuffixText(ingrediente.unidad);
 
@@ -212,6 +257,88 @@ public class ConfirmarActivity extends AppCompatActivity {
         return linea;
     }
 
+    // ------------------------------------------------------------ Usé otro / Agregar (RN-20)
+
+    /** Abre la lista de productos. "reemplaza" es el ingrediente de "Usé otro", o null para agregar. */
+    private void elegir(Linea reemplaza) {
+        // No se ofrecen los ingredientes de la receta ni los ya elegidos.
+        Set<Long> excluir = new HashSet<>();
+        for (Linea l : lineas) excluir.add(l.productoId);
+        for (Extra e : extras) excluir.add(e.productoId);
+        String titulo = reemplaza == null
+                ? getString(R.string.agregar_producto_titulo)
+                : getString(R.string.usar_otro_en_lugar_de, reemplaza.producto);
+        ElegirProducto.abrir(this, preferencias.comedorId(), excluir, titulo,
+                (producto, cantidad) -> agregarExtra(producto, cantidad, reemplaza));
+    }
+
+    /** Agrega la fila del producto elegido: debajo del ingrediente que reemplaza, o al final. */
+    private void agregarExtra(Producto producto, String cantidad, Linea reemplaza) {
+        View fila = getLayoutInflater().inflate(R.layout.item_linea_confirmar, contenedor, false);
+        Extra extra = new Extra();
+        extra.productoId = producto.id;
+        extra.producto = producto.nombre;
+        extra.unidad = producto.unidad.codigo;
+        extra.reemplaza = reemplaza;
+        extra.real = fila.findViewById(R.id.real);
+        extra.fila = fila;
+        extra.real.setText(cantidad);
+
+        ((TextView) fila.findViewById(R.id.nombre)).setText(producto.nombre);
+        String detalle = reemplaza == null ? getString(R.string.agregado) : getString(R.string.en_lugar_de, reemplaza.producto);
+        ((TextView) fila.findViewById(R.id.teorica)).setText(
+                detalle + " · hay " + Formato.cantidad(producto.stock_actual, producto.unidad.codigo));
+        ((TextInputLayout) fila.findViewById(R.id.campoReal)).setSuffixText(producto.unidad.codigo);
+        fila.findViewById(R.id.usarOtro).setVisibility(View.GONE);
+        View quitar = fila.findViewById(R.id.quitar);
+        quitar.setVisibility(View.VISIBLE);
+        quitar.setOnClickListener(v -> {
+            extras.remove(extra);
+            contenedor.removeView(fila);
+        });
+        // Sangría para que se vea que "cuelga" del ingrediente que reemplaza.
+        if (reemplaza != null) fila.setPadding(dp(16), fila.getPaddingTop(), 0, fila.getPaddingBottom());
+
+        int posicion = reemplaza == null ? contenedor.getChildCount() : posicionDespuesDe(reemplaza);
+        contenedor.addView(fila, posicion);
+        extras.add(extra);
+
+        // Se reemplazó todo, salvo que la persona ya haya escrito otra cantidad.
+        if (reemplaza != null && !reemplaza.tocada) {
+            reemplaza.real.setText("0");
+        }
+    }
+
+    /** Lugar en la lista justo después del ingrediente y de sus reemplazos anteriores. */
+    private int posicionDespuesDe(Linea linea) {
+        int posicion = contenedor.indexOfChild(linea.fila) + 1;
+        for (Extra e : extras) {
+            if (e.reemplaza == linea) posicion = Math.max(posicion, contenedor.indexOfChild(e.fila) + 1);
+        }
+        return posicion;
+    }
+
+    /**
+     * Nombre propuesto para la receta nueva: si un reemplazo aparece en el
+     * nombre se cambia ("Arroz con pollo" → "Arroz con carne"); si no, "(variante)".
+     */
+    private String nombreSugerido() {
+        for (Extra e : extras) {
+            if (e.reemplaza == null) continue;
+            String viejo = e.reemplaza.producto.toLowerCase(Locale.ROOT);
+            int donde = nombreDeLaReceta.toLowerCase(Locale.ROOT).indexOf(viejo);
+            if (donde >= 0) {
+                return nombreDeLaReceta.substring(0, donde) + e.producto.toLowerCase(Locale.ROOT)
+                        + nombreDeLaReceta.substring(donde + viejo.length());
+            }
+        }
+        return nombreDeLaReceta + " (variante)";
+    }
+
+    private int dp(int valor) {
+        return Math.round(valor * getResources().getDisplayMetrics().density);
+    }
+
     // ------------------------------------------------------------ Revisar y enviar
 
     /** Muestra el resumen de lo que se va a descontar antes de enviar. */
@@ -228,6 +355,30 @@ public class ConfirmarActivity extends AppCompatActivity {
             if (escrito.isEmpty()) escrito = "0";
             pedido.lineas.add(new PedidoConfirmacion.Linea(linea.productoId, Formato.paraApi(escrito)));
             resumen.append("\n• ").append(linea.producto).append(": ").append(escrito).append(" ").append(linea.unidad);
+        }
+        for (Extra extra : extras) {
+            String escrito = String.valueOf(extra.real.getText()).trim();
+            if (!ElegirProducto.esMayorQueCero(escrito)) {
+                extra.real.setError(getString(R.string.escribi_cuanto_usaste));
+                return;
+            }
+            pedido.lineas.add(new PedidoConfirmacion.Linea(extra.productoId, Formato.paraApi(escrito),
+                    extra.reemplaza == null ? null : extra.reemplaza.productoId));
+            resumen.append("\n• ").append(extra.producto).append(": ").append(escrito).append(" ").append(extra.unidad)
+                    .append(" (").append(extra.reemplaza == null ? getString(R.string.agregado)
+                            : getString(R.string.en_lugar_de, extra.reemplaza.producto)).append(")");
+        }
+        if (!extras.isEmpty()) resumen.append("\n\n").append(getString(R.string.receta_no_cambia));
+
+        if (guardarReceta.isChecked()) {
+            String nombre = String.valueOf(nombreReceta.getText()).trim();
+            if (nombre.isEmpty()) {
+                campoNombreReceta.setError(getString(R.string.nombre_receta_nueva));
+                return;
+            }
+            campoNombreReceta.setError(null);
+            pedido.guardar_como_receta = nombre;
+            resumen.append("\n\nSe guarda como receta nueva: ").append(nombre);
         }
 
         new AlertDialog.Builder(this)
@@ -246,7 +397,11 @@ public class ConfirmarActivity extends AppCompatActivity {
                 .enqueue(new Respuesta<Consumo>(this) {
                     @Override
                     protected void exito(Consumo consumo) {
-                        Toast.makeText(ConfirmarActivity.this, R.string.menu_confirmado, Toast.LENGTH_LONG).show();
+                        String mensaje = getString(R.string.menu_confirmado);
+                        if (consumo.receta_nueva != null) {
+                            mensaje += " Se guardó la receta \"" + consumo.receta_nueva.nombre + "\".";
+                        }
+                        Toast.makeText(ConfirmarActivity.this, mensaje, Toast.LENGTH_LONG).show();
                         finish(); // vuelve a Hoy, que se recarga y lo muestra confirmado
                     }
 

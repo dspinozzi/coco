@@ -22,7 +22,7 @@ enum EstadoMenu: string
     {
         return match ($this) {
             self::Programado => 'Programado',
-            self::Confirmado => 'Confirmado',
+            self::Confirmado => 'Cocinado · stock descontado',
             self::NoRealizado => 'No realizado',
             self::Cancelado => 'Cancelado',
         };

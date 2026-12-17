@@ -19,5 +19,18 @@ public class Consumo {
         public String cantidad_real;
         public String cantidad_descontada;
         public String cantidad_sin_stock;
+        /** "Usé otro" (RN-20): el ingrediente de la receta que este producto reemplazó. */
+        public Long reemplaza_producto_id;
+        public String reemplaza;
+        /** true si se agregó un producto que la receta no tenía. */
+        public boolean agregado;
+    }
+
+    /** La receta guardada con "Guardar como receta nueva" (o null). */
+    public RecetaNueva receta_nueva;
+
+    public static class RecetaNueva {
+        public long id;
+        public String nombre;
     }
 }

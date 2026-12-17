@@ -357,13 +357,16 @@ CREATE TABLE consumo_detalles (
     id                 BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     consumo_id         BIGINT UNSIGNED NOT NULL,
     producto_id        BIGINT UNSIGNED NOT NULL,
-    cantidad_teorica   DECIMAL(12,3) NULL,
+    -- "Usé otro" (RN-20, v2.2): ingrediente de la receta que este producto reemplazó.
+    reemplaza_producto_id BIGINT UNSIGNED NULL,
+    cantidad_teorica   DECIMAL(12,3) NULL,   -- NULL en reemplazos y agregados
     cantidad_real      DECIMAL(12,3) NOT NULL,
     cantidad_sin_stock DECIMAL(12,3) NOT NULL DEFAULT 0,
     created_at         TIMESTAMP NULL,
     CONSTRAINT uq_consumo_producto UNIQUE (consumo_id, producto_id),
     CONSTRAINT fk_detalles_consumo  FOREIGN KEY (consumo_id)  REFERENCES consumos (id),
     CONSTRAINT fk_detalles_producto FOREIGN KEY (producto_id) REFERENCES productos (id),
+    CONSTRAINT fk_detalles_reemplaza FOREIGN KEY (reemplaza_producto_id) REFERENCES productos (id),
     CONSTRAINT ck_detalles_cantidades CHECK (cantidad_real >= 0 AND cantidad_sin_stock >= 0 AND cantidad_sin_stock <= cantidad_real)
 );
 

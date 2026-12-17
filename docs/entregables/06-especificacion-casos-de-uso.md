@@ -869,6 +869,7 @@ dispara las alertas.
 4. El cocinero corrige, si hace falta, la cantidad real de algún ingrediente,
    **solo hacia abajo** (usó 6 kg de arroz en lugar de 7,2). Si quiere usar
    más, aumenta las porciones del paso 2 y el sistema recalcula todo (RN-20).
+   Si usó otro producto o agregó algo, sigue FA7.
 5. Presiona "Confirmar".
 6. El sistema muestra un resumen: "Se van a descontar: Arroz 9 kg, Pollo 10,8
    kg…" y las líneas que van a quedar bajo el mínimo. Botones "Aceptar" y
@@ -879,21 +880,24 @@ dispara las alertas.
 8. El sistema, en **una única transacción** (RN-07):
    1. Bloquea el menú y verifica que siga en Programado.
    2. Crea el consumo (porciones reales, quién, cuándo, identificador) y una
-      línea por ingrediente con cantidad teórica y real.
+      línea por ingrediente con cantidad teórica y real (más una línea por
+      reemplazo o agregado de FA7, sin teórica).
    3. Por cada línea con cantidad real > 0, descuenta del stock lo que haya y
       crea el movimiento de tipo *consumo*. Si la real supera el stock, el
       stock queda en 0 y el excedente se guarda como cantidad sin stock (E1).
-   4. Pasa el menú a Confirmado.
-9. Después de grabar, el sistema ejecuta CU-05 para cada producto descontado y,
-   si el menú se cocinó sin programación (FA3), CU-06.
-10. Muestra "Menú confirmado. Se descontó el stock." y vuelve a CU-03 FA2.
+   4. Pasa el menú a Confirmado (en pantalla: "Cocinado · stock descontado").
+   5. Si se marcó "Guardar como receta nueva" (FA7), crea esa receta.
+9. Después de grabar, el sistema ejecuta CU-05 para cada producto descontado;
+   si el menú se cocinó sin programación (FA3), CU-06; y si hubo reemplazos o
+   agregados (FA7), el aviso "Cambio de ingredientes" a Planificación.
+10. Muestra "Menú cocinado. Se descontó el stock." y vuelve a CU-03 FA2.
 
 **Flujos alternativos**
 
 - **FA1 Quitar un ingrediente.** En el paso 4 quita una línea con la "X" (la
-  real queda en 0). No se pueden agregar ingredientes que la receta no tiene
-  (sería subir cantidades, RN-20): si se cocina otra cosa, se usa FA2. Quitar
-  un ingrediente no pide motivo (RN-08).
+  real queda en 0). Quitar un ingrediente no pide motivo (RN-08). Si se
+  cocinó un plato distinto, se usa FA2; si se usó otro producto o se agregó
+  algo, FA7.
 - **FA2 Cambiar la receta del día.** Desde CU-03 presiona "Cambiar menú" (el
   caso típico: falta un ingrediente). El sistema muestra las recetas activas
   con un indicador de si alcanza el stock para las porciones previstas. El
@@ -915,6 +919,23 @@ dispara las alertas.
   stock llevan la hora real.
 - **FA6 Volver.** Antes del paso 7 presiona "Volver". No se guarda nada
   [S-10].
+- **FA7 Usé otro o agregué un producto** (decisión de David, 17/12). En el
+  paso 4:
+  - **"Usé otro"** en un ingrediente (no hay pollo, se usó carne): elige el
+    producto del stock y escribe cuánto usó. El ingrediente reemplazado pasa a
+    0, salvo que se haya usado una parte (reemplazo parcial). La receta **no
+    cambia**: el reemplazo vale solo para ese día.
+  - **"Agregar un producto"** que la receta no tenía: elige el producto y la
+    cantidad.
+  - En el resumen (paso 6), la casilla opcional **"Guardar como receta
+    nueva"**, con un nombre propuesto ("Arroz con pollo" → "Arroz con
+    carne"): la receta nueva lleva lo que se usó de verdad, para las
+    porciones cocinadas. Si el nombre ya existe, no se confirma nada y se pide
+    otro (todo o nada).
+  - El stock baja del producto usado; el movimiento dice "(en lugar de
+    Pollo)" o "(agregado)". Después de grabar se avisa a Planificación:
+    "Marta cocinó el Almuerzo del martes 16/03 (Arroz con pollo) con Carne en
+    lugar de Pollo y agregó Cebolla" (RN-20).
 
 **Excepciones**
 
@@ -934,7 +955,8 @@ dispara las alertas.
 - **E4 Permiso revocado** mientras tenía la pantalla abierta: EC-1.
 - **E5 Datos inválidos:** porciones ≤ 0, cantidades negativas o una cantidad
   real mayor que la teórica: "Para usar más, aumentá las porciones" (EC-3,
-  RN-20).
+  RN-20). En FA7: un producto de otro comedor o dado de baja, un reemplazo de
+  algo que no está en la receta, o un reemplazo o agregado sin cantidad.
 
 **Poscondiciones (FP):** menú en Confirmado; consumo con líneas teórica y
 real; stock actualizado con un movimiento por producto; alertas evaluadas. Con
@@ -1418,7 +1440,7 @@ responde: se reintenta; el aviso sigue en la bandeja.
 | RN-17 | Los montos están en pesos con 2 decimales. Gastos y donaciones nunca se suman entre sí. Cada comedor arranca con seis categorías editables. | CU-12, CU-27, CU-28 |
 | RN-18 | El stock de un producto solo cambia junto con un movimiento, en la misma transacción, y nunca queda negativo. Los movimientos no se editan ni se borran: un error se corrige con otro movimiento (ajuste). | CU-04, CU-18, CU-20 |
 | RN-19 | El vencimiento es opcional y no se controla por lote. El producto guarda la fecha más próxima conocida; un ingreso con una fecha anterior la reemplaza, y cuando el stock llega a 0 la fecha se borra [S-19]. | CU-07, CU-18, CU-20 |
-| RN-20 | En la confirmación, la cantidad real de cada ingrediente puede ser **igual o menor** que la teórica, nunca mayor. Para usar más se aumentan las porciones y la teórica se recalcula (RN-04). Solo se modifica antes de confirmar; después, RN-06. Decisión de David (15/12). | CU-04 |
+| RN-20 | En la confirmación, la cantidad real de cada **ingrediente de la receta** puede ser **igual o menor** que la teórica, nunca mayor. Para usar más se aumentan las porciones y la teórica se recalcula (RN-04). Además (17/12) se puede usar **otro producto en lugar de un ingrediente** ("Usé otro", solo ese día, la receta no cambia) o **agregar productos** que la receta no tenía, siempre productos activos del comedor y con cantidad > 0; esos cambios generan el aviso "Cambio de ingredientes" a Planificación y, si se pide, lo cocinado queda como receta nueva. Solo se modifica antes de confirmar; después, RN-06. Decisiones de David (15/12 y 17/12). | CU-04 |
 | RN-21 | El producto es **genérico** (lo que se cocina: "Arroz largo fino") y tiene un solo stock. Cada marca o presentación es un **código de barras** del producto; un código es de un solo producto en el comedor. Un código nuevo se asocia a un producto existente o crea uno nuevo ("¿Qué producto es?"). La marca de cada ingreso queda en el historial. Decisión de David (17/12). | CU-18, CU-19, CU-20 |
 
 ## Supuestos

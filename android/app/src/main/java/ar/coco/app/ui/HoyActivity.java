@@ -232,16 +232,20 @@ public class HoyActivity extends AppCompatActivity {
         return vista;
     }
 
-    /** Menú confirmado: muestra lo que se usó y quién confirmó. */
+    /** Menú cocinado (stock descontado): muestra lo que se usó y quién lo registró. */
     private void mostrarConsumo(LayoutInflater inflador, LinearLayout lista, Consumo consumo) {
         TextView titulo = new TextView(this);
-        titulo.setText(consumo.porciones_reales + " porciones cocinadas · confirmó "
+        titulo.setText(consumo.porciones_reales + " porciones cocinadas · registró "
                 + consumo.confirmado_por + " (" + Formato.fechaHora(consumo.confirmado_at) + ")");
         lista.addView(titulo);
         for (Consumo.Linea linea : consumo.lineas) {
             View fila = inflador.inflate(R.layout.item_ingrediente, lista, false);
             fila.findViewById(R.id.semaforo).setVisibility(View.INVISIBLE);
-            ((TextView) fila.findViewById(R.id.nombre)).setText(linea.producto);
+            // RN-20: otro producto en lugar de un ingrediente, o uno agregado.
+            String nombre = linea.producto;
+            if (linea.reemplaza != null) nombre += "\n" + getString(R.string.en_lugar_de, linea.reemplaza);
+            else if (linea.agregado) nombre += "\n(" + getString(R.string.agregado) + ")";
+            ((TextView) fila.findViewById(R.id.nombre)).setText(nombre);
             String texto = Formato.cantidad(linea.cantidad_real, linea.unidad);
             if (!esCero(linea.cantidad_sin_stock)) {
                 texto += "\nfaltaron " + Formato.cantidad(linea.cantidad_sin_stock, linea.unidad);
@@ -256,7 +260,7 @@ public class HoyActivity extends AppCompatActivity {
     }
 
     private static String nombreEstado(MenuDelDia menu) {
-        if ("confirmado".equals(menu.estado)) return "Confirmado";
+        if ("confirmado".equals(menu.estado)) return "Cocinado · stock descontado";
         if ("no_realizado".equals(menu.estado)) return "No se cocinó";
         return menu.sin_confirmar ? "Sin confirmar" : "Programado";
     }

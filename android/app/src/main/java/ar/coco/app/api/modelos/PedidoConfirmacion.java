@@ -14,15 +14,24 @@ public class PedidoConfirmacion {
     public String clave_idempotencia;
     public int porciones_reales;
     public boolean confirmar_sin_stock;
+    /** Si viene, lo cocinado queda además como receta nueva con este nombre. */
+    public String guardar_como_receta;
     public List<Linea> lineas = new ArrayList<>();
 
     public static class Linea {
         public long producto_id;
         public String cantidad_real;
+        /** "Usé otro" (RN-20): id del ingrediente de la receta que se reemplazó; null si no. */
+        public Long reemplaza_producto_id;
 
         public Linea(long productoId, String cantidadReal) {
             this.producto_id = productoId;
             this.cantidad_real = cantidadReal;
+        }
+
+        public Linea(long productoId, String cantidadReal, Long reemplaza) {
+            this(productoId, cantidadReal);
+            this.reemplaza_producto_id = reemplaza;
         }
     }
 }

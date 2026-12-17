@@ -1230,14 +1230,21 @@ components:
         porciones_reales: { type: integer, minimum: 1 }
         motivo: { type: [string, 'null'], maxLength: 255, description: 'Nota opcional (RN-08: bajar cantidades no pide motivo)' }
         confirmar_sin_stock: { type: boolean, default: false, description: 'true = "Confirmar igual" de CU-04 E1' }
+        guardar_como_receta: { type: [string, 'null'], maxLength: 120, description: 'Si viene, lo cocinado queda además como receta nueva con este nombre (CU-04 FA7). Nombre repetido = 422 y no se confirma nada' }
         lineas:
           type: array
           minItems: 1
           items:
             type: object
             required: [producto_id, cantidad_real]
-            description: 'Solo productos de la receta; cantidad_real entre 0 y la teórica (RN-20). Para usar más, se suben porciones_reales'
-            properties: { producto_id: { type: integer }, cantidad_real: { $ref: '#/components/schemas/Decimal' } }
+            description: >-
+              Ingredientes de la receta: cantidad_real entre 0 y la teórica (RN-20); para usar más, se suben
+              porciones_reales. Otros productos activos del comedor (17/12): con reemplaza_producto_id = un
+              ingrediente de la receta es "Usé otro"; sin él, un agregado. En ambos, cantidad_real > 0
+            properties:
+              producto_id: { type: integer }
+              cantidad_real: { $ref: '#/components/schemas/Decimal' }
+              reemplaza_producto_id: { type: [integer, 'null'], description: 'Ingrediente de la receta que este producto reemplazó ese día' }
     Consumo:
       type: object
       properties:
@@ -1252,14 +1259,23 @@ components:
           items:
             type: object
             properties:
+              producto_id: { type: integer }
               producto: { type: string }
               unidad: { type: string }
-              cantidad_teorica: { oneOf: [ { $ref: '#/components/schemas/Decimal' }, { type: 'null' } ] }
+              reemplaza_producto_id: { type: [integer, 'null'] }
+              reemplaza: { type: [string, 'null'], description: 'Nombre del ingrediente reemplazado ("Usé otro")' }
+              agregado: { type: boolean, description: 'true si la receta no tenía este producto y no reemplaza a otro' }
+              cantidad_teorica: { oneOf: [ { $ref: '#/components/schemas/Decimal' }, { type: 'null' } ], description: 'null en reemplazos y agregados' }
               cantidad_real: { $ref: '#/components/schemas/Decimal' }
               cantidad_descontada: { $ref: '#/components/schemas/Decimal' }
               cantidad_sin_stock: { $ref: '#/components/schemas/Decimal' }
               stock_resultante: { $ref: '#/components/schemas/Decimal' }
         avisos_generados: { type: array, items: { type: string }, examples: [ [stock_bajo, sin_stock, menu_cambiado] ] }
+        receta_nueva:
+          description: 'La receta creada con guardar_como_receta (o null)'
+          oneOf:
+            - { type: 'null' }
+            - { type: object, properties: { id: { type: integer }, nombre: { type: string } } }
     CancelacionEntrada:
       type: object
       required: [menu_id, alcance]
