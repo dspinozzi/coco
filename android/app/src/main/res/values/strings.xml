@@ -152,4 +152,22 @@
     <string name="guardar_como_receta">Guardar lo que cociné como receta nueva</string>
     <string name="nombre_receta_nueva">Nombre de la receta nueva</string>
     <string name="receta_no_cambia">La receta no cambia. Se avisa a quienes planifican los menús.</string>
+    <!-- M-13 Gastos y donaciones en dinero (CU-27) -->
+    <string name="cargar_gasto">Cargar gasto o donación</string>
+    <string name="tipo_gasto">Gasto</string>
+    <string name="tipo_donacion_dinero">Donación en dinero</string>
+    <string name="fecha">Fecha</string>
+    <string name="categoria_gasto">Categoría</string>
+    <string name="monto_pesos">Monto en pesos</string>
+    <string name="descripcion_opcional">Descripción (opcional)</string>
+    <string name="donante_opcional">Quién donó (opcional)</string>
+    <string name="sacar_foto_ticket">Sacar foto del ticket</string>
+    <string name="otra_foto">Sacar otra foto</string>
+    <string name="quitar_foto">Quitar foto</string>
+    <string name="mercaderia_donada_ayuda">Solo donaciones en dinero. La mercadería donada se carga en Stock, como ingreso de tipo Donación.</string>
+    <string name="escribi_el_monto">Escribí el monto, por ejemplo 18500 o 18500,50.</string>
+    <string name="elegi_categoria">Elegí una categoría.</string>
+    <string name="gasto_guardado">Gasto guardado. Este mes llevan gastados %1$s.</string>
+    <string name="donacion_guardada">Donación guardada. ¡Gracias!</string>
+    <string name="sin_camara">No se encontró una app de cámara.</string>
 </resources>

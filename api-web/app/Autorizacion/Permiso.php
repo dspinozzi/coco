@@ -36,6 +36,7 @@ enum Permiso: string
     case ConfirmarMenusViejos = 'confirmar_menus_viejos';    // CU-04 FA5 (más de 7 días)
     case GestionarGastos = 'gestionar_gastos';               // CU-27, CU-29
     case EditarCategoriasGasto = 'editar_categorias_gasto';  // CU-28
+    case CorregirGastosAjenos = 'corregir_gastos_ajenos';    // CU-27 FA3 (los de otra persona)
     case VerAvisos = 'ver_avisos';                           // CU-23, CU-25
     case EnviarAvisos = 'enviar_avisos';                     // CU-24, CU-26
     case ArchivarPostitAjeno = 'archivar_postit_ajeno';      // CU-26
@@ -51,6 +52,7 @@ enum Permiso: string
             self::ConfirmarMenusViejos,
             self::UnirProductos,
             self::EditarCategoriasGasto,
+            self::CorregirGastosAjenos,
             self::ArchivarPostitAjeno => [CodigoRol::Admin],
 
             self::VerStock, self::VerMenus, self::VerAvisos => $todos,

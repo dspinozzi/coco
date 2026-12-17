@@ -9,6 +9,7 @@ use App\Models\Comedor;
 use App\Models\UnidadMedida;
 use App\Models\Usuario;
 use App\Servicios\ServicioComedores;
+use App\Servicios\ServicioGastos;
 use App\Servicios\ServicioProgramacion;
 use App\Servicios\ServicioRecetas;
 use App\Servicios\ServicioStock;
@@ -62,6 +63,30 @@ class DemoSeeder extends Seeder
         $carlos = Usuario::where('email', 'carlos@demo.coco')->first();
         $this->cargarStock($comedor, $carlos);
         $this->cargarMenus($comedor, $carlos);
+        $this->cargarGastos($comedor, Usuario::where('email', 'jorge@demo.coco')->first());
+    }
+
+    /**
+     * Algunos gastos y una donación del mes en curso, cargados por Jorge
+     * (GASTOS), para que el resumen mensual (CU-29) no arranque vacío. Las
+     * fechas van del día 1 a hoy: nunca futuras (lo controla el servicio).
+     */
+    private function cargarGastos(Comedor $comedor, Usuario $jorge): void
+    {
+        $gastos = app(ServicioGastos::class);
+        $categoria = fn (string $nombre) => $comedor->categoriasGasto()->where('nombre', $nombre)->value('id');
+        $dia = fn (int $hace) => today()->subDays(min($hace, today()->day - 1))->toDateString();
+
+        $cargas = [
+            ['tipo' => 'gasto', 'categoria_id' => $categoria('Alimentos'), 'fecha' => $dia(12), 'monto' => '48250.00', 'descripcion' => 'Compra en el mayorista'],
+            ['tipo' => 'gasto', 'categoria_id' => $categoria('Gas y servicios'), 'fecha' => $dia(9), 'monto' => '18500.00', 'descripcion' => 'Garrafa 10 kg'],
+            ['tipo' => 'gasto', 'categoria_id' => $categoria('Limpieza e higiene'), 'fecha' => $dia(5), 'monto' => '9320.50', 'descripcion' => 'Lavandina y detergente'],
+            ['tipo' => 'gasto', 'categoria_id' => $categoria('Alimentos'), 'fecha' => $dia(2), 'monto' => '15600.00', 'descripcion' => 'Verdulería'],
+            ['tipo' => 'donacion', 'fecha' => $dia(7), 'monto' => '30000.00', 'donante' => 'Parroquia San José'],
+        ];
+        foreach ($cargas as $datos) {
+            $gastos->registrar($comedor, $jorge, $datos, null);
+        }
     }
 
     /**

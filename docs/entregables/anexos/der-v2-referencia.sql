@@ -431,11 +431,13 @@ CREATE TABLE gastos (
     CONSTRAINT fk_gastos_comedor   FOREIGN KEY (comedor_id)         REFERENCES comedores (id),
     CONSTRAINT fk_gastos_categoria FOREIGN KEY (categoria_gasto_id) REFERENCES categorias_gasto (id),
     CONSTRAINT fk_gastos_registrado FOREIGN KEY (registrado_por)    REFERENCES usuarios (id),
-    -- Siempre dinero (monto > 0). Un gasto lleva categoría y no lleva donante.
+    -- Siempre dinero (monto > 0). Un gasto lleva categoría y no lleva donante;
+    -- una donación no lleva categoría.
     -- La mercadería donada NO va acá: es un ingreso de stock tipo 'donacion'.
     CONSTRAINT ck_gastos_coherencia CHECK (
         monto > 0 AND
-        ((tipo = 'gasto' AND categoria_gasto_id IS NOT NULL AND donante IS NULL) OR tipo = 'donacion')
+        ((tipo = 'gasto' AND categoria_gasto_id IS NOT NULL AND donante IS NULL) OR
+         (tipo = 'donacion' AND categoria_gasto_id IS NULL))
     ),
     INDEX ix_gastos_mes (comedor_id, fecha)
 );

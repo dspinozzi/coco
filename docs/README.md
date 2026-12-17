@@ -8,6 +8,7 @@ Drive. Acá viven las versiones de trabajo, con su historia en Git.
 
 | Cap. | Entregable | Archivo | Versión | Etapa |
 |---|---|---|---|---|
+| — | Plan de trabajo por etapas | [entregables/00-plan-por-etapas.md](entregables/00-plan-por-etapas.md) | 2.0 | 0 a 7 |
 | 1 | Propuesta | Google Doc en Drive; cambios en [entregables/01-propuesta-cambios.md](entregables/01-propuesta-cambios.md) | 1.0 → 2.0 | 0 |
 | 2 | Gantt | [entregables/02-gantt.md](entregables/02-gantt.md) | 2.0 borrador | 0 |
 | 3 | Riesgos | [entregables/03-riesgos.md](entregables/03-riesgos.md) | 2.0 borrador | 0 |
@@ -26,16 +27,12 @@ Drive. Acá viven las versiones de trabajo, con su historia en Git.
 | 10 | Elementos y trazabilidad | [entregables/10-trazabilidad.csv](entregables/10-trazabilidad.csv) | 0.3 (RF → CU → pantalla → clase/tabla → endpoint → prueba) | 0 a 7 |
 | Anexo | Prototipos (inventario, navegación y wireframes) | [entregables/anexo-prototipos.md](entregables/anexo-prototipos.md) (+ [wireframes](prototipos/)); los de 2024 siguen en Figma, página "Antiguo" | 2.0 borrador | 2 |
 
-## Documentos de diseño previos (Claude Docs, 15/12/2026)
+## Documentos de diseño previos
 
-Desde la Etapa 1, la versión vigente de los casos de uso y del DER es la del
-repositorio (arriba). Los Claude Docs quedan como antecedente: el DER v1 y la
-especificación v0.1 del flujo crítico.
-
-- Plan de trabajo por etapas: <https://claude.ai/artifact/4ZqSxgiJcPN2j5rXDQx4NT>
-- Modelo de datos (DER v1): <https://claude.ai/artifact/Jyt496ZLWZotHXEmX9wFSf>
-- Casos de uso del flujo crítico: <https://claude.ai/artifact/CzW316h3GX6wLzEQeYtD8m>
-- Revisión del stack: <https://claude.ai/artifact/RDKtyAqDcw8zTH5wxgHLd8>
+El 15/12/2026, antes de crear el repositorio, el plan, el DER v1, los casos de
+uso del flujo crítico y la revisión del stack se escribieron como documentos
+de trabajo aparte. Todo su contenido vigente está en `entregables/` (el plan,
+en [00-plan-por-etapas.md](entregables/00-plan-por-etapas.md)).
 
 ## Diagramas
 

@@ -55,6 +55,22 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.StockActivity" android:exported="false" />
+        <activity android:name=".ui.GastoActivity" android:exported="false" />
+
+        <!--
+            FileProvider: le da a la app de cámara un permiso temporal para
+            escribir la foto del ticket en el caché de CoCo (M-13). Así CoCo
+            no necesita el permiso de cámara ni el de almacenamiento.
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.archivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/rutas_archivos" />
+        </provider>
         <activity android:name=".ui.AvisosActivity" android:exported="false" />
         <activity android:name=".ui.ProductoActivity" android:exported="false" />
         <activity

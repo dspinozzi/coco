@@ -10,6 +10,11 @@
         android:title="@string/avisos"
         app:actionLayout="@layout/accion_campana"
         app:showAsAction="always" />
+    <!-- M-13: solo se muestra con rol ADMIN o GASTOS (Barra.campana lo decide). -->
+    <item
+        android:id="@+id/menuCargarGasto"
+        android:title="@string/cargar_gasto"
+        android:visible="false" />
     <item android:id="@+id/menuCambiarComedor" android:title="@string/cambiar_comedor" />
     <item android:id="@+id/menuAcercaDe" android:title="@string/acerca_de" />
     <item android:id="@+id/menuSalir" android:title="@string/salir" />

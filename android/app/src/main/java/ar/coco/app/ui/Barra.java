@@ -102,6 +102,10 @@ final class Barra {
      * error: no es lo importante de la pantalla.
      */
     static void campana(AppCompatActivity pantalla, Menu menu) {
+        // "Cargar gasto o donación" (M-13): solo para quien tiene ADMIN o GASTOS.
+        MenuItem gasto = menu.findItem(R.id.menuCargarGasto);
+        if (gasto != null) gasto.setVisible(new Preferencias(pantalla).tieneAlgunRol("ADMIN", "GASTOS"));
+
         MenuItem item = menu.findItem(R.id.menuAvisos);
         if (item == null || item.getActionView() == null) return;
         View vista = item.getActionView();
@@ -140,6 +144,10 @@ final class Barra {
         }
         if (id == R.id.menuAvisos) {
             pantalla.startActivity(new Intent(pantalla, AvisosActivity.class));
+            return true;
+        }
+        if (id == R.id.menuCargarGasto) {
+            pantalla.startActivity(new Intent(pantalla, GastoActivity.class));
             return true;
         }
         if (id == R.id.menuCambiarComedor) {

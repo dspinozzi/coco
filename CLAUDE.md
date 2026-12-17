@@ -12,7 +12,8 @@ Instrucciones para cualquier persona o asistente que trabaje en este repositorio
 - **API:** siempre bajo `/api/v1`, respuestas JSON, autenticación Bearer
   (Sanctum). Las reglas de negocio viven solo en Laravel; la app Android no
   calcula stock.
-- **Fuentes de verdad del diseño:** DER v1, especificación de CU y plan por
-  etapas (enlaces en `docs/README.md`).
+- **Fuentes de verdad del diseño:** los entregables de `docs/entregables/`:
+  plan por etapas (`00-plan-por-etapas.md`), DER (`07-der.md`) y
+  especificación de CU (`06-especificacion-casos-de-uso.md`).
 - **Pruebas:** `php artisan test` debe pasar antes de cada commit.
 - **Zona horaria:** America/Argentina/Buenos_Aires (el "menú de hoy" depende de ella).

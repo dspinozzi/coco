@@ -29,6 +29,7 @@ use App\Http\Controllers\Api\V1\CocinaController;
 use App\Http\Controllers\Api\V1\ComedorController;
 use App\Http\Controllers\Api\V1\EscaneoController;
 use App\Http\Controllers\Api\V1\EstadoController;
+use App\Http\Controllers\Api\V1\GastoController;
 use App\Http\Controllers\Api\V1\InvitacionController;
 use App\Http\Controllers\Api\V1\MenuController;
 use App\Http\Controllers\Api\V1\MiembroController;
@@ -133,6 +134,18 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::put('/avisos/{aviso}/lectura', [AvisoController::class, 'leer'])->whereNumber('aviso')->name('avisos.leer');
             Route::get('/preferencias-avisos', [AvisoController::class, 'preferencias'])->name('preferencias-avisos.show');
             Route::put('/preferencias-avisos', [AvisoController::class, 'guardarPreferencias'])->name('preferencias-avisos.update');
+
+            // Gastos y donaciones en dinero (CU-27 a CU-29). "resumen" va antes que {gasto}.
+            Route::get('/gastos', [GastoController::class, 'index'])->name('gastos.index');
+            Route::post('/gastos', [GastoController::class, 'store'])->name('gastos.store');
+            Route::get('/gastos/resumen', [GastoController::class, 'resumen'])->name('gastos.resumen');
+            Route::patch('/gastos/{gasto}', [GastoController::class, 'update'])->whereNumber('gasto')->name('gastos.update');
+            Route::delete('/gastos/{gasto}', [GastoController::class, 'destroy'])->whereNumber('gasto')->name('gastos.destroy');
+            Route::get('/gastos/{gasto}/comprobante', [GastoController::class, 'comprobante'])->whereNumber('gasto')->name('gastos.comprobante');
+            Route::get('/reportes/gastos', [GastoController::class, 'exportar'])->name('reportes.gastos');
+            Route::get('/categorias-gasto', [GastoController::class, 'categorias'])->name('categorias-gasto.index');
+            Route::post('/categorias-gasto', [GastoController::class, 'crearCategoria'])->name('categorias-gasto.store');
+            Route::patch('/categorias-gasto/{categoria}', [GastoController::class, 'actualizarCategoria'])->name('categorias-gasto.update');
 
             // Quitar menús y deshacer (CU-02 FA3 y FA5, RN-13)
             Route::post('/cancelaciones-menus/vista-previa', [CancelacionMenuController::class, 'vistaPrevia'])->name('cancelaciones.vista-previa');

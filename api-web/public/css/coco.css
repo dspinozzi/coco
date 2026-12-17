@@ -216,3 +216,22 @@ textarea { width: 100%; font: inherit; padding: .6rem; border: 1px solid var(--b
 .lista-avisos .no-leido .texto strong { font-weight: 700; color: var(--azul-oscuro); }
 .lista-avisos .cerrado { opacity: .6; }
 .lista-avisos .mensaje { color: var(--texto); }
+
+/* ---------- Gastos (W-12): mes con flechas, dos totales grandes y barras por categoría */
+.selector-mes { display: flex; align-items: center; gap: 1rem; margin: 1rem 0; }
+.selector-mes h2 { margin: 0; min-width: 12rem; text-align: center; }
+.selector-mes .boton { margin: 0; padding: .3rem .9rem; font-size: 1.2rem; }
+.total-grande { display: flex; flex-direction: column; gap: .25rem; }
+.total-grande strong { font-size: 2rem; color: var(--azul-oscuro); }
+.total-grande.donado strong { color: var(--verde); }
+.barra-categoria { display: grid; grid-template-columns: 12rem 1fr 11rem; gap: .75rem; align-items: center; padding: .35rem 0; }
+.barra-categoria .pista { background: #eef1f7; border-radius: .4rem; height: .8rem; overflow: hidden; }
+.barra-categoria .relleno { background: var(--azul); height: 100%; border-radius: .4rem; }
+.barra-categoria .monto { text-align: right; white-space: nowrap; }
+.etiqueta.donacion { background: #e3f4ea; color: var(--verde); }
+.fila-categoria { display: grid; grid-template-columns: 1fr 5rem auto; gap: .75rem; align-items: center; padding: .4rem 0; }
+.fila-categoria input[type=text] { margin: 0; }
+@media (max-width: 40rem) {
+    .barra-categoria { grid-template-columns: 1fr; gap: .2rem; }
+    .barra-categoria .monto { text-align: left; }
+}
