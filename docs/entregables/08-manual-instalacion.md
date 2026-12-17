@@ -154,7 +154,8 @@ servidor (`GET /api/v1/estado`).
 
 ## 6. Instalar la app en el celular
 
-**Opción A: con el APK** (la forma de la entrega).
+**Opción A: con el APK** (la forma de la entrega; cómo se genera está en
+[generar-apk.md](../guias/generar-apk.md)).
 
 1. Copiar `coco.apk` al celular (cable USB, Drive o mail).
 2. Abrirlo. Android pide permiso para "instalar apps de origen desconocido"

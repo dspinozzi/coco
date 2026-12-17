@@ -142,8 +142,10 @@ Se entrega en tres partes:
   ([08-manual-instalacion.md](08-manual-instalacion.md)) y manual de uso
   ([anexo-manual-de-uso.md](anexo-manual-de-uso.md)), entrega 4. Falta que
   David lo pruebe en una máquina limpia.
-- APK instalable y demo en la computadora y el celular de David.
-- Guion y grabación del video comercial y de la demo.
+- APK instalable ([guía para generarlo](../guias/generar-apk.md)) y demo en
+  la computadora y el celular de David.
+- Guion ([anexo-guion-video.md](anexo-guion-video.md)) y grabación del video
+  comercial y de la demo.
 - Documento consolidado con el índice de MyCoHelp.
 
 ## 3. Mapa de entregables
