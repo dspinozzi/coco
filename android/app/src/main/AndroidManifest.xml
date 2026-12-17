@@ -56,6 +56,7 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.StockActivity" android:exported="false" />
         <activity android:name=".ui.GastoActivity" android:exported="false" />
+        <activity android:name=".ui.PostitsActivity" android:exported="false" />
 
         <!--
             FileProvider: le da a la app de cámara un permiso temporal para

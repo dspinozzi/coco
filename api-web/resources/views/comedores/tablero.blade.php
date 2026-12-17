@@ -1,7 +1,7 @@
 {{--
     W-03 Tablero del comedor. Muestra los accesos que corresponden a los
-    roles de la persona: menú de hoy, stock, menú y recetas, gastos del
-    mes, colaboradores y configuración.
+    roles de la persona: menú de hoy, stock, menú y recetas, post-its,
+    gastos del mes, colaboradores y configuración.
 
     Cada tarjeta tiene título con ícono, un texto corto y, abajo de todo, la
     fila .acciones: así los botones quedan a la misma altura en todas las
@@ -51,6 +51,21 @@
                     <a class="boton" href="{{ route('comedores.menus.calendario', $comedor) }}">Calendario</a>
                     <a class="boton secundario" href="{{ route('comedores.recetas.index', $comedor) }}">Recetas</a>
                 </div>
+            </div>
+        @endcan
+        @can('ver_avisos', $comedor)
+            @php($ultimos = app(\App\Servicios\ServicioPostits::class)->tablero($comedor, auth()->user(), auth()->user()->can('archivar_postit_ajeno', $comedor)))
+            <div class="tarjeta">
+                <h3><x-icono nombre="sticky-note" class="modulo postits" /> Post-its</h3>
+                @forelse ($ultimos->take(2) as $postit)
+                    <p class="renglon">“{{ \Illuminate\Support\Str::limit($postit->texto, 70) }}” <span class="ayuda">({{ $postit->autor->nombre }})</span></p>
+                @empty
+                    <p>No hay post-its pegados.</p>
+                @endforelse
+                @if ($ultimos->count() > 2)
+                    <p class="ayuda">y {{ $ultimos->count() - 2 }} más</p>
+                @endif
+                <div class="acciones"><a class="boton" href="{{ route('comedores.postits.index', $comedor) }}">Ver el tablero</a></div>
             </div>
         @endcan
         @can('gestionar_gastos', $comedor)

@@ -35,6 +35,7 @@ use App\Http\Controllers\Api\V1\MenuController;
 use App\Http\Controllers\Api\V1\MiembroController;
 use App\Http\Controllers\Api\V1\MovimientoController;
 use App\Http\Controllers\Api\V1\PerfilController;
+use App\Http\Controllers\Api\V1\PostitController;
 use App\Http\Controllers\Api\V1\ProductoCodigoController;
 use App\Http\Controllers\Api\V1\ProductoController;
 use App\Http\Controllers\Api\V1\ProgramacionController;
@@ -134,6 +135,11 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::put('/avisos/{aviso}/lectura', [AvisoController::class, 'leer'])->whereNumber('aviso')->name('avisos.leer');
             Route::get('/preferencias-avisos', [AvisoController::class, 'preferencias'])->name('preferencias-avisos.show');
             Route::put('/preferencias-avisos', [AvisoController::class, 'guardarPreferencias'])->name('preferencias-avisos.update');
+
+            // Tablero de post-its (CU-26). DELETE = sacar del tablero (se archiva).
+            Route::get('/postits', [PostitController::class, 'index'])->name('postits.index');
+            Route::post('/postits', [PostitController::class, 'store'])->name('postits.store');
+            Route::delete('/postits/{postit}', [PostitController::class, 'destroy'])->whereNumber('postit')->name('postits.destroy');
 
             // Gastos y donaciones en dinero (CU-27 a CU-29). "resumen" va antes que {gasto}.
             Route::get('/gastos', [GastoController::class, 'index'])->name('gastos.index');

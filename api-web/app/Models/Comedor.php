@@ -64,6 +64,12 @@ class Comedor extends Model
         return $this->hasMany(Gasto::class);
     }
 
+    /** Post-its del tablero, incluidos los archivados (CU-26). */
+    public function postits(): HasMany
+    {
+        return $this->hasMany(Postit::class);
+    }
+
     public function productos(): HasMany
     {
         return $this->hasMany(Producto::class);

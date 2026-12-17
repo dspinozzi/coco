@@ -10,6 +10,7 @@ use App\Models\UnidadMedida;
 use App\Models\Usuario;
 use App\Servicios\ServicioComedores;
 use App\Servicios\ServicioGastos;
+use App\Servicios\ServicioPostits;
 use App\Servicios\ServicioProgramacion;
 use App\Servicios\ServicioRecetas;
 use App\Servicios\ServicioStock;
@@ -64,6 +65,17 @@ class DemoSeeder extends Seeder
         $this->cargarStock($comedor, $carlos);
         $this->cargarMenus($comedor, $carlos);
         $this->cargarGastos($comedor, Usuario::where('email', 'jorge@demo.coco')->first());
+        $this->cargarPostits($comedor, $ana, $carlos);
+    }
+
+    /** Tres post-its de ejemplo en el tablero (CU-26): para todos y uno solo para Cocina. */
+    private function cargarPostits(Comedor $comedor, Usuario $ana, Usuario $carlos): void
+    {
+        $postits = app(ServicioPostits::class);
+        $postits->pegar($comedor, $ana, ['texto' => 'El jueves viene el camión de la donación. Hace falta gente para descargar.', 'color' => 'amarillo']);
+        $postits->pegar($comedor, $carlos, ['texto' => 'Usen primero el arroz del paquete abierto.', 'color' => 'verde', 'rol_destino' => 'COCINA']);
+        $postits->pegar($comedor, $ana, ['texto' => 'Reunión del equipo el sábado a las 10.', 'color' => 'celeste',
+            'vence_el' => today()->addDays(5)->toDateString()]);
     }
 
     /**

@@ -196,8 +196,15 @@ class CocinaController extends Controller
                     $mensaje .= " Se guardó la receta \"{$consumo->recetaNueva->nombre}\".";
                 }
 
-                return redirect()->route('comedores.cocina.hoy', [$comedor, 'fecha' => $menu->fecha->toDateString()])
+                $volver = redirect()->route('comedores.cocina.hoy', [$comedor, 'fecha' => $menu->fecha->toDateString()])
                     ->with('estado', $mensaje);
+                // CU-06 FA1: si se cocinó otra receta, se ofrece dejar una nota al equipo.
+                if ($nuevo && $menu->receta_original_id !== null) {
+                    $menu->load(['turno', 'receta', 'recetaOriginal']);
+                    $volver->with('nota_equipo', "{$menu->turno->nombre} del {$menu->fecha->format('d/m')}: se cocinó {$menu->receta->nombre} en lugar de {$menu->recetaOriginal->nombre}.");
+                }
+
+                return $volver;
             }
         }
 
@@ -321,8 +328,12 @@ class CocinaController extends Controller
         $motivo = $request->validate(['motivo' => ['required', 'string', 'max:255']])['motivo'];
         $this->cocina->marcarNoRealizado($menu, $request->user(), $motivo, Gate::allows(Permiso::ConfirmarMenusViejos->value, $comedor));
 
+        $menu->load(['turno', 'receta']);
+
         return redirect()->route('comedores.cocina.hoy', [$comedor, 'fecha' => $menu->fecha->toDateString()])
-            ->with('estado', 'Se registró que el menú no se cocinó. El stock no cambió.');
+            ->with('estado', 'Se registró que el menú no se cocinó. El stock no cambió.')
+            // CU-06 FA1: nota al equipo con el texto precargado.
+            ->with('nota_equipo', "{$menu->turno->nombre} del {$menu->fecha->format('d/m')}: no se cocinó {$menu->receta->nombre}. Motivo: {$motivo}");
     }
 
     /** CU-04 FA3: cocinar sin menú programado. */
