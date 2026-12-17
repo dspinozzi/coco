@@ -1,0 +1,4 @@
+# El Word se genera con generar-consolidado.py: no se versiona (pesa ~10 MB
+# y cambia entero con cada regeneración).
+*.docx
+!estilos.docx

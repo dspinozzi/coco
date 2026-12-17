@@ -138,11 +138,18 @@ Se entrega en tres partes:
   ([09-resultado-pruebas.md](09-resultado-pruebas.md), entrega 3).
 - Trazabilidad final (columna *Estado* de
   [10-trazabilidad.csv](10-trazabilidad.csv), generada con el resultado).
-- Manual de instalación y configuración final, probado en una máquina limpia,
-  y manual de uso.
-- APK instalable y demo en la computadora y el celular de David.
-- Guion y grabación del video comercial y de la demo.
-- Documento consolidado con el índice de MyCoHelp.
+- Manual de instalación y configuración final
+  ([08-manual-instalacion.md](08-manual-instalacion.md)) y manual de uso
+  ([anexo-manual-de-uso.md](anexo-manual-de-uso.md)), entrega 4. Falta que
+  David lo pruebe en una máquina limpia.
+- APK instalable ([guía para generarlo](../guias/generar-apk.md)) y demo en
+  la computadora y el celular de David.
+- Guion ([anexo-guion-video.md](anexo-guion-video.md)) y grabación del video
+  comercial y de la demo.
+- Documento consolidado con el índice de MyCoHelp: se arma con
+  `consolidado/generar-consolidado.py` (Pandoc), con el capítulo 1 en
+  [consolidado/01-propuesta.md](consolidado/01-propuesta.md). Quedan partes
+  marcadas **[Completar]** para David.
 
 ## 3. Mapa de entregables
 
@@ -165,6 +172,7 @@ capítulo indica dónde va en el documento consolidado.
 | Resultado de la ejecución de pruebas | 3 | 4 a 7 | 9 |
 | Elementos y trazabilidad | 0 | Todas | 10 |
 | Manual de instalación y configuración | 0 | 7 | 8 |
+| Manual de uso | 7 | — | Anexo |
 | Aplicación y código web | 3 | 5 y 6 | Repositorio |
 | Aplicación y código del celular | 4 | 5 y 6 | Repositorio y APK |
 | Video comercial y demo | 7 | — | Entrega aparte |
