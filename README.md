@@ -16,7 +16,7 @@ entrega del Seminario corresponde a un único estado del repositorio.
 
 | Carpeta | Qué contiene | Tecnología |
 |---|---|---|
-| [`api-web/`](api-web/) | API REST (para la app) y aplicación web (administración). Un solo proyecto, para que las reglas de negocio, como el descuento de stock, existan en un único lugar. | PHP 8.3+, Laravel 13, Sanctum, MySQL 8 |
+| [`api-web/`](api-web/) | API REST (para la app) y aplicación web (administración). Un solo proyecto, para que las reglas de negocio, como el descuento de stock, existan en un único lugar. | PHP 8.4+, Laravel 13, Sanctum, MySQL 8 |
 | [`android/`](android/) | App Android para la operación diaria: stock con escaneo, menú de hoy, confirmar, avisos y post-its. | Java, Android Studio |
 | [`docs/`](docs/) | Entregables académicos (fuentes en Markdown y planillas), guías y diagramas. | Markdown, CSV, draw.io |
 

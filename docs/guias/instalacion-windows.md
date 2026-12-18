@@ -80,7 +80,7 @@ carpeta `vendor/`.
 
 **Antes de instalar: ¿ya hay un PHP viejo en la PC?** Si alguna vez
 instalaste **XAMPP**, trae su propio PHP (por ejemplo 8.2 en `C:\xampp\php`).
-Laravel 13 necesita **PHP 8.3 o superior**, y si el PHP viejo está primero en
+CoCo necesita **PHP 8.4 o superior**, y si el PHP viejo está primero en
 el `PATH`, Windows usa ese aunque instales uno nuevo. Comprobalo:
 
 ```powershell
@@ -96,7 +96,7 @@ Si el primero es `C:\xampp\php\php.exe` con versión 8.2 o menor:
    `C:\xampp\php` y **Quitar**, o bajarlo debajo del PHP nuevo con
    **Bajar**.
 3. Aceptar, cerrar **todas** las ventanas de PowerShell y abrir una nueva.
-   `php -v` tiene que mostrar 8.3 o superior.
+   `php -v` tiene que mostrar 8.4 o superior.
 
 *Por qué:* el `PATH` es la lista de carpetas donde Windows busca los
 programas, y usa el primero que encuentra. XAMPP no se rompe por esto: su panel
@@ -117,7 +117,7 @@ La forma recomendada por la documentación oficial de Laravel es el instalador
 2. Cerrar PowerShell, abrir uno nuevo (normal) y comprobar:
 
    ```powershell
-   php -v          # debe decir PHP 8.5.x (sirve cualquier 8.3 o superior)
+   php -v          # debe decir PHP 8.5.x (sirve cualquier 8.4 o superior)
    composer -V     # debe decir Composer version 2.x
    ```
 
@@ -436,7 +436,7 @@ Para el celular real:
 ## 9. Lista de comprobación final
 
 - [ ] `git --version` responde.
-- [ ] `php -v` muestra 8.3 o superior y `php -m` incluye `pdo_mysql` y `pdo_sqlite`.
+- [ ] `php -v` muestra 8.4 o superior y `php -m` incluye `pdo_mysql` y `pdo_sqlite`.
 - [ ] `composer -V` responde.
 - [ ] El servicio MySQL está iniciado y existe la base `coco` con el usuario `coco`.
 - [ ] `php artisan migrate --seed` corre sin errores.

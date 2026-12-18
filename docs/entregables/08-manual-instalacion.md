@@ -38,7 +38,7 @@ Servicios externos (todos opcionales; sin ellos CoCo funciona igual):
 
 | Programa | Versión | Notas |
 |---|---|---|
-| PHP | 8.3 o más nuevo | Extensiones: `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `curl`, `intl`, `zip`, `xmlreader` |
+| PHP | 8.4 o más nuevo (las pruebas de GitHub usan 8.5) | Extensiones: `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `curl`, `intl`, `zip`, `xmlreader` |
 | Composer | 2.x | Gestor de librerías de PHP |
 | MySQL o MariaDB | MySQL 8.0+ o MariaDB 10.6+ | En la demo: MariaDB de XAMPP |
 | Git | Cualquiera reciente | Para bajar el código |
