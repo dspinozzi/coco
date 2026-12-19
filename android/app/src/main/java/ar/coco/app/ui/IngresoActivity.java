@@ -90,8 +90,20 @@ public class IngresoActivity extends AppCompatActivity {
         PermisoRedLocal.pedirSiHaceFalta(this);
         botonIngresar.setOnClickListener(v -> ingresar());
         botonGoogle.setOnClickListener(v -> ingresarConGoogle());
-        averiguarSiHayGoogle();
         findViewById(R.id.botonServidor).setOnClickListener(v -> pedirServidor());
+    }
+
+    /**
+     * Se pregunta por Google cada vez que la pantalla vuelve a estar visible,
+     * no solo al crearla. ¿Por qué? En Android 17, la primera vez aparece el
+     * pedido de permiso de red local: mientras está abierto, la consulta a
+     * /estado falla y el botón quedaba oculto para siempre. Al cerrar ese
+     * diálogo Android llama a onResume y la consulta se repite, ya con permiso.
+     */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        averiguarSiHayGoogle();
     }
 
     /** Paso 2: valida que no falten datos y llama a la API. */
@@ -154,7 +166,6 @@ public class IngresoActivity extends AppCompatActivity {
      * ingreso con email sigue funcionando y mostrará su propio error.
      */
     private void averiguarSiHayGoogle() {
-        botonGoogle.setVisibility(View.GONE);
         ClienteApi.crear(this).estado().enqueue(new Respuesta<Estado>(this) {
             @Override
             protected void exito(Estado estado) {
